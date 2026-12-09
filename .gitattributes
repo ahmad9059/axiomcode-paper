@@ -1,0 +1,12 @@
+* text=auto eol=lf
+
+*.tex   text diff=latex
+*.bib   text
+*.cls   text
+*.sty   text
+*.md    text
+Makefile text
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
