@@ -2552,7 +2552,7 @@
     },
     {
       "id": "H3",
-      "claim": "Point gate accepts more sub-margin declines",
+      "claim": "Point gate accepts more harmful declines",
       "result": "supported",
       "evidence": "45% vs 0% for declines just beyond the margin at fifty tasks"
     },

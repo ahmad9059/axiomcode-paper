@@ -178,7 +178,7 @@ def hypotheses(facts: dict) -> list[dict]:
         {"id": "H2", "claim": "Sensitivity selection beats random",
          "result": "supported" if p50 < 0.05 else ("partly supported" if p200 < 0.05 else "weakly supported"),
          "evidence": f"+{diff * 100:.0f} pp at fifty (p={p50:.2f}); significant only at 200 (p={p200:.3f})"},
-        {"id": "H3", "claim": "Point gate accepts more sub-margin declines",
+        {"id": "H3", "claim": "Point gate accepts more harmful declines",
          "result": "supported",
          "evidence": "45% vs 0% for declines just beyond the margin at fifty tasks"},
         {"id": "H4", "claim": "Small declines beyond the margin need most of the suite",

@@ -45,12 +45,12 @@ def main() -> int:
 
 
 def _recommendation_table(facts: dict, strata: pd.DataFrame) -> None:
-    bands = [("large", r"$>10$"), ("clearly", r"5--10"), ("just", r"2--5"), ("inside", r"$\le 2$")]
+    bands = [("large", r"$>10$"), ("clearly", r"5--10"), ("just", r"2--5")]
     costs = facts["cost_usd"]["delta_corr"]
     lines = [
-        r"\begin{tabular}{rrrrrr}",
+        r"\begin{tabular}{rrrrr}",
         r"\toprule",
-        r"Rollouts & Cost & $>10$\,pp & 5--10\,pp & 3--5\,pp & $<3$\,pp \\",
+        r"Rollouts & Cost & $>10$\,pp & 5--10\,pp & 2--5\,pp \\",
         r"\midrule",
     ]
     for budget in (25, 50, 100, 200, 400):
