@@ -17,19 +17,20 @@ PDF     := $(OUTDIR)/main.pdf
 LATEXMK := latexmk
 LATEXMKFLAGS := -pdf -cd -outdir=../$(OUTDIR) -interaction=nonstopmode -file-line-error
 
-.PHONY: all build clean distclean watch bibcheck lint release help
+.PHONY: all build clean distclean watch bibcheck lint release open help
 
 all: build
 
 help:
-	@echo "Targets: build clean distclean watch bibcheck lint release"
+	@echo "Targets: build clean distclean watch bibcheck lint release open"
 
-build: $(PDF)
+open: build
+	@xdg-open $(PDF) >/dev/null 2>&1 &
 
-$(PDF): $(MAIN) $(wildcard paper/sections/*.tex) $(wildcard paper/preamble/*.tex) \
-        $(wildcard paper/bibliography/*.bib)
+build:
 	@mkdir -p $(OUTDIR)
 	$(LATEXMK) $(LATEXMKFLAGS) $(MAIN)
+	@echo "==> PDF: $(PDF)"
 
 watch:
 	$(LATEXMK) $(LATEXMKFLAGS) -pvc $(MAIN)
@@ -40,7 +41,7 @@ clean:
 distclean:
 	rm -rf $(OUTDIR)
 
-bibcheck: $(PDF)
+bibcheck: build
 	@echo "==> Duplicate keys"
 	@grep -oE '^@[a-zA-Z]+\{[^,]+' paper/bibliography/references.bib \
 	  | sed 's/.*{//' | sort | uniq -d | sed 's/^/  DUPLICATE: /' || true
