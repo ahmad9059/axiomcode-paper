@@ -39,7 +39,7 @@ the interval scaled by the finite population correction.
 
 - H1 detection rises with budget
 - H2 sensitivity selection beats random at matched budget
-- H3 point gate accepts more sub-margin declines than interval gate
+- H3 point gate accepts more harmful declines than interval gate
 - H4 declines beyond the margin need most of the suite
 - H5 cheapest-first is worse than random under matched rollouts
 
