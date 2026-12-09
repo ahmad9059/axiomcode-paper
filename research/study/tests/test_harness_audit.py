@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from harness_audit.analysis import _majority, label_updates
+from harness_audit.analysis import label_updates
 from harness_audit.corpus import build_pairs, outcome_frame, task_table
 from harness_audit.decision import Decision, decide, estimate, paired_interval
 from harness_audit.policies import POLICIES, compute_features
@@ -137,11 +137,41 @@ def test_label_updates_separates_neutral():
     assert labels == ["useful", "harmful", "neutral"]
 
 
-def test_majority_ties_become_inconclusive():
-    frame = pd.DataFrame(
+def test_label_is_effect_based_not_significance_based():
+    # A three-point decline whose interval touches zero is still harmful:
+    # requiring significance would discard exactly the small cases an audit
+    # is most likely to miss.
+    pairs = pd.DataFrame(
+        {"delta_true": [-0.03], "delta_lo": [-0.07], "delta_hi": [0.001]}
+    )
+    assert label_updates(pairs, 0.02).label.iloc[0] == "harmful"
+    assert label_updates(pairs, 0.02).label_strict.iloc[0] == "neutral"
+
+
+def test_power_approaches_census_as_effect_shrinks():
+    from harness_audit.decision import required_n
+
+    small = required_n(0.3, 0.005, population_size=500)
+    large = required_n(0.3, 0.05, population_size=500)
+    assert small <= 500 < large + 500
+    assert small > large
+    # Without the correction the requirement grows without bound.
+    uncorrected = required_n(0.3, 0.005, population_size=None)
+    assert uncorrected > 500
+
+
+def test_system_disjoint_development_set():
+    from harness_audit.runner import development_pairs
+
+    pairs = pd.DataFrame(
         {
-            "pair_id": ["p"] * 4,
-            "decision": ["accept", "reject", "accept", "reject"],
+            "pair_id": ["a->b", "a->c", "c->d", "x->y"],
+            "base_id": ["a", "a", "c", "x"],
+            "cand_id": ["b", "c", "d", "y"],
         }
     )
-    assert _majority(frame, ["pair_id"]).decision.iloc[0] == "inconclusive"
+    dev = development_pairs(pairs, "a", "b")
+    assert "a->b" not in dev.pair_id.values
+    assert "a->c" not in dev.pair_id.values  # shares system a
+    assert "c->d" in dev.pair_id.values
+    assert "x->y" in dev.pair_id.values

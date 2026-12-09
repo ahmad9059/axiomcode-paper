@@ -2,65 +2,74 @@
 
 ## Why replay
 
-The question is about the *decision*, not about the agent: given the outcomes a
-policy would observe, does it reach the right verdict? Replay isolates that
-question. Every policy sees the same updates and the same task outcomes, so a
-difference between policies cannot come from the update, the model, the
-container, or the day.
+The question is about the *decision*: given outcomes a policy would observe,
+does it reach the right verdict? Replay isolates that question. Every policy
+sees the same comparisons and the same task outcomes, so a difference between
+policies cannot come from the comparison, the model, the container, or the day.
 
-The cost is that run-to-run variance is absent. The direction of the bias is
-known: live execution adds noise, which makes every detection rate an upper
-bound and every required sample size a lower bound.
+The cost is that run-to-run variance is absent. The direction of that bias is
+not identified: live execution adds noise, which changes both the detection
+rates and the required samples in ways this design cannot estimate.
 
-## Fold discipline
+## Information boundary
 
-Updates are split into five folds stratified by the sign of the true effect.
-For an update in fold *f*, every task statistic a policy uses (difficulty,
-sensitivity, task/score correlation) is computed from the updates in the other
-four folds. The policy then chooses tasks and sees only those outcomes. This is
-the replay analogue of a deployed gate that has seen previous changes but not
-the current one.
+For each comparison, task statistics are computed from comparisons that share
+no system with it. Splitting pairs into folds is not sufficient: a held-out
+pair $(A,B)$ can share a system with training pairs $(A,C)$ and $(C,B)$, and
+then $d_{AB}=d_{AC}+d_{CB}$, so the held-out difference is reconstructible.
+Excluding both endpoints removes that route.
 
 ## Labels
 
-An update is harmful when the full-suite effect is at most minus the margin
-*and* a paired bootstrap interval over tasks excludes zero. The double
-condition prevents a noisy half-point difference from becoming ground truth.
-Neutral updates are those whose interval contains the margin band.
+A comparison is harmful when the recorded effect is at most minus the margin,
+and useful when it is at least plus the margin. The label is effect-based and
+does not require an interval to exclude zero. A significance filter would
+remove small regressions, which are the cases a cheap audit is most likely to
+miss. The strict population (interval excluding zero) is kept as a robustness
+check.
 
 ## Gates
 
 `point` accepts unless the observed difference is below minus the margin.
 `ci` uses Newcombe's hybrid score interval for a paired difference of
-proportions: reject if the upper bound is below minus the margin, accept if the
-lower bound is above it, inconclusive otherwise.
+proportions, scaled by $\sqrt{1-k/N}$ for sampling without replacement from the
+finite suite: reject if the upper bound is below minus the margin, accept if
+the lower bound is above it, hold otherwise.
 
-The score interval matters. A normal interval collapses to zero width when a
-small sample happens to contain only tasks that both harnesses resolve, which
-would make a naive gate accept a harmful update with full confidence. The score
-interval stays wide, and a correct gate reports inconclusive.
+The interval does not carry nominal coverage when tasks are selected by
+sensitivity or price, because the selected subset is not a probability sample.
+The gate is therefore a decision heuristic, and its error rates are measured
+against the full-suite effect.
 
-## Cost model
+## Aggregation
 
-`per_instance_details.json` gives the dollar cost of individual runs. The
-median across cost-reporting runs is used as the per-task price. A paired
-audit costs twice the sum of selected task prices, since base and candidate
-both have to run.
+A stochastic policy is repeated twenty times per comparison and budget. The
+reported quantity is the probability that a *single* audit reaches a verdict,
+estimated as the mean over repetitions. We do not take a majority across
+repetitions: that would describe a twenty-audit ensemble with twenty times the
+cost.
+
+## Power
+
+The gate rejects only when the interval is below the margin, so the relevant
+separation is the distance between the true decline and the margin. Required
+sample size uses the finite population correction and is solved for the
+distance, not for the effect from zero. A decline exactly at the margin has
+zero separation and cannot be resolved by any sample.
 
 ## Statistics
 
-- Bootstrap over updates (not over tasks) for detection and false-rejection
-  intervals, because the update is the independent case.
-- Exact McNemar on discordant pairs for policy comparisons.
-- Required sample size from each update's observed per-task variance
-  (`required_n`), reported as a median over updates.
+- Bootstrap over comparisons for detection intervals.
+- Cluster bootstrap over model groups for dependence.
+- Wilcoxon signed-rank on per-update detection probabilities for policy
+  comparisons.
+- Margin sweep from one to five points.
 
 ## Known choices
 
 - Resolve-rate window 15 to 95 percent, to drop truncated runs and broken
   parsers.
 - Repositories with fewer than ten tasks are excluded from the masking
-  analysis, because a single flipped task moves a small group by ten points.
-- The Lite replication inherits Verified task costs by instance id and imputes
-  the Verified median otherwise; cost-based policies are reported on Verified
-  only.
+  analysis.
+- The Lite replication inherits Verified task costs by instance id; cost-based
+  policies are reported on Verified only.

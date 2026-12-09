@@ -2,23 +2,28 @@
 \label{sec:conclusion}
 
 A harness audit is a statistical test with a price. We measured that
-price-performance curve on \NumPairs{} real harness updates from public
-archives, with the full-suite effect of each update as ground truth.
+price-performance curve on \NumPairs{} historical same-model comparisons from a
+public archive, with the full-suite effect of each comparison as ground truth.
 
 Cheap audits are not only noisy, they are permissive. At a fifth of the suite
-the decision is close to a coin flip for anything but the largest regressions,
-and a point-estimate gate turns that uncertainty into acceptance at a rate that
-does not improve with more data. Selection helps in a narrow band: ranking
-tasks by their sensitivity to previous changes roughly doubles detection at
-small budgets, while repository stratification does nothing and cheapest-first
-is worse than random. The suite also sets a floor. Regressions below about five
-points cannot be certified on a 500-task benchmark at any budget, because the
-variance of the paired difference exceeds the effect.
+the best policy detects two thirds of harmful changes at 200 tasks, and no
+budget in our grid reaches 90\%. A point-estimate gate turns that uncertainty
+into acceptance at a rate that does not improve with more data: it accepts
+about half of declines smaller than the margin at every budget we test.
+Selection helps, but modestly and unevenly. Ranking by sensitivity is the
+better strategy at large budgets, cost-aware allocation is the most consistent
+across budgets, repository stratification does nothing, and cheapest-first is
+the worst policy under matched rollouts. The suite also sets a floor. Establishing that a decline exceeds the margin
+needs \PowerThreePp{} of the \NumTasks{} tasks for a three-point decline, and a
+decline at the margin cannot be resolved at all, so small regressions are out of
+reach for a cheap audit.
 
 The practical recipe is a sequential, sensitivity-ranked audit that treats a
 confidence interval crossing the margin as a hold rather than a pass. In our
-corpus it detects every harmful update at a mean of \SeqTasks{} tasks and
-\$\SeqCost, under a fifth of the suite.
+corpus it detects \SeqDetectPct\% of harmful changes at a mean of \SeqTasks{}
+tasks and \$\SeqCost, under a fifth of the suite. It is a useful filter, not a
+certificate, and calling it one would be the same mistake as trusting a point
+estimate.
 
 Two follow-ups would extend this work: a corpus of fine-grained edits to a
 single harness, which would cover the one- and two-point regime where harness

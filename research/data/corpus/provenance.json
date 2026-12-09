@@ -1,5 +1,12 @@
 {
   "archive": "/home/ahmad/Documents/Projects/axiomcode-paper/research/data/raw/swe-bench-experiments",
+  "selection_flow": {
+    "archived_parsed": 169,
+    "resolve_rate_eligible": 165,
+    "pairable_groups": 19,
+    "pairable_systems": 60,
+    "pairs": 120
+  },
   "split": "verified",
   "universe": "/home/ahmad/Documents/Projects/axiomcode-paper/research/data/raw/swebench-verified/test.parquet",
   "n_systems_loaded": 169,

@@ -315,8 +315,13 @@ def build_pairs(
         his.append(float(np.percentile(boot, 97.5)))
     pairs["delta_lo"] = los
     pairs["delta_hi"] = his
-    pairs["harmful"] = (pairs.delta_hi < 0) & (pairs.delta_true <= -0.02)
-    pairs["useful"] = (pairs.delta_lo > 0) & (pairs.delta_true >= 0.02)
+    # Operational labels are defined by the point effect, not by a second
+    # significance filter. Requiring an interval to exclude zero would remove
+    # small regressions, which are exactly the cases a cheap audit is most
+    # likely to mishandle.
+    pairs["harmful"] = pairs.delta_true <= -0.02
+    pairs["useful"] = pairs.delta_true >= 0.02
+    pairs["harmful_strict"] = (pairs.delta_hi < 0) & pairs.delta_true <= -0.02
     return pairs.reset_index(drop=True)
 
 
@@ -412,8 +417,21 @@ def build_corpus(
     outcomes.to_parquet(paths["outcomes"])
     pairs.to_csv(paths["pairs"], index=False)
 
+    eligible = [s for s in systems.values() if MIN_RESOLVE_RATE <= s.resolve_rate <= MAX_RESOLVE_RATE]
+    by_model: dict[str, list[str]] = {}
+    for s in eligible:
+        if s.model:
+            by_model.setdefault(s.model, []).append(s.system_id)
+    pairable_groups = {m: ids for m, ids in by_model.items() if len(ids) >= 2}
     provenance = {
         "archive": str(archive_root),
+        "selection_flow": {
+            "archived_parsed": len(systems),
+            "resolve_rate_eligible": len(eligible),
+            "pairable_groups": len(pairable_groups),
+            "pairable_systems": sum(len(v) for v in pairable_groups.values()),
+            "pairs": len(pairs),
+        },
         "split": split,
         "universe": str(universe_path) if universe_path else "union-of-resolved",
         "n_systems_loaded": len(systems),

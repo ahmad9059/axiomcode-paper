@@ -32,13 +32,18 @@ Path & Contents \\
   sequential audits, and the repository-level masking analysis.
 \item \texttt{02\_analyze.py} aggregates the grid into \texttt{facts.json} and
   bootstraps detection and false-rejection intervals over updates.
+\item \texttt{05\_extended.py} runs the margin sweep, cluster bootstrap,
+  cost frontier, task-transfer check, and hypothesis verdicts.
 \item \texttt{03\_figures.py} writes the pgfplots data and figure sources.
-\item \texttt{04\_numbers.py} emits \texttt{preamble/numbers.tex} and the table
-  fragments, so the manuscript text cannot drift from the results.
+\item \texttt{06\_extended\_tables.py} writes the robustness table fragments.
+\item \texttt{04\_numbers.py} emits \texttt{preamble/numbers.tex} and the core
+  tables, so the manuscript text cannot drift from the results.
 \end{enumerate}
 
-The pipeline is deterministic: all sampling is seeded from the fold, update and
-policy identifiers. No stage calls a language model.
+The pipeline is deterministic: all sampling is seeded from the comparison and
+policy identifiers. No stage calls a language model. The repository is
+\url{https://github.com/ahmad9059/axiomcode-paper}; the analysis is tagged
+\texttt{v1.0-artifact}.
 
 \subsection{Dollar budgets}
 

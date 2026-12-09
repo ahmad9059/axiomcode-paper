@@ -70,7 +70,9 @@ corpus:
 study:
 	$(PY) $(STUDY)/scripts/01_run.py
 	$(PY) $(STUDY)/scripts/02_analyze.py
+	$(PY) $(STUDY)/scripts/05_extended.py
 	$(PY) $(STUDY)/scripts/03_figures.py
+	$(PY) $(STUDY)/scripts/06_extended_tables.py
 	$(PY) $(STUDY)/scripts/04_numbers.py
 	@echo "==> tables and numbers regenerated"
 
@@ -79,7 +81,7 @@ test:
 
 docker-study:
 	docker build -t harness-audit $(STUDY)
-	docker run --rm \
+	docker run --rm --user "$$(id -u):$$(id -g)" \
 	  -v "$$PWD/research/data:/research/data" \
 	  -v "$$PWD/research/paper:/research/paper" \
 	  harness-audit

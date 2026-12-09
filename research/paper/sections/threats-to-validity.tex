@@ -3,56 +3,73 @@
 
 \paragraph{Replay instead of execution.} The archive holds one run per system
 per task. We cannot model run-to-run variance, container flakiness, or the luck
-of a single trajectory. A live audit would face additional noise, so every
-detection rate here is an upper bound and every required sample size a lower
-bound. The bias applies equally to all policies, so we do not expect it to
-change their ranking, but the absolute numbers are optimistic.
+of a single trajectory. A live audit would face additional noise, so the
+detection rates here are not upper bounds and the required samples are not
+lower bounds: the effect of execution noise on this comparison is not
+identified. It would apply to all policies, but whether it preserves their
+ranking is unknown.
 
-\paragraph{Updates are not edits.} The archive contains different scaffolds,
-not successive commits to one harness. Their median effect is
-\MedianAbsDeltaPp\,pp, larger than a routine prompt or truncation edit, which
-flatters detection at a given budget. The power analysis derives requirements
-from each update's observed variance and extrapolates to smaller effects, and
-\cref{tab:strata} reports four effect-size bands so a reader can match their
-change. A public corpus of genuine small edits does not exist; building one is
-the obvious next step.
+\paragraph{Historical comparisons, not maintenance edits.} The archive contains
+different scaffolds, not successive commits to one harness. Their median effect
+is \MedianAbsDeltaPp\,pp, larger than a routine prompt or truncation change,
+which flatters detection at a given budget. Sharing a model identifier also
+does not guarantee identical reasoning settings, attempt counts, or execution
+budgets. A public corpus of genuine small edits does not exist; building one is
+the obvious next step. Until then the results should be read as what a gate
+would do on changes of the size observed here.
 
-\paragraph{Archive assumptions.} We treat every task of the split as evaluated
+\paragraph{Selected subsets are not representative.} Policies that pick the
+most sensitive or cheapest tasks produce non-representative samples, so the
+mean over the selected tasks is not generally an unbiased estimate of the suite
+mean. We treat the gate as a decision heuristic and measure its error rates
+empirically rather than claiming nominal coverage. A design that estimates the
+suite mean would need probability sampling with known inclusion probabilities,
+which deterministic top-$k$ selection does not provide.
+
+\paragraph{Sequential stopping.} The sequential audit checks an interval every
+five tasks and stops at the first decisive verdict, which is not an
+anytime-valid procedure. Its results are operating characteristics of a
+heuristic, not a guarantee. A confidence sequence or a group-sequential design
+would be needed to make a coverage claim.
+
+\paragraph{Dependence between comparisons.} The \NumPairs{} comparisons come
+from \NumModels{} model groups, and one group contributes more than half of
+them. Bootstrap intervals that resample comparisons understate uncertainty. The
+cluster bootstrap in \cref{sec:robust} widens the intervals but cannot create
+independent evidence. The paired tests assume that comparisons are exchangeable
+within the harmful set, which the shared systems may violate.
+
+\paragraph{Archive completeness.} We treat every task of the split as evaluated
 and unresolved unless listed. This matches how leaderboard submissions are
 produced, but a partially evaluated submission would look like a catastrophic
-regression. The resolve-rate floor of \NumMinResolvePct\% removes the cases
-where that is plausible.
+regression. The resolve-rate floor does not detect partial evaluation: a
+submission that ran 100 tasks and solved 80 would pass a 15\% threshold. We
+cannot verify completeness from the archive, and no per-instance record exists
+for most systems.
 
-\paragraph{Dependence between cases.} The \NumPairs{} updates come from
-\NumModels{} model groups, and one group contributes a large share of the
-pairs. Bootstrap intervals that resample updates understate uncertainty, and
-the McNemar tests assume a independence that is only approximate. We report
-intervals, avoid claims that rest on a single threshold, and treat the Lite
-replication as a check on task-set specificity rather than as independent
-evidence.
-
-\paragraph{Labels and margin.} Harmful is defined by a two-point margin and a
-bootstrap interval excluding zero. A larger margin would relabel some updates
-as neutral and raise detection; a smaller one would do the reverse.
-\Cref{tab:strata} is the robust presentation because it does not depend on one
-margin.
+\paragraph{Labels and margin.} Harmful is defined by a two-point effect, not by
+a significance test. This keeps small regressions in the harmful set, which is
+the conservative choice for an audit study, but it means some labelled changes
+are within the noise of a single run. \Cref{tab:margin} shows that detection is
+stable across margins from one to five points, and the strict population with
+interval-excluding harm gives the same ordering.
 
 \paragraph{Cost model.} Per-task costs come from \NumSystemsWithCost{} archived
-runs, all in the mini-SWE-agent family. Prices change over time and a harness
-update may itself change cost, so the dollar figures are order-of-magnitude
-estimates at 2026 prices.
+runs, all in the mini-SWE-agent family. The dollar results are a common
+reference-price scenario, not a reconstruction of each comparison's cost.
+Prices change over time and a harness change may itself alter cost.
 
-\paragraph{Coverage.} We test nine policies and two gates. The DeltaSelect
-selector is a re-implementation rather than the authors' code, and the Neyman
-allocator is a textbook rule. A better selector would raise detection at a given
-budget; it would not move the floor in \cref{sec:floor}, which depends on the
-effect size and the suite.
+\paragraph{Policy coverage.} We test nine policies and two gates. The
+DeltaSelect selector is a re-implementation, not the authors' code, and the
+Neyman allocator is a textbook rule. A better selector would raise detection at
+a given budget; it would not move the floor in \cref{sec:floor}, which depends
+on the effect size and the suite.
 
 \paragraph{Contamination and external validity.} SWE-bench tasks come from
 public repositories and may appear in training data. Because the unit of
 analysis is the paired difference, contamination that affects both members of a
-pair is differenced away; contamination that affects one harness only would be
-indistinguishable from a harness effect, and we cannot rule it out. The study
-uses one benchmark and one split. The method transfers to any archive with
-per-instance outcomes, but the specific budgets should be recomputed rather than
-transplanted.
+comparison is differenced away; contamination that affects one system only
+would be indistinguishable from a harness effect, and we cannot rule it out.
+The study uses one benchmark and one split. The method transfers to any archive
+with per-instance outcomes, but the specific budgets should be recomputed rather
+than transplanted.

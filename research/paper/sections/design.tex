@@ -1,19 +1,25 @@
 \section{Design}
 \label{sec:design}
 
-\paragraph{Protocol.} Updates are split into \NumFolds{} folds stratified by
-the sign of $\Delta$. Task statistics for a policy are computed on the four
-folds that do not contain the update under judgement, which is the replay
-analogue of deploying a gate on changes it has not seen. Budgets are five,
-ten, twenty-five, fifty, one hundred, two hundred, three hundred and four
-hundred paired rollouts, and dollar budgets from \$10 to \$400. A dollar budget
-is spent by walking the policy's priority order until the next task would
-exceed it. Each stochastic policy is run \NumReps{} times per cell and the
-majority decision is reported, with ties resolved to inconclusive.
+\paragraph{Protocol.} For each comparison, task statistics are computed from
+comparisons that share no system with it. Splitting pairs into folds is not
+enough: a held-out pair $(A,B)$ can share a system with training pairs $(A,C)$
+and $(C,B)$, and the paired difference vectors then satisfy
+$d_{AB}=d_{AC}+d_{CB}$, so the held-out vector is reconstructible. Excluding
+both endpoints removes that route.
+
+Budgets are five, ten, twenty-five, fifty, one hundred, two hundred, three
+hundred and four hundred paired rollouts, and dollar budgets from \$10 to
+\$400. A dollar budget is spent by walking the policy's priority order until
+the next task would exceed it. Each stochastic policy is run \NumReps{} times
+per comparison and budget. The reported quantity is the probability that a
+single audit reaches a verdict, estimated as the mean over repetitions. We do
+not take a majority across repetitions: that would describe a
+twenty-audit ensemble, which costs twenty times as much.
 
 \paragraph{Policies.} All nine policies use only information available before
-the update is seen. \Cref{tab:policies} lists them and the hypothesis each one
-tests.
+the comparison is judged. \Cref{tab:policies} lists them and the hypothesis
+each one tests.
 
 \begin{table}[t]
   \centering
@@ -28,13 +34,14 @@ tests.
     Cheapest & lowest cost & does money buy information \\
     Priciest & highest cost & sanity check \\
     Hardest & lowest resolve rate & are hard tasks informative \\
-    Sensitivity & highest mean $|d_t|$ on dev updates & does change-proneness help \\
+    Sensitivity & highest mean $|d_t|$ on other updates & does change-proneness help \\
     DeltaSelect-style & highest task/score correlation & published selector \\
     Stratified+ & strata, sensitive within & combine both \\
     Cost-aware & sensitivity $/\sqrt{\text{cost}}$ & information per dollar \\
     \bottomrule
   \end{tabular}
-  \caption{Selection policies. Each is defined on development folds only.}
+  \caption{Selection policies. Each is defined on comparisons that share no
+  system with the one being judged.}
   \Description{Table of nine task-selection policies and the hypothesis each
   one tests.}
   \label{tab:policies}
@@ -42,34 +49,44 @@ tests.
 
 \paragraph{Gates.} Both gates see the same estimate. The point gate accepts
 unless the observed difference is below $-\delta$. The interval gate rejects
-only if the upper bound of a Newcombe score interval for the paired difference
-is below $-\delta$, accepts only if the lower bound is above $-\delta$, and
-otherwise reports inconclusive. The interval is built from paired counts of
-gains and losses because a normal interval collapses to zero width when a small
-sample contains only tasks that both harnesses resolve.
+if the upper bound is below $-\delta$, accepts if the lower bound is above it,
+and otherwise holds. The interval is Newcombe's score interval for a paired
+difference, scaled by $\sqrt{1-k/N}$ because the target is the mean over a
+fixed suite of $N$ tasks. At a census the interval collapses to the observed
+difference, which is the correct answer once every task has run.
+
+The gate is a decision rule, not a guarantee. Policies that select tasks by
+sensitivity or price produce non-representative subsets, so the interval does
+not carry nominal coverage for the suite mean. We therefore treat the gate as a
+heuristic and measure its error rates against the full-suite effect, which is
+the quantity a team can check. The same applies to the sequential audit below.
 
 We also run a sequential audit. It walks the policy's priority order in batches
 of five and stops at the first decisive verdict, up to \NumMaxBudget{} tasks.
-This is how a team that pays per run would operate: buy until the answer is
-clear.
+Sequential evaluation of this kind is known to save examples when a minimum
+effect of interest is specified \citep{arviv2026stop}. Repeated interval checks
+are not an anytime-valid procedure, however, so the sequential results are
+reported as the operating characteristics of a heuristic, not as a guarantee.
 
-\paragraph{Hypotheses.} We fixed five before running the grid: (H1) detection
-rises with budget; (H2) sensitivity-based selection beats random at matched
-budget; (H3) a point gate falsely accepts more often than an interval gate;
-(H4) regressions of two to five points are not detectable on this suite; and
-(H5) cheapest-first is worse than random.
+\paragraph{Hypotheses.} We fixed five before running the grid: detection rises
+with budget (H1); sensitivity selection beats random at matched budget (H2); a
+point gate accepts more sub-margin declines than an interval gate (H3);
+declines beyond the margin need most of the suite (H4); and cheapest-first is worse
+than random under matched rollouts (H5). \Cref{tab:hypotheses} reports each
+outcome.
 
-Uncertainty is reported over updates: bootstrap intervals resample the
-\NumPairs{} updates, and paired policy comparisons use an exact McNemar test on
-the \NumHarmful{} harmful cases. With that many cases the intervals are wide,
-and we report them. A replication corpus from the Lite split, with
-\NumLitePairs{} updates (\NumLiteHarmful{} harmful) on \NumLiteTasks{} tasks,
-checks whether conclusions depend on one task set. The two corpora share
+Uncertainty is reported over comparisons: bootstrap intervals resample the
+\NumPairs{} comparisons, and a cluster bootstrap resamples model groups.
+Paired policy comparisons use a Wilcoxon signed-rank test on the per-update
+detection probabilities. A replication corpus from the Lite split, with
+\NumLitePairs{} comparisons (\NumLiteHarmful{} harmful) on \NumLiteTasks{}
+tasks, checks whether conclusions depend on one task set. The two corpora share
 systems, so they are not pooled.
 
 \paragraph{What replay cannot measure.} A replay study answers what each policy
-would have concluded given these outcomes. It cannot measure run-to-run
+would have concluded given these outcomes. It does not identify run-to-run
 variance, environment flakiness, or the feedback loop in which a gate's verdict
 changes which harnesses get built. \Cref{sec:threats} returns to these points.
-In exchange, every policy sees the same updates and the same outcomes, so a
-difference between policies cannot come from the update, the model, or the day.
+In exchange, every policy sees the same comparisons and the same outcomes, so a
+difference between policies cannot come from the comparison, the model, or the
+day.

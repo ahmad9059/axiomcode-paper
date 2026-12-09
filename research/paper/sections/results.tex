@@ -4,24 +4,25 @@
 \subsection{How much budget does detection need?}
 
 \Cref{tab:policy-grid,fig:detection} answer the first question. At
-\NumTwentyFive{} paired rollouts, about 5\% of the suite and \$11, the best
-policy detects \BestAtTwentyFivePct\% of the \NumHarmful{} harmful updates. At
-\NumFifty{} it reaches \DetDeltaCorrFiftyPct\%, at 100 \DeltaCorrHundredPct\%,
-and only at 200 does any policy exceed 90\%. Random sampling detects
-\DetRandomFiftyPct\% at fifty tasks, with an interval of 0--46\% that overlaps
-the best policy's 31--77\%, which is what \NumHarmful{} cases can support.
+\NumTwentyFive{} paired rollouts, about 5\% of the suite and \$\CostTwentyFive,
+the best policy detects \BestAtTwentyFivePct\% of the \NumHarmful{} harmful
+changes. At \NumFifty{} it reaches \DetBestFiftyPct\%, at 100
+\DetBestHundredPct\%, at 200 \DetDeltaCorrTwoHundredPct\%, and at 400
+\DetBestFourHundredPct\%. Random sampling detects \DetRandomFiftyPct\% at fifty
+tasks and 65\% at 400.
 
-Detection is near zero below ten tasks, rises through the twenty-to-fifty
-range, and saturates only when a large part of the suite is sampled. The useful
-range starts at about a tenth of the suite.
+No fixed budget in our grid reaches 90\% detection. The curve rises steeply to
+about 100 tasks and then flattens: the returns to more sampling diminish
+because the remaining misses are small regressions that more of the same
+measurement does not resolve. That pattern repeats in \cref{sec:floor}.
 
 \begin{table}[t]
   \centering
   \small
   \setlength{\tabcolsep}{3.2pt}
   \input{tables/policy-grid}
-  \caption{Detection (D) and false acceptance (FA) of harmful updates, in
-  percent, interval gate, $\delta=2$\,pp, on the same \NumHarmful{} updates.}
+  \caption{Detection (D) and false acceptance (FA) of harmful changes, in
+  percent, interval gate, $\delta=2$\,pp, on the same \NumHarmful{} changes.}
   \Description{Table of detection and false-acceptance rates for nine
   selection policies at 25, 50, 100 and 200 tasks.}
   \label{tab:policy-grid}
@@ -31,155 +32,242 @@ range starts at about a tenth of the suite.
 
 \subsection{Does selection beat random sampling?}
 
-At small budgets, yes. At fifty tasks sensitivity ranking rejects seven
-harmful updates that random sampling misses and misses none that random
-catches (exact McNemar $p=0.016$). The DeltaSelect-style selector shows the
-same pattern, eight versus one ($p=0.039$). At 100 and 200 tasks the gap
-narrows and is no longer significant ($p=0.07$ and $p=0.13$), because random
-sampling has by then bought enough tasks to find the large regressions.
+The point estimates favor selection, but with \NumHarmful{} cases only the
+larger differences are individually significant. At fifty tasks the best
+sensitivity-based policy detects \DetBestFiftyPct\% against random's
+\DetRandomFiftyPct\%, which is 8 changes versus 3. The paired test on
+per-update detection probabilities gives $p=0.62$ for the DeltaSelect-style
+policy at fifty tasks and $p=\PDeltaRandomTwoHundred$ at 200, where it detects
+68\% against 42\%. Sensitivity ranking alone is not significant at fifty
+($p=\PInformRandomFifty$).
 
-Two negative results matter. Stratification across repositories detects 15\% at
-fifty tasks against random's 23\%, and the paired comparison is a wash (zero
-versus one discordant update, $p=1.0$). The Django skew is real, but correcting
-for it does not make an audit more sensitive. Cheapest-first is the worst
-policy we test: at 200 tasks it detects \CheapestTwoHundredPct\% against
-random's \DetRandomTwoHundredPct\%, while spending
-\$\CheapestCostTwoHundred{} instead of \$\RandomCostTwoHundred. The saving is
-real and the information is not. Cheap tasks are the ones every harness
-resolves or every harness fails, so the paired difference is zero by
-construction.
+Cost-aware Neyman allocation is the most consistent policy. It detects 26\%
+against 15\% for random at fifty tasks ($p=\PNeymanRandomFifty$), 39\% against
+29\% at 100, and 55\% against 42\% at 200. Allocating by information per dollar
+buys more evidence than uniform sampling at every budget we test.
 
-Hardest-first fails for the opposite reason at small budgets: hard tasks are
-solved by neither harness, so the difference is again zero. It recovers only
-when the sample is large enough to include decisive tasks.
+Three negative results matter. Repository stratification detects 18\% at fifty
+tasks against random's 15\%, a wash ($p=0.68$): correcting for the Django skew
+does not make an audit more sensitive. Hardest-first detects nothing at fifty
+tasks, because hard tasks are solved by neither system and the paired
+difference is zero. And cheapest-first is the worst policy under matched
+rollouts, at 5\% against 15\% for random at fifty tasks
+($p=\PCheapestRandomFifty$). The saving is real and the information is not:
+cheap tasks are the ones every harness resolves or every harness fails.
 
 \subsection{The gate decides whether a miss is visible}
 \label{sec:gate}
 
 \Cref{tab:strata} holds the sample size fixed and asks what each gate does with
-a regression of a given size.
+a decline of a given size. The rows include declines smaller than the margin,
+which the harm label treats as tolerable. They matter because a gate cannot
+know the true size of a decline, and because a team whose tolerance is tighter
+than two points will care about them.
 
 \begin{table}[t]
   \centering
   \small
   \setlength{\tabcolsep}{3pt}
   \input{tables/strata}
-  \caption{Share of genuinely harmful updates that a gate accepts, by true
-  effect size and sample size, averaged over the nine policies.}
-  \Description{Table of acceptance rates of harmful updates by effect size for
-  a point-estimate gate and an interval gate.}
+  \caption{Share of declines that a gate accepts, by true size and sample size,
+  averaged over the nine policies. The interval gate holds rather than
+  accepting when the interval crosses the margin.}
+  \Description{Table of acceptance rates of declines by effect size for a
+  point-estimate gate and an interval gate.}
   \label{tab:strata}
 \end{table}
 
-For regressions smaller than three points, the point gate accepts
-\PointTinyFiftyPct\% at fifty tasks and \PointTinyTwoHundredPct\% at 200. The
-rate does not fall with budget, and it should not. When the true effect is
-smaller than the margin, the point estimate is above the margin about half the
-time regardless of sample size. More data does not fix the point gate; it only
-makes the error rate match the coin.
+For declines smaller than three points, the point gate accepts
+\TinyPointFifty\% at fifty tasks and \TinyPointTwoHundred\% at 200. The rate does not fall
+with budget, and it should not: when the true effect is smaller than the
+margin, the point estimate is above the margin about half the time regardless
+of sample size. More data does not fix the point gate; it makes the error rate
+match the coin.
 
-The interval gate accepts \CITinyFiftyPct\% of the same updates at fifty tasks
-because it does not decide. At \NumFifty{} tasks the best policy rejects
-\DetDeltaCorrFiftyPct\% of harmful updates and returns inconclusive for the
-other \InconcHarmfulDeltaPct\%. False acceptance is near zero across the grid,
-with one exception: cheapest-first at 8\%, which is what happens when a policy
-spends its sample on tasks that cannot move.
-
-If inconclusive is treated as a block, the interval gate also blocks
-\InconcUsefulDeltaPct\% of useful updates at fifty tasks under the
+The interval gate behaves differently. It accepts \TinyCIFifty\% of the same
+declines at fifty tasks because it does not decide. At \NumFifty{} tasks the
+best policy rejects \DetBestFiftyPct\% of harmful changes and holds on most of
+the rest. If a hold counts as a block, the interval gate also blocks
+\InconcUsefulDeltaPct\% of useful changes at fifty tasks under the
 DeltaSelect-style policy and \InconcUsefulRandomPct\% under random sampling. The
-error is not removed, only moved from shipping a regression to blocking an
-improvement. Which is preferable is a product decision; the point is to make
-the exchange rate visible.
+error has not been removed, only moved from shipping a regression to blocking
+an improvement. Which is preferable is a product decision; the contribution is
+to make the exchange rate visible.
 
 \subsection{The floor the suite imposes}
 \label{sec:floor}
 
-The archived updates are coarse, with a median absolute effect of
-\MedianAbsDeltaPp\,pp. For smaller edits we compute the sample size needed to
-detect a given effect at 80\% power from each update's observed variance
+The comparisons are coarse, with a median absolute effect of
+\MedianAbsDeltaPp\,pp. For smaller changes we compute the sample needed to
+detect a given effect at 80\% power from each comparison's observed variance,
+sampling without replacement from the \NumTasks-task suite
 (\cref{tab:power,fig:power}).
 
 \begin{table}[t]
   \centering
   \small
   \input{tables/power}
-  \caption{Paired rollouts needed for 80\% power at $\alpha=0.05$. The last
-  column is the share of updates whose requirement fits in the \NumTasks-task
-  suite.}
+  \caption{Tasks needed for 80\% power at $\alpha=0.05$, with the finite
+  population correction. The last column is the median requirement as a share
+  of the suite.}
   \Description{Table of required sample sizes by true regression size.}
   \label{tab:power}
 \end{table}
 
 \input{figures/fig-power}
 
-The median update needs \PowerTwoPp{} tasks to certify a two-point regression
-and \PowerThreePp{} for three. Both exceed the size of the benchmark. Five
-points needs \PowerFivePp{} and fits the suite for only a third of updates;
-eight points needs \PowerEightPp{} and fits for all of them. A harness gate on
-SWE-bench Verified therefore cannot certify the absence of a regression smaller
-than about five points at any budget. This is a property of the suite, not of
-the sampling policy, and it holds for a full run as much as for a sample.
+The gate rejects only when the interval lies below the margin, so what matters
+is the distance between the true decline and the margin. Establishing a
+three-point decline, one point beyond a two-point margin, needs \PowerThreePp{}
+tasks; a five-point decline needs \PowerFivePp{} and a ten-point decline
+\PowerTenPp{}. A decline exactly at the margin has zero separation and cannot
+be resolved by any sample, which is the finite-population statement of the
+floor: a full audit reveals the suite mean exactly, but the gate only
+distinguishes declines that are materially beyond the tolerance.
 
-The strata agree. Regressions above ten points are detected 61\% of the time at
-fifty tasks, those between five and ten 14\%, and those between three and five
-7\%, the same rate as at 25 tasks and at 400.
+The strata agree. Declines above ten points are detected 50\% of the time at
+fifty tasks and 97\% at 200; declines between five and ten are detected 20\% at
+fifty and 99\% at 400; declines between three and five reach 50\% only at 400.
 
 \subsection{Matched dollars give a different ranking}
 
 Under a task budget, expensive tasks waste observations. Under a dollar budget
 the comparison changes, because cheap tasks are cheap in information as well as
-money. At \$50, cost-aware Neyman allocation detects \DetNeymanFiftyUsdPct\%
-with 124 tasks, sensitivity ranking \DetInformFiftyUsdPct\% with 80, and random
-sampling \DetRandomFiftyUsdPct\% with 93. At \$25 the gap is larger: 62\% for
-Neyman against 15\% for random. A team that budgets in dollars should allocate
-by information per dollar.
+money. At \$10, Neyman allocation detects 23\% against 5\% for random. At \$50
+it detects \DetNeymanFiftyUsdPct\%, sensitivity ranking \DetInformFiftyUsdPct\%,
+and random \DetRandomFiftyUsdPct\%. At \$100 the DeltaSelect-style policy leads
+at 68\%. \Cref{fig:frontier} plots detection against spend.
+
+\input{figures/fig-frontier}
+
+Cheapest-first illustrates why the two views differ. Under matched rollouts it
+is the worst policy; under matched dollars it reaches 64\% at \$100 because
+\$100 buys it 307 tasks while sensitivity ranking gets 174. It is not buying
+better information per dollar, it is buying more tasks. A team that budgets in
+dollars should allocate by information per dollar, not by price alone.
 
 \subsection{Sequential audits}
 
-A fixed budget forces every update to consume the same sample. A sequential
-audit instead stops at the first decisive verdict (\cref{tab:sequential}).
+A fixed budget forces every comparison to consume the same sample. A sequential
+audit stops at the first decisive verdict (\cref{tab:sequential}).
 
 \begin{table}[t]
   \centering
   \small
   \setlength{\tabcolsep}{4pt}
   \input{tables/sequential}
-  \caption{Sequential audits capped at \NumMaxBudget{} tasks. Mean tasks is the
+  \caption{Sequential audits capped at \NumMaxBudget{} tasks. Mean is the
   realised sample, not the cap.}
   \Description{Table of sequential audit results by policy.}
   \label{tab:sequential}
 \end{table}
 
-Sensitivity ranking detects every harmful update at a mean of \SeqTasks{} tasks
-and \$\SeqCost, against \SeqTasksRandom{} tasks and \$\SeqCostRandom{} for random
-sampling. The DeltaSelect-style selector is slightly cheaper at
-\SeqTasksDelta{} tasks. A harmful update is sampled until the interval excludes
-the margin, so each audit spends what its update requires; a useful update is
-accepted as soon as the interval clears the margin.
+Sensitivity ranking detects \SeqDetectPct\% of harmful changes at a mean of
+\SeqTasks{} tasks and \$\SeqCost, against \SeqTasksRandom{} tasks and
+\$\SeqCostRandom{} for random sampling. The DeltaSelect-style policy is cheaper
+at \SeqTasksDelta{} tasks and \$\SeqCostDelta{} but detects fewer. No sequential
+policy reaches 90\%, for the same reason no fixed budget does: the remaining
+misses are small effects.
 
-The sequential design also exposes policies that cannot learn. Cheapest-first
-still needs 148 tasks and misses 15\% of harmful updates. Hardest-first needs
-184 tasks and \$130 because hard tasks are expensive and uninformative.
+\subsection{Robustness}
+\label{sec:robust}
+
+\emph{Margin.} \Cref{tab:margin} repeats the fixed-budget comparison at margins
+from one to five points. Detection at fifty tasks varies between 27\% and 31\%,
+and at 200 between 68\% and 77\%. Changing what counts as harm changes which
+changes are labelled harmful, but not the budget the audit needs.
+
+\begin{table}[t]
+  \centering
+  \small
+  \input{tables/margin}
+  \caption{Detection (\%) of harmful changes by the margin used to define harm,
+  DeltaSelect-style policy, interval gate.}
+  \Description{Table of detection rates at four margins.}
+  \label{tab:margin}
+\end{table}
+
+\emph{Dependence.} The \NumPairs{} comparisons come from \NumModels{} model
+groups and one group contributes more than half of them, so resampling
+comparisons may understate uncertainty. \Cref{tab:cluster} resamples the eight
+groups that contain harmful changes. The point estimates are unchanged and the
+intervals are wide: at 200 tasks DeltaSelect-style selection reaches 68\%
+[50, 90] against 42\% [26, 63] for random.
+
+\begin{table}[t]
+  \centering
+  \small
+  \input{tables/cluster}
+  \caption{Detection with 95\% intervals from a bootstrap over model groups
+  rather than comparisons.}
+  \Description{Table of detection rates with cluster-bootstrap intervals.}
+  \label{tab:cluster}
+\end{table}
+
+\emph{Stricter population.} Restricting to the \NumHarmfulStrict{} harmful
+changes whose interval also excludes zero, the ordering is unchanged:
+DeltaSelect-style selection detects 43\% at fifty tasks, 71\% at 100, and 86\%
+at 200, against 23\%, 44\%, and 65\% for random.
+
+\emph{Model group.} Detection at fifty tasks ranges from 13\% for the GPT-4o
+(2024-05) pairs to 20\% for the Claude 4 Sonnet pairs, with each group holding
+between two and seven harmful changes. The differences are noisy and we do not
+read anything into them beyond the absence of a single group that drives the
+result.
+
+\subsection{Why ranking by sensitivity works}
+
+Task sensitivity is a stable property of the task, not an artefact of one
+comparison. Computing per-task sensitivity on one set of comparisons and
+correlating with the held-out set gives $\rho=\TransferRho$ in every fold.
+Difficulty is even more stable, at $\rho=\DifficultyRho$. This explains the
+pattern in \cref{tab:policy-grid}. A policy that ranks by sensitivity is
+estimating a quantity that transfers, so it finds the tasks where a change is
+likely to show. A policy that ranks by difficulty finds tasks that are stable
+for the opposite reason: they fail for every harness, so the paired difference
+is zero.
+
+\subsection{Hypotheses}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \input{tables/hypotheses}
+  \caption{Pre-registered hypotheses and their outcomes.}
+  \Description{Table of five hypotheses and whether the results support them.}
+  \label{tab:hypotheses}
+\end{table}
+
+Three hypotheses are fully supported, one is partly supported, and one holds
+only under the budget unit it was written for. H1 holds for eight of nine
+policies; the ninth moves by one case between adjacent budgets. H2 is partly
+supported: the direction is consistent, but with \NumHarmful{} cases the
+sensitivity advantage is significant only at 200 tasks, while the cost-aware
+advantage is significant at all three budgets. H3 is the largest effect in the
+study, at \TinyPointFifty\% against \TinyCIFifty\% for sub-margin declines at fifty
+tasks. H5 holds under matched rollouts; under matched dollars cheapest-first
+buys its way to a respectable number of detections, which is itself the point.
 
 \subsection{Replication}
 
-The Lite split gives \NumLitePairs{} updates (\NumLiteHarmful{} harmful) on
+The Lite split gives \NumLitePairs{} comparisons (\NumLiteHarmful{} harmful) on
 \NumLiteTasks{} tasks, with different task composition and smaller effects. At
-fifty tasks the DeltaSelect-style selector detects all ten harmful updates and
-random sampling detects one. Over the paired comparison at 100 tasks the
-difference is twelve discordant updates to none ($p=0.0005$). Sensitivity
-ranking detects five of ten, cheapest-first four, and hardest-first none. The
-absolute rates are noisy with ten cases, but the ordering matches Verified.
+100 tasks DeltaSelect-style selection detects 45\% and random sampling 26\%;
+the paired comparison has 14 discordant comparisons in each direction and is
+not significant ($p=\PLite$). At fifty tasks the two are 22\% and 11\%. The
+direction of the effect replicates, the magnitude is compatible, and the
+significance does not. We report it as a consistency check rather than as
+independent confirmation.
 
 \subsection{What the aggregate hides}
 
-For each update we compute the effect within every repository with at least ten
-tasks. In \MaskedCount{} of \NumPairs{} updates (\MaskedSharePct\%), the
-full-suite effect is non-negative while at least one repository regresses by
-more than two points. The median such regression is \MaskedMedianPp{} points.
-The affected repository is usually a small one, such as pylint or sphinx, which
-a proportionally stratified 500-task sample under-weights.
+For each comparison we compute the effect within every repository with at least
+ten tasks. In \MaskedCount{} of \NumPairs{} comparisons (\MaskedSharePct\%),
+the full-suite effect is non-negative while at least one repository regresses
+by more than two points. The median such regression is \MaskedMedianPp{}
+points. The affected repository is usually a small one, such as pylint or
+sphinx, which a proportionally stratified 500-task sample under-weights.
 
 A gate that answers whether the suite got worse on average answers a question
 nobody asked. What ships is a harness that has to work on the repositories a

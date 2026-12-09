@@ -31,14 +31,16 @@ Two details of the archive shape the loader:
 | analysis | `02_analyze.py` | `data/results/facts.json` |
 | figures | `03_figures.py` | `paper/figures/*.tex`, `paper/figures/data/*.csv` |
 | numbers | `04_numbers.py` | `paper/preamble/numbers.tex`, `paper/tables/*.tex` |
+| robustness | `05_extended.py` | margin sweep, cluster bootstrap, frontier, transfer |
+| robustness tables | `06_extended_tables.py` | `paper/tables/{margin,cluster,hypotheses,recommend}.tex` |
 
 Run everything with `make study` from the repository root.
 
 ## Corpus summary
 
 - 500 SWE-bench Verified tasks in 12 repositories
-- 169 archived systems in 19 model groups
-- 120 same-model update pairs: 13 harmful, 58 useful, 49 neutral at a 2 pp margin
+- 169 archived systems; 19 model groups contain the 60 systems that can be paired
+- 120 comparisons: 22 harmful, 81 useful, 17 neutral at a 2 pp margin
 - 39 runs with real per-task dollar cost; median task \$0.22, full audit \$268
 
 The Lite split supplies a replication corpus of 128 pairs on 300 tasks.

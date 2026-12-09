@@ -32,16 +32,6 @@ def main() -> int:
     facts = json.loads((DATA / "facts.json").read_text())
     pairs = pd.read_csv(ROOT.parent / "data/corpus/pairs.csv")
 
-    # --- 1. distribution of effect sizes -----------------------------------
-    deltas = np.sort(pairs.delta_true.to_numpy()) * 100
-    bins = np.arange(-22, 24, 2)
-    counts, edges = np.histogram(deltas, bins=bins)
-    write(
-        "effect-sizes.csv",
-        "lo,hi,count",
-        [f"{edges[i]:.0f},{edges[i+1]:.0f},{counts[i]}" for i in range(len(counts))],
-    )
-
     # --- 2. detection vs budget -------------------------------------------
     policies = ["random", "stratified", "cheapest", "informative", "delta_corr", "neyman"]
     budgets = [int(b) for b in facts["budgets"]]
@@ -52,21 +42,9 @@ def main() -> int:
         rows.append(f"{b}," + ",".join(vals))
     write("detection.csv", header, rows)
 
-    # --- 3. gate comparison ------------------------------------------------
-    header = "budget,point,ci,point_fa,ci_fa"
-    rows = []
-    for b in budgets:
-        rows.append(
-            f"{b},{facts['detect_point']['delta_corr'][str(b)]*100:.1f},"
-            f"{facts['detect']['delta_corr'][str(b)]*100:.1f},"
-            f"{facts['false_accept_point']['delta_corr'][str(b)]*100:.1f},"
-            f"{facts['false_accept_ci']['delta_corr'][str(b)]*100:.1f}"
-        )
-    write("gates.csv", header, rows)
-
-    # --- 4. required sample size ------------------------------------------
-    header = "margin,tasks"
-    rows = [f"{row['margin']*100:.0f},{row['median_tasks']:.0f}" for row in facts["power"]]
+    # --- 3. required sample size ------------------------------------------
+    header = "decline,tasks"
+    rows = [f"{row['decline']*100:.0f},{row['median_tasks']:.0f}" for row in facts["power"]]
     write("power.csv", header, rows)
 
     _write_tex(facts)
@@ -135,20 +113,21 @@ def _write_tex(facts: dict) -> None:
       ytick={100,1000,10000},
       yticklabels={100,1{,}000,10{,}000},
     ]
-      \addplot+[mark=*, thick, blue!70!black] table[x=margin,y=tasks]
+      \addplot+[mark=*, thick, blue!70!black] table[x=decline,y=tasks]
         {figures/data/power.csv};
       \addplot+[mark=none, thick, red!70!black, dashed, domain=0.8:11]
         {500};
       \legend{median update, 500-task suite}
     \end{axis}
   \end{tikzpicture}
-  \caption{The floor a suite imposes. Required sample size for a two-sided
-  paired test at 80\% power, computed from each update's observed per-task
-  variance. Below roughly 5\,pp the requirement exceeds the size of the suite
-  itself, so no sampling budget can certify the result.}
+  \caption{The resolution of the suite. Tasks needed for 80\% power at
+  $\alpha=0.05$, computed from each comparison's observed per-task variance and
+  corrected for sampling without replacement. A three-point decline needs 97\%
+  of the suite, a five-point decline 77\%, and a decline at the margin cannot
+  be resolved at any sample.}
   \Description{Log-scale line chart of required task count against true
-  regression size, with a horizontal line at 500 tasks. The requirement drops
-  below 500 only for regressions larger than about five percentage points.}
+  regression size, with a horizontal line at 500 tasks. Requirements approach
+  the size of the suite as the decline approaches the margin.}
   \label{fig:power}
 \end{figure}
 """
