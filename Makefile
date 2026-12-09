@@ -40,16 +40,14 @@ clean:
 distclean:
 	rm -rf $(OUTDIR)
 
-bibcheck:
-	@echo "==> Parsing bibliography"
-	@bibtex --version >/dev/null 2>&1 && \
-	  ( cd $(OUTDIR) 2>/dev/null || mkdir -p $(OUTDIR); \
-	    cp -f paper/bibliography/references.bib $(OUTDIR)/ ; \
-	    bibtex main >/dev/null 2>&1 || true )
-	@echo "==> Checking for duplicate keys"
+bibcheck: $(PDF)
+	@echo "==> Duplicate keys"
 	@grep -oE '^@[a-zA-Z]+\{[^,]+' paper/bibliography/references.bib \
-	  | sed 's/.*{//' | sort | uniq -d | sed 's/^/DUPLICATE: /' || true
-	@echo "==> Bibliography OK"
+	  | sed 's/.*{//' | sort | uniq -d | sed 's/^/  DUPLICATE: /' || true
+	@echo "==> BibTeX warnings (missing fields, etc.)"
+	@grep -E "Warning--" $(OUTDIR)/main.blg 2>/dev/null | sed 's/^/  /' \
+	  || echo "  (none)"
+	@echo "==> Done"
 
 lint:
 	@echo "==> Undefined references"

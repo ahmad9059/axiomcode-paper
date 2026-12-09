@@ -35,13 +35,14 @@ document class (ACM sigconf format).
 ```bash
 sudo pacman -S --needed \
   texlive-basic texlive-latex texlive-latexrecommended texlive-latexextra \
-  texlive-fontsrecommended texlive-bibtexextra texlive-publishers \
-  texlive-science texlive-mathscience texlive-xetex biber latexmk
+  texlive-fontsrecommended texlive-fontsextra texlive-bibtexextra \
+  texlive-publishers texlive-science texlive-mathscience texlive-xetex \
+  texlive-binextra biber
 ```
 
-> `latexmk` ships inside TeX Live on most distributions. On Arch it is
-> provided by the `texlive-*` group; if `which latexmk` fails, install
-> `texlive-latexextra` (or `tlmgr install latexmk`).
+> `latexmk` is provided by **`texlive-binextra`** on Arch; `acmart.cls` by
+> **`texlive-publishers`**; acmart's Libertine/Inconsolata fonts by
+> **`texlive-fontsextra`**. If `which latexmk` fails, install that package.
 
 ### Debian / Ubuntu
 

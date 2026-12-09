@@ -2,15 +2,22 @@
 \label{sec:related}
 
 \paragraph{LLMs for code.}
-\todo{Code synthesis, completion, and instruction-tuned code models.}
+Code language models are trained and evaluated on functional correctness
+\cite{chen2021evaluating}. \todo{Instruction-tuned models, completion, and
+repository-level context.}
 
 \paragraph{Automated program repair.}
-\todo{Patch-generation approaches, test-based validation, and soundness.}
+Search-based and learning-based repair generate candidate patches and
+validate them against tests \cite{le2012genprog,just2014defects4j}.
+\todo{Contrast with \sys: repair assumes a failing test and a localized
+fault; we target the broader engineering loop.}
 
 \paragraph{Agentic software engineering.}
-\todo{Agent frameworks, tool use, repository-level task solving, and the
-closest comparable systems. Be explicit about how \sys differs.}
+Tool-using agents interleave reasoning with actions \cite{yao2023react}, and
+agent--computer interfaces have been specialized for repository tasks
+\cite{yang2024sweagent,jimenez2024swebench}. \todo{Be explicit about how
+\sys{} differs from the closest systems.}
 
 \paragraph{Evaluation of code models.}
-\todo{Benchmarks for functional correctness and the known pitfalls
-(contamination, weak tests, benchmark saturation).}
+\todo{Benchmarks for functional correctness and their known pitfalls
+(contamination, weak tests, saturation).}

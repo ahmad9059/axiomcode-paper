@@ -1,19 +1,26 @@
 \section{Introduction}
 \label{sec:intro}
 
-\todo{One paragraph of context: LLMs are good at local code, weaker at
-end-to-end engineering.}
+Large language models have become capable code generators
+\cite{chen2021evaluating}, and recent work has extended them into agents that
+read repositories, run commands, and edit files
+\cite{yao2023react,yang2024sweagent}. Yet the dominant evaluation setting
+remains a single, well-scoped task, such as completing one function or
+producing one patch for one failing test
+\cite{jimenez2024swebench}.
 
-\todo{One paragraph on the gap: most work evaluates isolated tasks; agents
-fail on long horizons, integration, and feedback loops.}
+\todo{Paragraph on the gap: real engineering is a long-horizon loop of
+requirements, integration, testing, and review; agents still fail on
+integration and feedback.}
 
-\todo{One paragraph describing \sys: planning $\to$ editing $\to$ execution
-verification, and what is novel relative to prior agent frameworks.}
+\todo{Paragraph describing \sys: repository-grounded planning, tool-augmented
+editing, and execution-grounded verification, and what is novel relative to
+prior agent frameworks. Reference the architecture in \cref{sec:approach}.}
 
-\todo{One paragraph of results, stated concretely, with pointer to
+\todo{Paragraph of results, stated concretely, with pointer to
 \cref{sec:results}.}
 
-\todo{Contributions list (typically 3--4 bullets):}
+Our contributions are:
 \begin{itemize}[leftmargin=*]
   \item A repository-grounded agent architecture for end-to-end software
         engineering (\cref{sec:approach}).
@@ -23,7 +30,7 @@ verification, and what is novel relative to prior agent frameworks.}
         (\cref{sec:setup,sec:results}).
 \end{itemize}
 
-Paper organization: \cref{sec:related} reviews prior work,
-\cref{sec:approach} describes \sys, \cref{sec:setup,sec:results} present our
-evaluation, and \cref{sec:discussion,sec:threats,sec:conclusion} discuss
-implications and limitations.
+\Cref{sec:related} reviews prior work, \cref{sec:approach} describes \sys,
+\cref{sec:setup,sec:results} present our evaluation, and
+\cref{sec:discussion,sec:threats,sec:conclusion} discuss implications and
+limitations.
