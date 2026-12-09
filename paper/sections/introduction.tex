@@ -1,0 +1,29 @@
+\section{Introduction}
+\label{sec:intro}
+
+\todo{One paragraph of context: LLMs are good at local code, weaker at
+end-to-end engineering.}
+
+\todo{One paragraph on the gap: most work evaluates isolated tasks; agents
+fail on long horizons, integration, and feedback loops.}
+
+\todo{One paragraph describing \sys: planning $\to$ editing $\to$ execution
+verification, and what is novel relative to prior agent frameworks.}
+
+\todo{One paragraph of results, stated concretely, with pointer to
+\cref{sec:results}.}
+
+\todo{Contributions list (typically 3--4 bullets):}
+\begin{itemize}[leftmargin=*]
+  \item A repository-grounded agent architecture for end-to-end software
+        engineering (\cref{sec:approach}).
+  \item An execution-verified acceptance loop that reduces unsound edits
+        (\cref{sec:approach-verification}).
+  \item A reproducible evaluation across $N$ benchmarks with an open harness
+        (\cref{sec:setup,sec:results}).
+\end{itemize}
+
+Paper organization: \cref{sec:related} reviews prior work,
+\cref{sec:approach} describes \sys, \cref{sec:setup,sec:results} present our
+evaluation, and \cref{sec:discussion,sec:threats,sec:conclusion} discuss
+implications and limitations.

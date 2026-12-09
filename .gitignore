@@ -1,0 +1,66 @@
+# LaTeX build artifacts and local editor/OS files
+
+# analyze log files
+*.log
+
+# latexmk
+latexmkrc.bak
+*.fls
+*.fdb_latexmk
+
+# build output
+/build/
+/out/
+
+# latex artifacts (kept out of the repo because CI rebuilds them)
+*.aux
+*.bbl
+*.bcf
+*.blg
+*.dvi
+*.fdb_latexmk
+*.fls
+*.idx
+*.ilg
+*.ind
+*.lof
+*.lot
+*.nav
+*.out
+*.run.xml
+*.snm
+*.synctex.gz
+*.toc
+*.xdv
+*.vrb
+*.spl
+*.brf
+*.acn
+*.acr
+*.alg
+*.glg
+*.glo
+*.gls
+*.ist
+*.loa
+*.lol
+*.maf
+*.mtc*
+*.nlo
+*.sls
+
+# editor / OS
+.DS_Store
+.idea/
+*.swp
+*~
+.vscode/*.log
+
+# python / scripts
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# local, never-committed files
+.env

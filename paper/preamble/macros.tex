@@ -1,0 +1,28 @@
+%% Project-wide macros and shorthand.
+%% Rules of thumb: define semantic macros here, never redefine core LaTeX.
+
+% --- Names ------------------------------------------------------------------
+\newcommand{\sys}{\textsc{AxiomCode}\xspace}
+\newcommand{\eg}{e.g.,\xspace}
+\newcommand{\ie}{i.e.,\xspace}
+\newcommand{\etal}{et al.\xspace}
+\newcommand{\wrt}{w.r.t.\xspace}
+
+% --- Notation ---------------------------------------------------------------
+\newcommand{\model}{\mathcal{M}}
+\newcommand{\dataset}{\mathcal{D}}
+\newcommand{\task}{\tau}
+\newcommand{\bench}{\mathcal{B}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\indicator}[1]{\mathbb{1}\!\left[#1\right]}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\DeclareMathOperator{\pass}{\mathrm{pass}}
+\DeclareMathOperator{\cost}{\mathrm{cost}}
+\DeclareMathOperator{\turns}{\mathrm{turns}}
+
+% --- Draft annotations (remove before submission) ---------------------------
+\newcommand{\todo}[1]{\textcolor{red!70!black}{\textbf{[TODO: #1]}}}
+\newcommand{\fixme}[1]{\textcolor{orange!80!black}{\textbf{[FIXME: #1]}}}
+\newcommand{\note}[1]{\textcolor{blue!70!black}{\textbf{[note: #1]}}}
