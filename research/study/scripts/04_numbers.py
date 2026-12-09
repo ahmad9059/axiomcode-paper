@@ -144,6 +144,13 @@ def main() -> int:
         "SeqDetectPct": pct(seq["informative"]["detect"]),
     })
 
+    # false alarms on neutral changes at fifty tasks
+    point50 = [facts["false_alarm_neutral_point"][p]["50"] for p in facts["policies"]]
+    ci50 = [facts["false_alarm_neutral"][p]["50"] for p in facts["policies"]]
+    macros["NeutralPointMinPct"] = pct(min(point50))
+    macros["NeutralPointMaxPct"] = pct(max(point50))
+    macros["NeutralCIMaxPct"] = pct(max(ci50))
+
     # strata: acceptance of declines by band (both gates)
     strata = pd.DataFrame(facts["strata"])
     for rule in ("point", "ci"):
@@ -184,6 +191,7 @@ def main() -> int:
     _power_table(facts)
     _sequential_table(facts)
     _usd_table(facts)
+    _threeway_table(facts)
     print(f"wrote {PAPER / 'preamble/numbers.tex'} and tables")
     return 0
 
@@ -212,8 +220,16 @@ def _policy_table(facts: dict) -> None:
 def _strata_table(facts: dict) -> None:
     strata = pd.DataFrame(facts["strata"])
     budgets = [50, 100, 200, 400]
-    labels = {"tiny": r"$\le 3$\,pp", "small": r"$3$--$5$\,pp",
-              "medium": r"$5$--$10$\,pp", "large": r"$>10$\,pp"}
+    counts = (
+        strata[(strata.rule == "ci") & (strata.budget == 50)]
+        .set_index("stratum")["n_cases"].to_dict()
+    )
+    labels = {
+        "tiny": rf"$\le 3$\,pp ({counts.get('tiny', 0)})",
+        "small": rf"$3$--$5$\,pp ({counts.get('small', 0)})",
+        "medium": rf"$5$--$10$\,pp ({counts.get('medium', 0)})",
+        "large": rf"$>10$\,pp ({counts.get('large', 0)})",
+    }
     lines = [
         r"\begin{tabular}{lrrrrrrrr}",
         r"\toprule",
@@ -273,6 +289,33 @@ def _sequential_table(facts: dict) -> None:
         )
     lines += [r"\bottomrule", r"\end{tabular}}"]
     (PAPER / "tables/sequential.tex").write_text("\n".join(lines) + "\n")
+
+
+def _threeway_table(facts: dict) -> None:
+    """Full verdict distribution by truth class at fifty tasks."""
+    order = ["random", "stratified", "informative", "delta_corr", "strat_inf",
+             "neyman", "cheapest", "priciest", "hardest"]
+    lines = [
+        r"{\footnotesize",
+        r"\begin{tabular}{lrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{3}{c}{Harmful changes} & \multicolumn{2}{c}{Useful changes} \\",
+        r"\cmidrule(lr){2-4}\cmidrule(lr){5-6}",
+        r"Policy & Detect & Accept & Hold & Accept & Hold \\",
+        r"\midrule",
+    ]
+    b = "50"
+    for key in order:
+        accept_useful = 1 - facts["false_reject"][key][b] - facts["inconclusive_useful"][key][b]
+        lines.append(
+            f"{POLICY_NAMES[key]} & {facts['detect'][key][b]*100:.0f} & "
+            f"{facts['false_accept'][key][b]*100:.0f} & "
+            f"{facts['harm_inconclusive'][key][b]*100:.0f} & "
+            f"{accept_useful*100:.0f} & "
+            f"{facts['inconclusive_useful'][key][b]*100:.0f} \\\\"
+        )
+    lines += [r"\bottomrule", r"\end{tabular}}"]
+    (PAPER / "tables/threeway.tex").write_text("\n".join(lines) + "\n")
 
 
 def _usd_table(facts: dict) -> None:

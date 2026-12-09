@@ -31,16 +31,20 @@ candidate.
 
 Two constraints make comparisons meaningful. First, \emph{no leakage}: a policy
 may use task metadata and outcomes from other updates, but not the outcomes of
-the update it is judging. We enforce this by splitting updates into folds and
-computing every task statistic on the complement of the test fold. Second,
-\emph{matched budget}: policies are compared at the same $k$ or the same $C$.
+the update it is judging. We enforce this by computing every task statistic
+from comparisons that share no system with the one under judgement, which also
+rules out reconstructing the held-out difference from two related pairs.
+Second, \emph{matched budget}: policies are compared at the same $k$ or the
+same $C$.
 
 \subsection{Ground truth and errors}
 
-The archive records every task outcome, so $\Delta$ is known. We label an
-update harmful only when $\Delta\le-\delta$ and a paired bootstrap interval
-over tasks excludes zero, which keeps a noisy half-point difference from
-becoming a ground-truth failure. An audit then has six possible outcomes:
+The archive records every task outcome, so $\Delta$ is known. An update is
+labelled harmful when $\Delta\le-\delta$ and useful when $\Delta\ge+\delta$.
+The label depends on the effect only, not on a significance test: requiring an
+interval to exclude zero would discard small regressions, which are the cases
+an audit is most likely to miss. A stricter population is kept for a
+robustness check. An audit then has six possible outcomes:
 
 \begin{center}
 \small
@@ -80,7 +84,7 @@ operating point depends on what a team does with an inconclusive verdict.
   ]
     \node[box, fill=blue!7]   (a) {Archived runs: \NumSystems{} systems on a fixed split};
     \node[box, fill=blue!7,   below=of a] (b) {Same-model update pairs: \NumPairs{} comparisons};
-    \node[box, fill=blue!7,   below=of b] (c) {Dev/test folds: task statistics from four of five folds};
+    \node[box, fill=blue!7,   below=of b] (c) {System-disjoint statistics: no shared system with the judged pair};
     \node[box, fill=orange!10, below=of c] (d) {Selection policy $\pi$: choose which $k$ tasks to run};
     \node[box, fill=orange!10, below=of d] (e) {Gate $g$: accept, reject, or inconclusive};
     \node[box, fill=green!9,  below=of e] (f) {Scored against the full-suite effect $\Delta$ of the same update};
@@ -91,12 +95,13 @@ operating point depends on what a team does with an inconclusive verdict.
     \draw[arr] (d) -- (e);
     \draw[arr] (e) -- (f);
   \end{tikzpicture}
-  \caption{The replay design. Task statistics used by a policy are learned on
-  development folds only. Each decision is scored against the full-suite effect
-  of the same update, so all policies are judged on identical cases.}
-  \Description{A vertical flow diagram: archived runs form same-model update
-  pairs, which are split into development and test folds; a policy selects
-  tasks, a gate returns accept, reject or inconclusive, and the decision is
-  scored against the full-suite effect.}
+  \caption{The replay design. Task statistics used by a policy come from
+  comparisons that share no system with the one being judged. Each decision is
+  scored against the full-suite effect of the same comparison, so all policies
+  are judged on identical cases.}
+  \Description{A vertical flow diagram: archived runs form same-model
+  comparisons, task statistics come from comparisons with no shared system, a
+  policy selects tasks, a gate returns accept, reject or hold, and the decision
+  is scored against the full-suite effect.}
   \label{fig:design}
 \end{figure}

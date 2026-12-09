@@ -50,17 +50,34 @@ policy identifiers. No stage calls a language model. The repository is
 \Cref{tab:usd} reports detection under matched spend, the view that matters
 when the constraint is a budget line rather than a container allowance.
 
-\begin{table}[h]
+\begin{table*}[t]
   \centering
   \small
   \input{tables/usd-grid}
-  \caption{Detection of harmful updates (\%), interval gate, under matched
+  \caption{Detection of harmful changes (\%), interval gate, under matched
   dollar budgets. Spend is allocated by walking each policy's priority order
   until the next task would exceed the budget.}
   \Description{Table of detection rates under matched dollar budgets from ten
   to four hundred dollars for nine policies.}
   \label{tab:usd}
-\end{table}
+\end{table*}
+
+\subsection{Verdict distribution}
+
+\Cref{tab:threeway} reports the full three-way outcome at fifty tasks. The hold
+rate is the price of the interval gate: a policy that holds most harmful
+changes also holds most useful ones, which is what a team experiences as a gate
+that blocks work without explaining why.
+
+\begin{table*}[t]
+  \centering
+  \input{tables/threeway}
+  \caption{Verdict distribution at fifty tasks, in percent, by truth class.
+  Rows sum to 100 within each class up to rounding.}
+  \Description{Table of detect, accept and hold rates for harmful and useful
+  changes at fifty tasks.}
+  \label{tab:threeway}
+\end{table*}
 
 \subsection{Known limitations of the released corpus}
 

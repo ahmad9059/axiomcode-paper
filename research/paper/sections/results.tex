@@ -84,6 +84,11 @@ margin, the point estimate is above the margin about half the time regardless
 of sample size. More data does not fix the point gate; it makes the error rate
 match the coin.
 
+The point gate errs in both directions. On neutral changes, whose true effect
+lies inside the margin, it rejects \NeutralPointMinPct--\NeutralPointMaxPct\% at
+fifty tasks, against at most \NeutralCIMaxPct\% for the interval gate. A gate
+that flags one harmless change in three teaches a team to ignore it.
+
 The interval gate behaves differently. It accepts \TinyCIFifty\% of the same
 declines at fifty tasks because it does not decide. At \NumFifty{} tasks the
 best policy rejects \DetBestFiftyPct\% of harmful changes and holds on most of
