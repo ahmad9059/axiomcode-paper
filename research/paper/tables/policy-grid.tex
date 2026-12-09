@@ -1,0 +1,17 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{25 tasks} & \multicolumn{2}{c}{50 tasks} & \multicolumn{2}{c}{100 tasks} & \multicolumn{2}{c}{200 tasks} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Policy & D & FA & D & FA & D & FA & D & FA \\
+\midrule
+Random & 8 & 0 & 23 & 0 & 31 & 0 & 62 & 0 \\
+Stratified random & 8 & 0 & 15 & 0 & 46 & 0 & 54 & 0 \\
+Cheapest first & 0 & 0 & 0 & 8 & 23 & 8 & 31 & 0 \\
+Priciest first & 15 & 0 & 23 & 0 & 46 & 0 & 62 & 0 \\
+Hardest first & 0 & 0 & 0 & 0 & 15 & 0 & 77 & 0 \\
+Sensitivity-ranked & 38 & 0 & 54 & 0 & 54 & 0 & 77 & 0 \\
+DeltaSelect-style & 23 & 0 & 54 & 0 & 69 & 0 & 92 & 0 \\
+Stratified + sensitive & 23 & 0 & 46 & 0 & 77 & 0 & 77 & 0 \\
+Cost-aware (Neyman) & 15 & 0 & 38 & 0 & 54 & 0 & 77 & 0 \\
+\bottomrule
+\end{tabular}

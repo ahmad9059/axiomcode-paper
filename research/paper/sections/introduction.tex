@@ -1,0 +1,75 @@
+\section{Introduction}
+\label{sec:intro}
+
+A coding agent is a model wrapped in a harness: the prompts, the tools that
+read and edit files, the policy that compacts context, the retry rules, and the
+checks that must pass before the agent claims success. Harness design moves
+outcomes as much as model choice does. \citet{li2026findingfit} evaluate
+\NumFindingFitConfigs{} model--harness configurations and find that the ranking
+of two frontier models reverses between scaffolds, with a 38-point swing.
+Component studies reach the same conclusion: context management, planning, and
+the action space each change solve rate by several points
+\citep{fan2026harnessdesign}, and automated harness search lifts pass@1 on
+Terminal-Bench 2 from 69.7\% to 77.0\% in ten iterations \citep{lin2026ahe}.
+
+Harnesses are therefore maintained artifacts, and every maintained artifact
+needs a regression test. For a coding agent the test is expensive: run the
+agent on a benchmark, twice per change, and grade the patches in containers. On
+SWE-bench Verified \citep{jimenez2024swebench} that is \NumTasks{} tasks and
+about \$\FullSuiteCost{} in model spend per decision. Teams sample instead, and
+the open question is how far sampling can go before the audit stops detecting
+harm.
+
+Prior work makes harness evaluation cheaper by selecting behaviour-relevant
+tasks \citep{xu2026harnesslens}, by choosing a task subset inside a dollar
+budget \citep{conn2026deltaselect}, or by optimising the harness against a
+budgeted evaluator \citep{lin2026ahe,zhao2026beyondprompts}. These papers
+report the quality of the update they select or the lift they obtain. None
+reports the probability that the gate accepts a change that is in fact harmful,
+as a function of budget. That is the quantity a maintainer needs at the moment
+the gate says ship.
+
+\paragraph{Approach.} We replay real harness updates from the public SWE-bench
+archive. Two archived submissions on the same model but different scaffolds
+form a before/after comparison with the model held fixed, and the archive
+records which of the \NumTasks{} tasks each resolved, so the full-suite effect
+is known. We recover \NumPairs{} updates from \NumSystems{} systems and
+\NumHarmful{} of them are harmful. For the \NumSystemsWithCost{} runs that
+recorded per-task cost we also recover the real price of each task. Nine
+selection policies are given the same updates and the same budget, with task
+statistics learned on held-out folds, and we score their decisions against the
+full-suite effect.
+
+\paragraph{Findings.}
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item At \NumFifty{} paired rollouts the best policy detects
+  \DetDeltaCorrFiftyPct\% of harmful updates and random sampling
+  \DetRandomFiftyPct\%. Reaching 90\% takes \BudgetNinety{} rollouts.
+\item A point-estimate gate accepts about half of regressions smaller than the
+  margin at every budget, because the estimate stays above the margin half the
+  time no matter how large the sample. A confidence-interval gate reports
+  inconclusive instead.
+\item Task selection helps at small budgets: sensitivity ranking and a
+  DeltaSelect-style correlation selector both beat random sampling
+  ($p=0.016$ and $p=0.039$ at fifty tasks). Repository stratification does not
+  help, and cheapest-first is worse than random.
+\item A two-point regression needs \PowerTwoPp{} tasks at 80\% power. On a
+  500-task suite such regressions cannot be certified at any budget.
+\item In \MaskedSharePct\% of updates with a non-negative average, at least one
+  repository regresses by more than two points.
+\end{itemize}
+
+\paragraph{Contributions.} We provide (i) a replay methodology and open
+artifact for scoring audit procedures against an independent full-suite
+outcome, with update-level train/test separation; (ii) a matched-budget
+comparison of nine policies and two decision rules on \NumPairs{} real updates,
+with errors split into false acceptance, false rejection, and inconclusive
+verdicts; and (iii) measured guidance on the budget an audit needs, when
+selection is worth its complexity, and which regressions a suite of this size
+cannot certify.
+
+\paragraph{Scope.} The study replays recorded outcomes. It holds outcomes fixed
+so that policies can be compared on identical cases, and it does not model
+run-to-run variance or environment noise. \Cref{sec:threats} discusses the
+direction of that bias. The corpus builder, the simulation, and every number in
+the paper are released.

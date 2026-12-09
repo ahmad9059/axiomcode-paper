@@ -1,0 +1,43 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Practice.} Four rules follow. Budget in the unit you pay in:
+expensive tasks cost observations under a task budget and should be weighted by
+information per dollar under a monetary one. Rank tasks by sensitivity and stop
+when the interval decides; this was the only configuration that detected every
+harmful update at a mean cost near \$50. Treat inconclusive as a hold and
+measure how often it fires, since a gate at fifty tasks refuses to decide on
+about half of harmful updates and one in five useful ones. Finally, do not
+promise what the suite cannot deliver: regressions below about five points need
+more tasks, repeated runs, or better-targeted tasks, not a better sampler.
+
+\paragraph{Why small audits fail.} The variance that defeats a small audit is
+the variance of the paired difference, not of the resolve rate. With a
+\FlipRatePct\% flip rate the paired difference has a standard deviation near
+0.3, so the standard error at fifty tasks is about four points, twice the
+effect being measured. Selection helps only when it finds tasks with a high
+probability of flipping, which is why sensitivity ranking works and repository
+stratification does not. No selection helps below the margin, because the
+limiting factor is the effect size relative to the noise.
+
+\paragraph{Relation to prior work.} Our DeltaSelect-style policy approximates
+\citet{conn2026deltaselect} and is the strongest fixed-budget selector in the
+grid, which replicates their central claim in a different setting.
+\citet{xu2026harnesslens} reach a compatible conclusion about behaviour-aware
+verification; we add the error-rate view and show that the gain does not
+survive a small true effect. The low recall of predicted regressions reported
+by \citet{lin2026ahe} has a simple explanation in \cref{tab:strata}: below the
+margin, prediction is not the bottleneck, measurement is.
+
+\paragraph{Benchmark design.} A 500-task benchmark with a \FlipRatePct\% flip
+rate has an effective resolution near five points for a single run. Evaluating
+harness edits at the granularity at which they are made needs more tasks, more
+runs per task, or task sets targeted at the behaviour a change touches.
+Reporting a confidence interval next to every harness comparison would make
+that resolution visible.
+
+\paragraph{Cost.} A full audit is about \$\FullSuiteCost{}, and the sequential
+policy reaches full detection for about \$\SeqCost. For a team shipping weekly,
+the gap between a cheap audit and a decisive one is tens of dollars. Teams
+sample for latency and infrastructure reasons, not model spend; the results
+suggest that auditing at 5\% is close to not auditing at all.

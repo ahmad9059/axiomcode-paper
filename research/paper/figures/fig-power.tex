@@ -1,0 +1,32 @@
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=\columnwidth, height=4.2cm,
+      xlabel={True regression (pp)},
+      ylabel={Tasks for 80\% power},
+      ymode=log, log basis y=10,
+      xmin=0.8, xmax=11, ymin=100, ymax=30000,
+      grid=major, grid style={gray!18},
+      tick label style={font=\scriptsize}, label style={font=\scriptsize},
+      legend style={font=\scriptsize, at={(0.5,-0.38)}, anchor=north,
+                    draw=none, fill=none, legend columns=2},
+      ytick={100,1000,10000},
+      yticklabels={100,1{,}000,10{,}000},
+    ]
+      \addplot+[mark=*, thick, blue!70!black] table[x=margin,y=tasks]
+        {figures/data/power.csv};
+      \addplot+[mark=none, thick, red!70!black, dashed, domain=0.8:11]
+        {500};
+      \legend{median update, 500-task suite}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{The floor a suite imposes. Required sample size for a two-sided
+  paired test at 80\% power, computed from each update's observed per-task
+  variance. Below roughly 5\,pp the requirement exceeds the size of the suite
+  itself, so no sampling budget can certify the result.}
+  \Description{Log-scale line chart of required task count against true
+  regression size, with a horizontal line at 500 tasks. The requirement drops
+  below 500 only for regressions larger than about five percentage points.}
+  \label{fig:power}
+\end{figure}

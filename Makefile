@@ -1,5 +1,5 @@
 # ============================================================================
-#  AxiomCode -- paper build Makefile
+#  Harness audit -- paper build and study pipeline
 #  Targets:
 #    make            build the PDF into build/main.pdf
 #    make clean      remove auxiliaries (keeps the PDF)
@@ -11,13 +11,17 @@
 # ============================================================================
 
 SHELL   := /bin/bash
-MAIN    := paper/main.tex
+MAIN    := research/paper/main.tex
 OUTDIR  := build
 PDF     := $(OUTDIR)/main.pdf
 LATEXMK := latexmk
-LATEXMKFLAGS := -pdf -cd -outdir=../$(OUTDIR) -interaction=nonstopmode -file-line-error
+LATEXMKFLAGS := -pdf -cd -outdir=../../$(OUTDIR) -interaction=nonstopmode -file-line-error
 
-.PHONY: all build clean distclean watch bibcheck lint release open help
+.PHONY: all build clean distclean watch bibcheck lint release open help \
+        corpus study test docker-study
+
+PY     ?= python3
+STUDY  := research/study
 
 all: build
 
@@ -36,14 +40,14 @@ watch:
 	$(LATEXMK) $(LATEXMKFLAGS) -pvc $(MAIN)
 
 clean:
-	$(LATEXMK) -c -cd -outdir=../$(OUTDIR) $(MAIN) || true
+	$(LATEXMK) -c -cd -outdir=../../$(OUTDIR) $(MAIN) || true
 
 distclean:
 	rm -rf $(OUTDIR)
 
 bibcheck: build
 	@echo "==> Duplicate keys"
-	@grep -oE '^@[a-zA-Z]+\{[^,]+' paper/bibliography/references.bib \
+	@grep -oE '^@[a-zA-Z]+\{[^,]+' research/paper/bibliography/references.bib \
 	  | sed 's/.*{//' | sort | uniq -d | sed 's/^/  DUPLICATE: /' || true
 	@echo "==> BibTeX warnings (missing fields, etc.)"
 	@grep -E "Warning--" $(OUTDIR)/main.blg 2>/dev/null | sed 's/^/  /' \
@@ -54,9 +58,31 @@ lint:
 	@echo "==> Undefined references"
 	@grep -n "undefined" $(OUTDIR)/main.log 2>/dev/null || echo "  (no build log; run make first)"
 	@echo "==> Open TODOs"
-	@grep -rn "\\\\todo{" paper/sections | sed 's/^/  /' || echo "  (none)"
+	@grep -rn "\\\\todo{" research/paper/sections | sed 's/^/  /' || echo "  (none)"
 	@echo "==> Overfull/underfull boxes"
 	@grep -c "Overfull" $(OUTDIR)/main.log 2>/dev/null || true
+
+# --- study pipeline ---------------------------------------------------------
+
+corpus:
+	$(PY) $(STUDY)/scripts/00_build_corpus.py
+
+study:
+	$(PY) $(STUDY)/scripts/01_run.py
+	$(PY) $(STUDY)/scripts/02_analyze.py
+	$(PY) $(STUDY)/scripts/03_figures.py
+	$(PY) $(STUDY)/scripts/04_numbers.py
+	@echo "==> tables and numbers regenerated"
+
+test:
+	cd $(STUDY) && PYTHONPATH=src $(PY) -m pytest tests -q
+
+docker-study:
+	docker build -t harness-audit $(STUDY)
+	docker run --rm \
+	  -v "$$PWD/research/data:/research/data" \
+	  -v "$$PWD/research/paper:/research/paper" \
+	  harness-audit
 
 release: distclean
 	@mkdir -p $(OUTDIR)

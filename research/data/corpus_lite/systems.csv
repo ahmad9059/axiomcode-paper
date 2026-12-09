@@ -1,0 +1,79 @@
+system_id,date,display,model,agent,source,checked,resolve_rate,reported_cost
+20240402_sweagent_claude3opus,20240402,SWE-agent + Claude 3 Opus,,SWE-agent,results,True,0.07,False
+20240402_sweagent_gpt4,20240402,SWE-agent + GPT 4 (1106),gpt-4-1106-preview,SWE-agent,results,True,0.108,False
+20240509_amazon-q-developer-agent-20240430-dev,20240509,Amazon Q Developer Agent (v20240430-dev),,Amazon Q Developer Agent,results,False,0.122,False
+20240523_aider,20240523,Aider + GPT 4o & Claude 3 Opus,claude-3-opus-20240229|gpt-4o-2024-08-06,Aider,results,False,0.158,False
+20240524_opencsg_starship_gpt4,20240524,OpenCSG StarShip CodeGenAgent + GPT 4 (0613),gpt-4-0613,OpenCSG StarShip CodeGenAgent,results,False,0.142,False
+20240530_autocoderover-v20240408,20240530,AutoCodeRover (v20240408) + GPT 4 (0125),gpt-4-0125-preview,AutoCodeRover,results,False,0.114,False
+20240604_CodeR,20240604,CodeR + GPT 4 (1106),gpt-4-1106-preview,CodeR,results,False,0.17,False
+20240612_IBM_Research_Agent101,20240612,IBM Research Agent-101,,IBM Research Agent-101,results,False,0.16,False
+20240612_MASAI_gpt4o,20240612,MASAI + GPT 4o (2024-05-13),gpt-4o-2024-05-13,MASAI,results,False,0.164,False
+20240615_appmap-navie_gpt4o,20240615,AppMap Navie + GPT 4o (2024-05-13),gpt-4o-2024-05-13,AppMap Navie,results,True,0.13,False
+20240617_factory_code_droid,20240617,Factory Code Droid,,Factory Code Droid,results,False,0.188,False
+20240617_moatless_gpt4o,20240617,Moatless Tools + GPT 4o (2024-05-13),gpt-4o-2024-05-13,Moatless Tools,results,True,0.148,False
+20240620_sweagent_claude3.5sonnet,20240620,SWE-agent + Claude 3.5 Sonnet,claude-3-5-sonnet-20241022,SWE-agent,results,True,0.138,False
+20240621_autocoderover-v20240620,20240621,AutoCodeRover (v20240620) + GPT 4o (2024-05-13),gpt-4o-2024-05-13,AutoCodeRover,results,False,0.184,False
+20240622_Lingma_Agent,20240622,Alibaba Lingma Agent,,Alibaba Lingma Agent,results,False,0.198,False
+20240623_moatless_claude35sonnet,20240623,Moatless Tools + Claude 3.5 Sonnet,claude-3-5-sonnet-20241022,Moatless Tools,results,True,0.16,False
+20240627_abanteai_mentatbot_gpt4o,20240627,AbanteAI MentatBot + GPT 4o (2024-05-13),gpt-4o-2024-05-13,AbanteAI MentatBot,results,False,0.228,False
+20240630_agentless_gpt4o,20240630,Agentless + GPT 4o (2024-05-13),gpt-4o-2024-05-13,Agentless,results,False,0.164,False
+20240702_codestory_aide_mixed,20240702,CodeStory Aide + Mixed Models,,CodeStory Aide,results,False,0.258,False
+20240706_sima_gpt4o,20240706,SIMA + GPT 4o (2024-05-13),gpt-4o-2024-05-13,SIMA,results,False,0.166,False
+20240721_amazon-q-developer-agent-20240719-dev,20240721,Amazon Q Developer Agent (v20240719-dev),,Amazon Q Developer Agent,results,False,0.178,False
+20240723_marscode-agent-dev,20240723,Bytedance MarsCode Agent + GPT 4o (2024-05-13),gpt-4o-2024-05-13,Bytedance MarsCode Agent,results,False,0.204,False
+20240725_opendevin_codeact_v1.8_claude35sonnet,20240725,OpenHands + CodeAct v1.8,claude-3-5-sonnet-20241022,OpenHands,results,True,0.16,False
+20240728_sweagent_gpt4o,20240728,SWE-agent + GPT 4o (2024-05-13),gpt-4o-2024-05-13,SWE-agent,results,True,0.11,False
+20240806_SuperCoder2.0,20240806,SuperCoder2.0,,SuperCoder2.0,results,False,0.204,False
+20240808_RepoGraph_gpt4o,20240808,Agentless + RepoGraph + GPT-4o,gpt-4o-2024-08-06,Agentless + RepoGraph,results,False,0.178,False
+20240811_gru,20240811,Gru(2024-08-11),,Gru,results,False,0.214,False
+20240820_honeycomb,20240820,Honeycomb,,Honeycomb,results,False,0.23,False
+20240828_autose_mixed,20240828,Bytedance AutoSE (based on SWE-Agent) + GPT4/GPT4o Mixed (20240828),gpt-4o-2024-08-06,Bytedance AutoSE,results,False,0.13,False
+20240829_Isoform,20240829,Isoform,,Isoform,results,False,0.21,False
+20240908_infant_gpt4o,20240908,AIGCode Infant-Coder(2024-08-30),,AIGCode Infant-Coder,results,False,0.18,False
+20240912_marscode-agent-dev,20240912,Bytedance MarsCode Agent,,Bytedance MarsCode Agent,results,False,0.236,False
+20240925_hyperagent_lite1,20240925,HyperAgent,gpt-4o-2024-08-06,HyperAgent,results,False,0.152,False
+20241016_IBM-SWE-1.0,20241016,IBM AI Agent SWE-1.0 (with open LLMs),,IBM AI Agent SWE-1.0,results,False,0.142,False
+20241025_OpenHands-CodeAct-2.1-sonnet-20241022,20241025,OpenHands + CodeAct v2.1 (claude-3-5-sonnet-20241022),claude-3-5-sonnet-20241022,OpenHands,results,True,0.25,False
+20241028_agentless-1.5_gpt4o,20241028,Agentless-1.5 + GPT 4o (2024-05-13),gpt-4o-2024-05-13,Agentless-1.5,results,False,0.192,False
+20241030_composio_swekit,20241030,Composio SWE-Kit (2024-10-30),claude-3-5-sonnet-20241022|o1-mini,Composio SWE-Kit,results,False,0.246,False
+20241111_codeshelltester_gpt4o,20241111,CodeShellTester + GPT 4o (2024-05-13),gpt-4o-2024-05-13,CodeShellTester,results,False,0.188,False
+20241113_navie-2-gpt4o-sonnet,20241113,AppMap Navie v2,claude-3-5-sonnet-20241022|gpt-4o-2024-08-06,AppMap Navie v2,results,True,0.216,False
+20241117_moatless_claude-3.5-sonnet-20241022,20241117,Moatless Tools + Claude 3.5 Sonnet (20241022),claude-3-5-sonnet-20241022,Moatless Tools,results,True,0.23,False
+20241117_reproducedRG_gpt4o,20241117,reproducedRG,gpt-4o-2024-08-06,reproducedRG,results,False,0.168,False
+20241122_devlo,20241122,devlo,claude-3-5-sonnet-20241022,devlo,results,False,0.284,False
+20241127_globant_codefixer_agent,20241127,Globant Code Fixer Agent,,Globant Code Fixer Agent,results,False,0.29,False
+20241128_SWE-Fixer_Qwen2.5-7b-retriever_Qwen2.5-72b-editor_20241128,20241128,SWE-Fixer (Qwen2.5-7b retriever + Qwen2.5-72b editor) 20241128,Qwen 2.5,SWE-Fixer,results,False,0.14,False
+20241202_agentless-1.5_claude-3.5-sonnet-20241022,20241202,Agentless-1.5 + Claude-3.5 Sonnet (20241022),claude-3-5-sonnet-20241022,Agentless-1.5,results,False,0.244,False
+20241203_KortixAI-AgentPress-sonnet-20241022,20241203,Kortix AI (claude-3-5-sonnet-20241022),claude-3-5-sonnet-20241022,Kortix AI,results,True,0.18,False
+20241207_kodu_sonnet_v1,20241207,Kodu-v1 + Claude-3.5 Sonnet (20241022),claude-3-5-sonnet-20241022,Kodu-v1,results,False,0.268,False
+20241208_gru,20241208,Gru(2024-12-08),,Gru,results,False,0.292,False
+20241220_PatchKitty-0.9_claude-3.5-sonnet-20241022,20241220,PatchKitty-0.9 + Claude-3.5 Sonnet (20241022),claude-3-5-sonnet-20241022,PatchKitty-0.9,results,False,0.248,False
+20241220_blackboxai_agent_v1,20241220,Blackbox AI Agent,,Blackbox AI Agent,results,False,0.294,False
+20250104_codefuse-aais,20250104,CodeFuse-AAIS,,CodeFuse-AAIS,results,False,0.214,False
+20250104_patched_codes_claude-3.5-sonnet-20241022,20250104,Patched.Codes Patchwork,claude-3-5-sonnet-20241022,Patched.Codes Patchwork,results,False,0.222,False
+20250111_moatless_deepseek_v3,20250111,Moatless Tools + Deepseek V3,deepseek-chat,Moatless Tools,results,True,0.184,False
+20250113_OpenCSG-Starship-Agentic-Coder_gpt4o,20250113,OpenCSG Starship Agentic Coder + GPT 4 (0806),gpt-4o-2024-08-06,OpenCSG Starship Agentic Coder,results,False,0.238,False
+20250113_OrcaLoca,20250113,OrcaLoca + Agentless-1.5 + Claude-3.5 Sonnet (20241022),claude-3-5-sonnet-20241022,OrcaLoca + Agentless-1.5,results,False,0.246,False
+20250114_Isoform,20250114,Isoform,,Isoform,results,False,0.33,False
+20250114_moatless_claude-3.5-sonnet-20241022,20250114,Moatless Tools + Claude 3.5 Sonnet (20241022),claude-3-5-sonnet-20241022,Moatless Tools,results,True,0.234,False
+20250205_dars_agent_claude_3.5_sonnet_deepseek_r1,20250205,DARS Agent,claude-3-5-sonnet-20241022|deepseek-reasoner,DARS Agent,results,False,0.282,False
+20250207_aegis_o3mini,20250207,Aegis - o3-mini_1.0,o3-mini,Aegis,results,False,0.182,False
+20250214_agentless_lite_o3_mini,20250214,Agentless Lite + O3 Mini (20250214),o3-mini,Agentless Lite,results,True,0.194,False
+20250226_sweagent_claude-3-7-sonnet-20250219,20250226,SWE-agent + Claude 3.7 Sonnet,claude-3-7-sonnet-20250219,SWE-agent,results,True,0.288,False
+20250306_SWE-Fixer_Qwen2.5-7b-retriever_Qwen2.5-72b-editor,20250306,SWE-Fixer (Qwen2.5-7b retriever + Qwen2.5-72b editor),Qwen 2.5,SWE-Fixer,results,True,0.148,False
+20250310_codefuse-cgm,20250310,CodeFuse-CGM,,CodeFuse-CGM,results,True,0.264,False
+20250425_Refact_Agent,20250425,Refact.ai Agent,claude-3-7-sonnet-20250219|o4-mini,Refact.ai Agent,results,False,0.36,False
+20250509_Lingxi_claude-3-5-sonnet-20241022,20250509,Lingxi,claude-3-5-sonnet-20241022,Lingxi,results,False,0.256,False
+20250515_codartai,20250515,Codart AI,claude-3-5-haiku-latest|claude-3.5-sonnet-latest,Codart AI,results,False,0.25,False
+20250526_sweagent_claude-4-sonnet-20250514,20250526,SWE-agent + Claude 4 Sonnet,claude-4-sonnet-20250514,SWE-agent,results,True,0.34,False
+20250528_Codev,20250528,Codev,claude-3-7-sonnet-20250219|claude-3-5-haiku-20241022|gemini-2.5-pro-preview-05-06|gemini-2.5-flash-preview-04-17|o4-mini-2025-04-16|gpt-4o-mini|text-embedding-3-small,Codev,results,False,0.294,False
+20250609_KGCompass_deepseek-v3,20250609,KGCompass + DeepSeek V3,deepseek-v3,KGCompass,results,False,0.22,False
+20250613_ExpeRepair-v1.0,20250613,ExpeRepair-v1.0,claude-3.5-sonnet-20241022|o3-mini|o4-mini,ExpeRepair-v1.0,results,False,0.29,False
+20250619_KGCompass_claude-3.5-sonnet-20241022,20250619,KGCompass + Claude 3.5 Sonnet (20241022),claude-3-5-sonnet-20241022,KGCompass,results,False,0.276,False
+20250625_ExpeRepair-v1_claude-4-sonnet-20250514,20250625,ExpeRepair-v1.0 + Claude 4 Sonnet,claude-4-sonnet-20250514|o3-mini|o4-mini,ExpeRepair-v1.0,results,False,0.362,False
+20250625_SemAgent_Multi-v1_Claude3.7Sonnet_Gemini2.5Pro,20250625,SemAgent_Multi-v1.0,claude-3-7-sonnet-20250219|gemini-2.5-pro-preview-05-06,SemAgent_Multi-v1.0,results,False,0.31,False
+20250627_agentless_MCTS-Refine-7B,20250627,MCTS-Refine-7B,MCTS-Refine-7B,MCTS-Refine-7B,results,False,0.098,False
+20250901_entroPO_R2E_QwenCoder30BA3B,20250901,EntroPO + R2E + Qwen3-Coder-30B-A3B-Instruct,Qwen3-Coder-30B-A3B-Instruct,EntroPO + R2E,results,True,0.27,False
+20250901_entroPO_R2E_QwenCoder30BA3B_tts,20250901,EntroPO + R2E + Qwen3-Coder-30B-A3B-Instruct,Qwen3-Coder-30B-A3B-Instruct,EntroPO + R2E,results,True,0.298,False
+20250906_KGCompass_claude-4-sonnet-20250514,20250906,KGCompass + Claude 4 Sonnet (20250514),claude-4-sonnet-20250514,KGCompass,results,False,0.35,False
+20250911_isea_claude-3.5-sonnet-20241022,20250911,Isea,claude-3.5-sonnet-20241022,Isea,results,False,0.308,False

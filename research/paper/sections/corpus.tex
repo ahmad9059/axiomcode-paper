@@ -1,0 +1,55 @@
+\section{Corpus: \NumPairs{} Real Harness Updates}
+\label{sec:corpus}
+
+\paragraph{Source.} The SWE-bench project archives every leaderboard
+submission with its model, scaffold, and the instances it resolved on a fixed
+split. We use the Verified split \citep{jimenez2024swebench}: \NumTasks{} tasks
+in \NumRepos{} repositories, with Django accounting for
+\LargestRepoSharePct\% of them. We pin the archive at commit \texttt{40f164d}.
+
+The archive supports the comparison we need for two reasons. The split is
+fixed, so two submissions on the same model differ only in their harness. And
+per-instance outcomes are recorded, so the full-suite effect of the update is
+observable and can serve as an independent audit.
+
+\paragraph{Construction.} We keep submissions resolving between
+\NumMinResolvePct\% and \NumMaxResolvePct\% of the suite, which removes
+truncated runs and broken parsers. This leaves \NumSystems{} systems in
+\NumModels{} model groups. Every pair within a model group, ordered by
+submission date, becomes one update, giving \NumPairs{} updates on the same
+\NumTasks{} tasks.
+
+Labels follow \cref{sec:problem} with $\delta=2$\,pp. The corpus contains
+\NumHarmful{} harmful, \NumUseful{} useful, and \NumNeutral{} neutral updates.
+Archived submissions are mostly attempts to improve, and most of them do, so
+the imbalance is expected.
+
+\paragraph{Shape.} The median absolute effect is \MedianAbsDeltaPp\,pp and the
+harmful updates run from \HarmMinPp\,pp to \HarmMaxPp\,pp with a median of
+\HarmMedianPp\,pp. Individual tasks are much noisier: on average
+\FlipRatePct\% of tasks change outcome between the two harnesses of a pair, so
+an eight-point aggregate effect is a small difference between two large
+opposing flows.
+
+\paragraph{Cost.} Thirty-nine archived runs record the cost of every task.
+The median task costs \$\TaskCostMedian, the mean \$\TaskCostMean, the
+ninetieth percentile \$\TaskCostPctNinety, and the maximum \$\TaskCostMax. A
+full audit of one update costs about \$\FullSuiteCost{} at these prices.
+
+Price is a weak proxy for information. Across the \NumTasks{} tasks, price and
+sensitivity to harness changes are weakly related (Spearman
+$\rho=\CostSensitivityRho$). The hundred cheapest tasks change outcome in
+\CheapSensitivityPct\% of update pairs on average; the hundred most expensive
+change in \PriceySensitivityPct\%. Cheap tasks tend to be small fixes that
+every harness solves or every harness fails, which is the regime where a paired
+difference carries no information.
+
+\paragraph{Limits of the corpus.} The archive records only resolved and
+no-generation instances. We treat every task of the split as evaluated and
+unresolved unless listed, which is correct for leaderboard submissions but
+would misread a partially evaluated one; the resolve-rate floor removes the
+cases where that is plausible. The updates are also different scaffolds rather
+than successive edits to one harness. Their effect sizes are larger than a
+routine prompt change, which makes our detection rates optimistic for small
+edits. \Cref{sec:results} therefore reports a power analysis that extrapolates
+below the archived effect sizes, and a replication on the Lite split.

@@ -22,7 +22,7 @@ jobs:
 
       - name: Compile manuscript
         run: |
-          latexmk -pdf -cd -outdir=../build -interaction=nonstopmode -file-line-error paper/main.tex
+          latexmk -pdf -cd -outdir=../../build -interaction=nonstopmode -file-line-error research/paper/main.tex
 
       - name: Check for unresolved references
         run: |
@@ -35,7 +35,7 @@ jobs:
       - name: Upload PDF artifact
         uses: actions/upload-artifact@v4
         with:
-          name: axiomcode-paper
+          name: harness-audit-paper
           path: build/main.pdf
           retention-days: 90
 

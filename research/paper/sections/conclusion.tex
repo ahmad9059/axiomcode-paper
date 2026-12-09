@@ -1,0 +1,28 @@
+\section{Conclusion}
+\label{sec:conclusion}
+
+A harness audit is a statistical test with a price. We measured that
+price-performance curve on \NumPairs{} real harness updates from public
+archives, with the full-suite effect of each update as ground truth.
+
+Cheap audits are not only noisy, they are permissive. At a fifth of the suite
+the decision is close to a coin flip for anything but the largest regressions,
+and a point-estimate gate turns that uncertainty into acceptance at a rate that
+does not improve with more data. Selection helps in a narrow band: ranking
+tasks by their sensitivity to previous changes roughly doubles detection at
+small budgets, while repository stratification does nothing and cheapest-first
+is worse than random. The suite also sets a floor. Regressions below about five
+points cannot be certified on a 500-task benchmark at any budget, because the
+variance of the paired difference exceeds the effect.
+
+The practical recipe is a sequential, sensitivity-ranked audit that treats a
+confidence interval crossing the margin as a hold rather than a pass. In our
+corpus it detects every harmful update at a mean of \SeqTasks{} tasks and
+\$\SeqCost, under a fifth of the suite.
+
+Two follow-ups would extend this work: a corpus of fine-grained edits to a
+single harness, which would cover the one- and two-point regime where harness
+maintenance actually happens, and benchmarks whose resolution matches the
+decisions they support. The corpus builder, simulation, analysis, and figure
+sources are released and require no model access to reproduce every number in
+this paper.

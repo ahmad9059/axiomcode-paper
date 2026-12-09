@@ -1,0 +1,121 @@
+%% ============================================================================
+%%  How Cheap Can a Harness Audit Be?
+%%  Budget-Constrained Detection of Harmful Coding-Agent Harness Changes
+%%
+%%  Main manuscript (ACM sigconf format)
+%%
+%%  Build:  make            -> research/build/main.pdf
+%% ============================================================================
+
+%% Configure hyperref *before* the class loads it (acmart loads hyperref).
+\PassOptionsToPackage{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={How Cheap Can a Harness Audit Be? Budget-Constrained Detection of Harmful Coding-Agent Harness Changes},
+  pdfkeywords={software engineering, LLM agents, harness engineering, evaluation, regression testing, continuous integration},
+}{hyperref}
+
+\documentclass[sigconf,nonacm]{acmart}
+
+%% ACM reference-format bibliography.
+\bibliographystyle{ACM-Reference-Format}
+
+%% ---------------------------------------------------------------------------
+%%  Packages & macros
+%% ---------------------------------------------------------------------------
+\input{preamble/packages}
+\input{preamble/macros}
+\input{preamble/numbers}
+
+%% ---------------------------------------------------------------------------
+%%  Metadata
+%% ---------------------------------------------------------------------------
+\title{How Cheap Can a Harness Audit Be?}
+\subtitle{Budget-Constrained Detection of Harmful Coding-Agent Harness Changes}
+
+\author{Ahmad Hassan}
+\affiliation{%
+  \institution{MNS University of Agriculture}
+  \city{Multan}
+  \country{Pakistan}
+}
+\email{hi@ahmadx.dev}
+
+\author{Javeria Jabeen}
+\affiliation{%
+  \institution{MNS University of Agriculture}
+  \city{Multan}
+  \country{Pakistan}
+}
+\email{javeria.jabeen@mnsuam.edu.pk}
+
+\renewcommand\shortauthors{Hassan \& Jabeen}
+
+%% ---------------------------------------------------------------------------
+%%  ACM CCS concepts
+%% ---------------------------------------------------------------------------
+\begin{CCSXML}
+<ccs2012>
+   <concept>
+       <concept_id>10011007.10011074.10011099</concept_id>
+       <concept_desc>Software and its engineering~Software creation and management</concept_desc>
+       <concept_significance>500</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10011007.10011006.10011073</concept_id>
+       <concept_desc>Software and its engineering~Software verification and validation</concept_desc>
+       <concept_significance>300</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10010147.10010178</concept_id>
+       <concept_desc>Computing methodologies~Artificial intelligence</concept_desc>
+       <concept_significance>300</concept_significance>
+   </concept>
+   <concept>
+       <concept_id>10003456.10003457.10003527</concept_id>
+       <concept_desc>Social and professional topics~Software engineering education</concept_desc>
+       <concept_significance>100</concept_significance>
+   </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Software and its engineering~Software creation and management}
+\ccsdesc[300]{Software and its engineering~Software verification and validation}
+\ccsdesc[300]{Computing methodologies~Artificial intelligence}
+\ccsdesc[100]{Social and professional topics~Software engineering education}
+
+%% ---------------------------------------------------------------------------
+%%  Body
+%% ---------------------------------------------------------------------------
+\begin{document}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\keywords{agent harnesses, large language models, software engineering,
+  regression detection, evaluation cost, continuous integration}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/related-work}
+\input{sections/problem}
+\input{sections/corpus}
+\input{sections/design}
+\input{sections/results}
+\input{sections/discussion}
+\input{sections/threats-to-validity}
+\input{sections/conclusion}
+
+%% ---------------------------------------------------------------------------
+%%  Back matter
+%% ---------------------------------------------------------------------------
+\bibliography{bibliography/references}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}

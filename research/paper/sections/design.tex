@@ -1,0 +1,75 @@
+\section{Design}
+\label{sec:design}
+
+\paragraph{Protocol.} Updates are split into \NumFolds{} folds stratified by
+the sign of $\Delta$. Task statistics for a policy are computed on the four
+folds that do not contain the update under judgement, which is the replay
+analogue of deploying a gate on changes it has not seen. Budgets are five,
+ten, twenty-five, fifty, one hundred, two hundred, three hundred and four
+hundred paired rollouts, and dollar budgets from \$10 to \$400. A dollar budget
+is spent by walking the policy's priority order until the next task would
+exceed it. Each stochastic policy is run \NumReps{} times per cell and the
+majority decision is reported, with ties resolved to inconclusive.
+
+\paragraph{Policies.} All nine policies use only information available before
+the update is seen. \Cref{tab:policies} lists them and the hypothesis each one
+tests.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{@{}p{17mm}p{27mm}p{31mm}@{}}
+    \toprule
+    Policy & Buys first & Question it tests \\
+    \midrule
+    Random & uniform sample & baseline \\
+    Stratified & proportional to repository size & does coverage help \\
+    Cheapest & lowest cost & does money buy information \\
+    Priciest & highest cost & sanity check \\
+    Hardest & lowest resolve rate & are hard tasks informative \\
+    Sensitivity & highest mean $|d_t|$ on dev updates & does change-proneness help \\
+    DeltaSelect-style & highest task/score correlation & published selector \\
+    Stratified+ & strata, sensitive within & combine both \\
+    Cost-aware & sensitivity $/\sqrt{\text{cost}}$ & information per dollar \\
+    \bottomrule
+  \end{tabular}
+  \caption{Selection policies. Each is defined on development folds only.}
+  \Description{Table of nine task-selection policies and the hypothesis each
+  one tests.}
+  \label{tab:policies}
+\end{table}
+
+\paragraph{Gates.} Both gates see the same estimate. The point gate accepts
+unless the observed difference is below $-\delta$. The interval gate rejects
+only if the upper bound of a Newcombe score interval for the paired difference
+is below $-\delta$, accepts only if the lower bound is above $-\delta$, and
+otherwise reports inconclusive. The interval is built from paired counts of
+gains and losses because a normal interval collapses to zero width when a small
+sample contains only tasks that both harnesses resolve.
+
+We also run a sequential audit. It walks the policy's priority order in batches
+of five and stops at the first decisive verdict, up to \NumMaxBudget{} tasks.
+This is how a team that pays per run would operate: buy until the answer is
+clear.
+
+\paragraph{Hypotheses.} We fixed five before running the grid: (H1) detection
+rises with budget; (H2) sensitivity-based selection beats random at matched
+budget; (H3) a point gate falsely accepts more often than an interval gate;
+(H4) regressions of two to five points are not detectable on this suite; and
+(H5) cheapest-first is worse than random.
+
+Uncertainty is reported over updates: bootstrap intervals resample the
+\NumPairs{} updates, and paired policy comparisons use an exact McNemar test on
+the \NumHarmful{} harmful cases. With that many cases the intervals are wide,
+and we report them. A replication corpus from the Lite split, with
+\NumLitePairs{} updates (\NumLiteHarmful{} harmful) on \NumLiteTasks{} tasks,
+checks whether conclusions depend on one task set. The two corpora share
+systems, so they are not pooled.
+
+\paragraph{What replay cannot measure.} A replay study answers what each policy
+would have concluded given these outcomes. It cannot measure run-to-run
+variance, environment flakiness, or the feedback loop in which a gate's verdict
+changes which harnesses get built. \Cref{sec:threats} returns to these points.
+In exchange, every policy sees the same updates and the same outcomes, so a
+difference between policies cannot come from the update, the model, or the day.

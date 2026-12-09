@@ -1,0 +1,102 @@
+\section{The Audit Problem}
+\label{sec:problem}
+
+\subsection{Setup}
+
+Let $\mathcal{T}$ be a suite of $N$ tasks and $H$ a harness. Running $H$ on
+task $t$ yields a binary outcome $y_H(t)\in\{0,1\}$: the patch passes the
+task's tests or it does not. An update is a pair $(A,B)$ of harnesses run on
+the same model. Its effect on task $t$ is the paired difference
+\begin{equation}
+  d_t = y_B(t) - y_A(t) \in \{-1,0,+1\},
+  \qquad
+  \Delta = \frac{1}{N}\sum_{t\in\mathcal{T}} d_t .
+  \label{eq:effect}
+\end{equation}
+The team tolerates a margin $\delta$, so the update is harmful when
+$\Delta\le-\delta$ and useful when $\Delta\ge\delta$. The margin is a product
+decision: two points of resolve rate is ten tasks of a 500-task suite.
+
+\subsection{The audit as a decision procedure}
+
+An audit is a pair $(\pi,g)$. The policy $\pi$ chooses which $k$ tasks to run
+and the gate $g$ maps the observed differences to
+$\{\textsc{accept},\textsc{reject},\textsc{inconclusive}\}$. The cost is
+\begin{equation}
+  C(S) = 2\sum_{t\in S} c_t ,
+  \label{eq:cost}
+\end{equation}
+where $c_t$ is the price of one run and the factor two pays for base and
+candidate.
+
+Two constraints make comparisons meaningful. First, \emph{no leakage}: a policy
+may use task metadata and outcomes from other updates, but not the outcomes of
+the update it is judging. We enforce this by splitting updates into folds and
+computing every task statistic on the complement of the test fold. Second,
+\emph{matched budget}: policies are compared at the same $k$ or the same $C$.
+
+\subsection{Ground truth and errors}
+
+The archive records every task outcome, so $\Delta$ is known. We label an
+update harmful only when $\Delta\le-\delta$ and a paired bootstrap interval
+over tasks excludes zero, which keeps a noisy half-point difference from
+becoming a ground-truth failure. An audit then has six possible outcomes:
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{7pt}
+\begin{tabular}{lll}
+\toprule
+Truth & Gate says & Outcome \\
+\midrule
+harmful & reject & detection \\
+harmful & accept & \textbf{false acceptance} \\
+harmful & inconclusive & unresolved \\
+useful & accept & true acceptance \\
+useful & reject & \textbf{false rejection} \\
+neutral & reject & false alarm \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The two errors are not symmetric. A false acceptance ships a regression; a
+false rejection blocks an improvement and, if frequent, teaches the team to
+ignore the gate. An inconclusive verdict is neither: it is the gate declining
+to answer, and it is correct behaviour when the sample cannot support a
+conclusion, provided the workflow treats it as a hold.
+
+We report detection, false acceptance, false rejection, and inconclusive rates
+as functions of budget, and we summarise an audit by the smallest budget that
+reaches a target detection rate. We avoid a single scalar because the right
+operating point depends on what a team does with an inconclusive verdict.
+
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}[
+    node distance=3.2mm,
+    box/.style={draw, rounded corners, align=center, font=\scriptsize,
+                text width=54mm, minimum height=7.4mm, inner sep=2pt},
+    arr/.style={-{Latex[length=1.5mm]}, semithick},
+  ]
+    \node[box, fill=blue!7]   (a) {Archived runs: \NumSystems{} systems on a fixed split};
+    \node[box, fill=blue!7,   below=of a] (b) {Same-model update pairs: \NumPairs{} comparisons};
+    \node[box, fill=blue!7,   below=of b] (c) {Dev/test folds: task statistics from four of five folds};
+    \node[box, fill=orange!10, below=of c] (d) {Selection policy $\pi$: choose which $k$ tasks to run};
+    \node[box, fill=orange!10, below=of d] (e) {Gate $g$: accept, reject, or inconclusive};
+    \node[box, fill=green!9,  below=of e] (f) {Scored against the full-suite effect $\Delta$ of the same update};
+
+    \draw[arr] (a) -- (b);
+    \draw[arr] (b) -- (c);
+    \draw[arr] (c) -- (d);
+    \draw[arr] (d) -- (e);
+    \draw[arr] (e) -- (f);
+  \end{tikzpicture}
+  \caption{The replay design. Task statistics used by a policy are learned on
+  development folds only. Each decision is scored against the full-suite effect
+  of the same update, so all policies are judged on identical cases.}
+  \Description{A vertical flow diagram: archived runs form same-model update
+  pairs, which are split into development and test folds; a policy selects
+  tasks, a gate returns accept, reject or inconclusive, and the decision is
+  scored against the full-suite effect.}
+  \label{fig:design}
+\end{figure}

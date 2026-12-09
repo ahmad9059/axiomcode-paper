@@ -1,0 +1,58 @@
+%% Project-specific packages.
+%% NOTE: acmart (the document class) already loads graphicx, xcolor, amsmath,
+%% hyperref, natbib and friends. We therefore *configure* those packages
+%% rather than loading them again, to avoid option clashes.
+
+% --- Encoding ---------------------------------------------------------------
+% (T1/utf8 already set up by acmart)
+
+% --- Math -------------------------------------------------------------------
+% acmart loads amsmath, amssymb and newtxmath already (when available);
+% loading amssymb again clashes on \Bbbk, so we only add mathtools.
+\usepackage{mathtools}
+
+% --- Tables -----------------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{makecell}
+\usepackage{threeparttable}
+
+% --- Figures ----------------------------------------------------------------
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18, table/col sep=comma}
+
+% --- Units ------------------------------------------------------------------
+\usepackage{siunitx}
+
+% --- Lists & layout ---------------------------------------------------------
+% A little stretch keeps long citation clusters and inline math from
+% overrunning the narrow sigconf column.
+\setlength{\emergencystretch}{3em}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{xspace}
+
+% --- Cross-referencing (hyperref is loaded by acmart; cleveref must follow) --
+\usepackage[nameinlink,noabbrev]{cleveref}
+
+% --- Code listings (default style) -----------------------------------------
+\lstdefinestyle{paper}{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{green!35!black}\itshape,
+  stringstyle=\color{orange!70!black},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=6pt,
+  frame=single,
+  rulecolor=\color{gray!50},
+  breaklines=true,
+  showstringspaces=false,
+  tabsize=2,
+  captionpos=b,
+}
+\lstset{style=paper}

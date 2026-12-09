@@ -1,0 +1,64 @@
+\section{Artifact and Reproduction}
+\label{app:artifact}
+
+\subsection{Layout}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ll}
+\toprule
+Path & Contents \\
+\midrule
+\texttt{info.md} & research brief that scoped the study \\
+\texttt{study/src/harness\_audit/} & corpus, policies, gates, runner, analysis \\
+\texttt{study/scripts/} & numbered pipeline stages \\
+\texttt{data/corpus/} & derived corpus (systems, tasks, outcomes, pairs) \\
+\texttt{data/corpus\_lite/} & Lite replication corpus \\
+\texttt{data/results/} & decision grid, facts, figure CSV sources \\
+\texttt{paper/} & this manuscript and generated tables \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Pipeline}
+
+\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item \texttt{00\_build\_corpus.py} clones the pinned SWE-bench archive, parses
+  every archived submission, pairs same-model systems chronologically, and
+  computes the full-suite effect and bootstrap interval of each pair.
+\item \texttt{01\_run.py} runs the matched-budget grid (nine policies, eight
+  task budgets, six dollar budgets, two gates, twenty repetitions), the
+  sequential audits, and the repository-level masking analysis.
+\item \texttt{02\_analyze.py} aggregates the grid into \texttt{facts.json} and
+  bootstraps detection and false-rejection intervals over updates.
+\item \texttt{03\_figures.py} writes the pgfplots data and figure sources.
+\item \texttt{04\_numbers.py} emits \texttt{preamble/numbers.tex} and the table
+  fragments, so the manuscript text cannot drift from the results.
+\end{enumerate}
+
+The pipeline is deterministic: all sampling is seeded from the fold, update and
+policy identifiers. No stage calls a language model.
+
+\subsection{Dollar budgets}
+
+\Cref{tab:usd} reports detection under matched spend, the view that matters
+when the constraint is a budget line rather than a container allowance.
+
+\begin{table}[h]
+  \centering
+  \small
+  \input{tables/usd-grid}
+  \caption{Detection of harmful updates (\%), interval gate, under matched
+  dollar budgets. Spend is allocated by walking each policy's priority order
+  until the next task would exceed the budget.}
+  \Description{Table of detection rates under matched dollar budgets from ten
+  to four hundred dollars for nine policies.}
+  \label{tab:usd}
+\end{table}
+
+\subsection{Known limitations of the released corpus}
+
+The archive does not enumerate unresolved instances, so the corpus assumes the
+full split was evaluated; repositories with fewer than ten tasks are excluded
+from masking; and Lite costs are imputed from Verified.

@@ -1,0 +1,45 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Harness design.} \citet{yang2024sweagent} showed that the
+agent--computer interface changes resolve rate at fixed model capability, which
+made the scaffold an object of study. \citet{fan2026harnessdesign} decompose it
+across 176 settings and report that context management pays off mainly by
+preventing overflow, that rule-based elision beats LLM summarisation, and that
+predefined tools help models with weak shell skills.
+\citet{lindenbauer2025complexity} find that simple observation masking matches
+summarisation at half the cost. \citet{pan2026nlah} make the harness an
+executable document, and \citet{kc2026handoffdebt} measure the cost of resuming
+an interrupted task. We do not propose a better harness; we ask how to tell
+whether a change to one made things worse.
+
+\paragraph{Cheap evaluation.} \citet{conn2026deltaselect} select a task subset
+whose results correlate with full-benchmark score and map verifier results into
+a dollar budget. \citet{xu2026harnesslens} verify each candidate only on
+behaviour-relevant tasks and report 7.6--13.6\% held-out gains at lower cost.
+\citet{lin2026ahe} pair every harness edit with a prediction that the next round
+checks, and report low recall for predicted regressions.
+\citet{zhao2026beyondprompts} argue that a selected harness's reliability must
+be reported next to its lift, and \citet{li2026findingfit} show that rankings do
+not transfer across harnesses. Our DeltaSelect-style policy is a
+re-implementation of the correlation idea and serves as a strong baseline.
+Unlike prior work, we hold the update fixed and score the accept/reject
+decision, so false acceptance and false rejection are the outcomes of interest.
+
+\paragraph{Benchmarks and practice.} SWE-bench \citep{jimenez2024swebench} is the
+standard substrate for repository-level agent evaluation, following the
+reproducible-repair tradition of Defects4J \citep{just2014defects4j} and GenProg
+\citep{le2012genprog}. The recorded systems we replay are SWE-agent
+\citep{yang2024sweagent}, OpenHands \citep{wang2024openhands} and Agentless
+\citep{xia2024agentless}, among others. Treating a model-backed system as a
+maintained artifact with its own regression surface is standard in production
+ML \citep{sculley2015hidden} and in continuous delivery
+\citep{forsgren2018accelerate,beyer2016sre}. Canary analysis assumes a metric
+that is cheap and roughly stationary; a coding-agent audit is neither, and this
+paper ports the canary question to that setting.
+
+\paragraph{Statistics.} We use paired binary outcomes, Newcombe's score
+interval for paired proportions \citep{newcombe1998interval}, exact McNemar
+tests for paired comparisons \citep{mcnemar1947}, bootstrap intervals over
+updates \citep{efron1993bootstrap}, and standard power calculations
+\citep{cohen1988statistical}.

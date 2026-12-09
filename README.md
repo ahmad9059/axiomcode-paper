@@ -1,36 +1,91 @@
-# AxiomCode — Research Paper
+# How Cheap Can a Harness Audit Be?
 
-> **An LLM-Based Agent for End-to-End Software Engineering**
-> Working draft. Anonymous submission.
+> Budget-Constrained Detection of Harmful Coding-Agent Harness Changes
+> Ahmad Hassan and Javeria Jabeen, Muhammad Nawaz Shareef University of
+> Agriculture, Multan.
 
-This repository contains the LaTeX source for the AxiomCode paper, together
-with the build tooling needed to produce a submission-ready PDF on any
-machine.
+This repository contains the manuscript, the replay corpus builder, and the
+simulation that produces every number in the paper. The pipeline needs no model
+access: it replays per-instance outcomes archived by the SWE-bench project.
 
 ---
 
-## Quick start
+## Build the PDF
 
 ```bash
-# 1. Install a TeX distribution (see "Prerequisites" below)
-make            # builds build/main.pdf
-make watch      # rebuilds on save
-make release    # clean rebuild, submission-ready PDF
+make            # -> build/main.pdf
+make open       # build, then open
+make watch      # rebuild on save
+make release    # clean rebuild
 make clean      # remove auxiliaries, keep the PDF
-make distclean  # remove build/ entirely
-make lint       # report undefined refs, open TODOs, overfull boxes
+make distclean  # remove build/
+make lint       # unresolved refs, TODOs, overfull boxes
 ```
 
-The PDF is written to **`build/main.pdf`**.
+The manuscript lives in `research/paper/`. The build output is `build/main.pdf`.
 
----
+## Reproduce the results
+
+The derived corpus is committed, so the simulation can be re-run without the
+150 MB archive:
+
+```bash
+make study      # rerun the grid, analysis, figures and tables
+```
+
+To rebuild the corpus from source you need the archive and the two benchmark
+metadata files:
+
+```bash
+cd research/data/raw
+git clone --depth 1 https://github.com/SWE-bench/experiments.git swe-bench-experiments
+# plus the Verified and Lite metadata parquet files (see 00_build_corpus.py)
+cd ../../..
+make corpus
+```
+
+Everything is deterministic: seeds are derived from fold, update and policy
+identifiers, and a re-run reproduces the tables bit for bit.
+
+### Docker
+
+```bash
+make docker-study
+```
+
+builds the study image and re-runs the analysis inside it.
+
+## Layout
+
+```
+research/
+  info.md                     research brief that scoped the study
+  paper/                      manuscript (ACM sigconf)
+    main.tex
+    preamble/{packages,macros,numbers}.tex
+    sections/                 one file per section
+    figures/                  pgfplots/TikZ sources and their CSV data
+    tables/                   generated table fragments
+    bibliography/references.bib
+  study/
+    src/harness_audit/        corpus, policies, gates, runner, analysis
+    scripts/                  numbered pipeline stages (00..04)
+    tests/                    unit tests
+    Dockerfile
+  data/
+    corpus/                   derived Verified corpus (committed)
+    corpus_lite/              Lite replication (committed)
+    results/                  decision grid, facts.json, figure data
+    raw/                      archive checkout (not committed)
+  docs/                       methodology, submission checklist
+  notes/                      pre-registration and decision log
+```
 
 ## Prerequisites
 
-The paper uses **pdfLaTeX**, **BibTeX**, **latexmk**, and the **acmart**
-document class (ACM sigconf format).
+pdfLaTeX, BibTeX, latexmk and the `acmart` class.
 
-### Arch Linux
+*Arch Linux*
 
 ```bash
 sudo pacman -S --needed \
@@ -40,103 +95,28 @@ sudo pacman -S --needed \
   texlive-binextra biber
 ```
 
-> `latexmk` is provided by **`texlive-binextra`** on Arch; `acmart.cls` by
-> **`texlive-publishers`**; acmart's Libertine/Inconsolata fonts by
-> **`texlive-fontsextra`**. If `which latexmk` fails, install that package.
-
-### Debian / Ubuntu
+*Debian / Ubuntu*
 
 ```bash
-sudo apt-get update
 sudo apt-get install -y latexmk texlive-latex-recommended texlive-latex-extra \
   texlive-fonts-recommended texlive-bibtex-extra texlive-publishers biber
 ```
 
-### macOS
+*macOS*
 
 ```bash
 brew install --cask mactex
-# or a slimmer install:
-brew install --cask basictex && sudo tlmgr install latexmk acmart booktabs
 ```
 
-### Windows
+Python 3.11 or newer with the packages in `research/study/requirements.txt` for
+the study pipeline.
 
-Install [TeX Live](https://tug.org/texlive/) or
-[MiKTeX](https://miktex.org/), then use `make` from Git Bash/WSL, or open the
-folder in VS Code with the LaTeX Workshop extension.
+## Conventions
 
----
-
-## Repository layout
-
-```
-axiomcode-paper/
-├── paper/
-│   ├── main.tex                 # entry point; metadata + \input of sections
-│   ├── preamble/
-│   │   ├── packages.tex         # packages and listing styles
-│   │   └── macros.tex           # notation, \sys, \todo, etc.
-│   ├── sections/                # one file per section
-│   │   ├── abstract.tex
-│   │   ├── introduction.tex
-│   │   ├── related-work.tex
-│   │   ├── approach.tex
-│   │   ├── experimental-setup.tex
-│   │   ├── results.tex
-│   │   ├── discussion.tex
-│   │   ├── threats-to-validity.tex
-│   │   ├── conclusion.tex
-│   │   └── appendix.tex
-│   ├── figures/                 # PDFs/PNGs; reference them here
-│   ├── tables/                  # generated .tex table fragments
-│   └── bibliography/
-│       └── references.bib
-├── build/                       # generated; git-ignored
-├── docs/                        # notes, reviews, submission checklist
-├── scripts/                     # helper scripts
-├── .github/workflows/           # CI: compile PDF on push
-├── .vscode/                     # LaTeX Workshop config
-├── Makefile
-├── latexmkrc
-└── README.md
-```
-
----
-
-## Writing conventions
-
-- **One section per file** in `paper/sections/`. Never hard-code section
-  numbers or `\ref` labels — use `\label{sec:...}` and `\cref{...}`.
-- **Macros over literals.** The system name is `\sys`
-  (`\textsc{AxiomCode}`), so a rename is a one-line change in
-  `preamble/macros.tex`.
-- **Figures** go in `paper/figures/` (vector PDF preferred) and are
-  referenced with `\includegraphics{figures/name}`.
-- **Tables** go in `paper/tables/` as `.tex` fragments and are `\input`
-  from the relevant section.
-- **Citations** live only in `bibliography/references.bib`. Cite with
-  `\cite{key}`; never cite a paper you have not read.
-- **TODOs** use `\todo{...}` so `make lint` can find them all before
-  submission.
-
----
-
-## Continuous integration
-
-`.github/workflows/build-pdf.yml` compiles the PDF on every push and pull
-request using the official `texlive/texlive` container, fails the build on
-unresolved references, and uploads `main.pdf` as a build artifact. Pushing a
-`v*` tag attaches the PDF to the GitHub release.
-
----
-
-## Submission checklist
-
-See [`docs/submission-checklist.md`](docs/submission-checklist.md).
-
----
-
-## License
-
-Paper text and figures: © the authors. LaTeX build tooling: MIT.
+- One section per file under `research/paper/sections/`.
+- Measured numbers are LaTeX macros generated into
+  `research/paper/preamble/numbers.tex`; never hard-code a result in prose.
+- Citations go in `research/paper/bibliography/references.bib`; arXiv-only
+  entries are marked as preprints in the text.
+- `make study` regenerates tables and numbers after any change to the
+  simulation.

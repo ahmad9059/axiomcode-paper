@@ -1,0 +1,9 @@
+# Runtime dependencies for the harness-audit replay study.
+# Pinned loosely: the corpus builder and the simulation only need these, and
+# the exact versions used for the paper are recorded in data/results/run_meta.json.
+
+numpy>=2.0
+pandas>=2.2
+pyarrow>=17.0
+scipy>=1.13
+PyYAML>=6.0

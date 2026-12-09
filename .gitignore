@@ -62,5 +62,9 @@ __pycache__/
 .venv/
 venv/
 
+# study: raw archive checkout and downloaded metadata
+/research/data/raw/
+.pytest_cache/
+
 # local, never-committed files
 .env

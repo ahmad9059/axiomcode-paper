@@ -1,0 +1,12 @@
+{
+  "archive": "/home/ahmad/Documents/Projects/axiomcode-paper/research/data/raw/swe-bench-experiments",
+  "split": "verified",
+  "universe": "/home/ahmad/Documents/Projects/axiomcode-paper/research/data/raw/swebench-verified/test.parquet",
+  "n_systems_loaded": 169,
+  "n_instances": 500,
+  "n_pairs": 120,
+  "min_resolve_rate": 0.15,
+  "max_resolve_rate": 0.95,
+  "universe_size": 500,
+  "archive_commit": "40f164d5b8f1d249bf95a6df8b74b577fd8e519d"
+}

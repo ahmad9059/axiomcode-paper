@@ -1,5 +1,5 @@
 {
-  "latex-workshop.latex.outDir": "%DIR%/../build",
+  "latex-workshop.latex.outDir": "%DIR%/../../build",
   "latex-workshop.latex.recipe.default": "latexmk (latexmkrc)",
   "latex-workshop.latex.recipes": [
     {
@@ -18,7 +18,7 @@
       "args": [
         "-pdf",
         "-cd",
-        "-outdir=../build",
+        "-outdir=../../build",
         "-synctex=1",
         "-interaction=nonstopmode",
         "-file-line-error",

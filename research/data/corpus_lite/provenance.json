@@ -1,0 +1,12 @@
+{
+  "archive": "../data/raw/swe-bench-experiments",
+  "split": "lite",
+  "universe": "../data/raw/swebench-lite/test.parquet",
+  "n_systems_loaded": 78,
+  "n_instances": 300,
+  "n_pairs": 128,
+  "min_resolve_rate": 0.15,
+  "max_resolve_rate": 0.95,
+  "universe_size": 500,
+  "archive_commit": "40f164d5b8f1d249bf95a6df8b74b577fd8e519d"
+}

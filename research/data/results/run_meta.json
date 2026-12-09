@@ -1,0 +1,36 @@
+{
+  "reps": 20,
+  "budgets": [
+    5,
+    10,
+    25,
+    50,
+    100,
+    200,
+    300,
+    400
+  ],
+  "usd_budgets": [
+    10.0,
+    25.0,
+    50.0,
+    100.0,
+    200.0,
+    400.0
+  ],
+  "margin": 0.02,
+  "policies": [
+    "random",
+    "stratified",
+    "cheapest",
+    "priciest",
+    "hardest",
+    "informative",
+    "delta_corr",
+    "strat_inf",
+    "neyman"
+  ],
+  "folds": 5,
+  "seed": 20261210,
+  "elapsed_s": 75.68460130691528
+}
