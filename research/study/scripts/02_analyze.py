@@ -46,6 +46,7 @@ def main() -> int:
     runs = pd.read_parquet(results / "runs_verified.parquet")
     runs_lite = pd.read_parquet(results / "runs_lite.parquet")
     seq = pd.read_parquet(results / "runs_sequential.parquet")
+    seq_strict = pd.read_parquet(results / "runs_sequential_strict.parquet")
     group = pd.read_csv(results / "group_harm.csv")
     pairs_lite = pd.read_csv(corpus_lite / "pairs.csv")
 
@@ -152,7 +153,7 @@ def main() -> int:
     frame = attach_labels(runs, pairs, margin)
     frame = frame[(frame.budget_unit == "tasks")]
     strata = []
-    bands = [(0, .03, "tiny"), (.03, .05, "small"), (.05, .10, "medium"), (.10, 1, "large")]
+    bands = [(0, .02, "inside"), (.02, .05, "just"), (.05, .10, "clearly"), (.10, 1, "large")]
     for rule in ("ci", "point"):
         for lo, hi, name in bands:
             sub = frame[
@@ -196,6 +197,20 @@ def main() -> int:
             "cost_usd": float(group_p.cost_usd.mean()),
         })
     facts["sequential"] = seq_summary
+
+    strict_lab = seq_strict.merge(labelled[["pair_id", "label"]], on="pair_id")
+    strict_summary = []
+    for policy, group_p in strict_lab.groupby("policy"):
+        harmful = group_p[group_p.label == "harmful"]
+        strict_summary.append({
+            "policy": policy,
+            "mean_tasks": float(group_p.n_tasks.mean()),
+            "detect": float((harmful.decision == "reject").mean()),
+            "false_accept": float((harmful.decision == "accept").mean()),
+            "inconclusive": float((group_p.decision == "inconclusive").mean()),
+            "cost_usd": float(group_p.cost_usd.mean()),
+        })
+    facts["sequential_strict"] = strict_summary
 
     # ---- power -----------------------------------------------------------
     power = power_curve(pairs, [0.02, 0.03, 0.04, 0.05, 0.08, 0.10, 0.15], margin=0.02, population_size=len(tasks))

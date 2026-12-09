@@ -47,9 +47,10 @@ sampling without replacement from a finite suite.
   \DetRandomFiftyPct\%. At 200 tasks the best reaches
   \DetDeltaCorrTwoHundredPct\%, and no fixed budget in our grid exceeds
   \DetBestFourHundredPct\% even at 80\% of the suite.
-\item A point-estimate gate accepts about half of declines smaller than the
-  margin at every budget, because the estimate sits above the margin half the
-  time no matter how large the sample. An interval gate holds instead.
+\item A point-estimate gate accepts \JustPointFifty\% of declines just beyond
+  the margin at fifty tasks and \JustPointTwoHundred\% at 200, because an effect
+  near the margin sits above it half the time no matter how large the sample.
+  An interval gate holds instead.
 \item Selection helps on average: ranking by sensitivity improves detection
   at small budgets, and cost-aware allocation is consistently better than
   random, but with \NumHarmful{} cases only the larger differences are

@@ -3,9 +3,8 @@
 
 \paragraph{Practice.} Four rules follow. Budget in the unit you pay in:
 expensive tasks cost observations under a task budget and should be weighted by
-information per dollar under a monetary one. Rank tasks by sensitivity and stop
-when the interval decides, but read the resulting verdict as a heuristic, not a
-certificate. Treat a hold as a block and measure how often it fires, since at
+information per dollar under a monetary one. Rank tasks by sensitivity or by information per dollar, and read the resulting
+verdict as a heuristic rather than a certificate. Treat a hold as a block and measure how often it fires, since at
 fifty tasks the best policy holds on about two thirds of harmful changes and one in
 three useful ones. And do not promise what the suite cannot deliver: establishing a
 three-point decline needs 97\% of the suite, and a decline at the margin cannot
@@ -57,9 +56,10 @@ the behaviour a change touches. Reporting a confidence interval next to every
 harness comparison would make that resolution visible; reporting only a resolve
 rate hides it.
 
-\paragraph{Cost.} A full audit is about \$\FullSuiteCost, and the sequential
-policy reaches 86\% detection for about \$\SeqCost. The gap between a cheap
-audit and a decisive one is tens of dollars per change. Teams sample for
+\paragraph{Cost.} A full audit is about \$\FullSuiteCost. A corrected sequential
+audit costs about \$\SeqStrictCost for \SeqStrictDetectPct\% detection, which is
+not cheaper than a fixed 200-task audit in any way that matters. The gap
+between a cheap audit and a decisive one is tens of dollars per change. Teams sample for
 latency and infrastructure reasons rather than model spend, and the results
 suggest that auditing 5\% of the suite is close to not auditing at all, while
 auditing a fifth to a half buys most of what the suite can give.

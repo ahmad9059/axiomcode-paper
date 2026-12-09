@@ -180,7 +180,7 @@ def hypotheses(facts: dict) -> list[dict]:
          "evidence": f"+{diff * 100:.0f} pp at fifty (p={p50:.2f}); significant only at 200 (p={p200:.3f})"},
         {"id": "H3", "claim": "Point gate accepts more sub-margin declines",
          "result": "supported",
-         "evidence": "see the effect-size table; the interval gate holds instead"},
+         "evidence": "45% vs 0% for declines just beyond the margin at fifty tasks"},
         {"id": "H4", "claim": "Small declines beyond the margin need most of the suite",
          "result": "supported",
          "evidence": f"a 3 pp decline needs about {three_pp:.0f} of 500 tasks"},

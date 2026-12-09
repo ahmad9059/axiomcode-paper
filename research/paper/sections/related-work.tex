@@ -13,7 +13,7 @@ executable document, and \citet{kc2026handoffdebt} measure the cost of resuming
 an interrupted task. We do not propose a better harness; we ask how to tell
 whether a change to one made things worse.
 
-\paragraph{Cheap evaluation.} \citet{conn2026deltaselect} select a task subset
+\paragraph{Cheap evaluation.} \citet{conn2026deltaselect} selects a task subset
 whose results correlate with full-benchmark score and map verifier results into
 a dollar budget. \citet{xu2026harnesslens} verify each candidate only on
 behaviour-relevant tasks and report 7.6--13.6\% held-out gains at lower cost.
@@ -45,7 +45,7 @@ idea applied to paired harness comparisons, and we measure its decisions
 rather than assuming an anytime-valid interval.
 
 \paragraph{Statistics.} We use paired binary outcomes, Newcombe's score
-interval for paired proportions \citep{newcombe1998interval}, exact McNemar
-tests for paired comparisons \citep{mcnemar1947}, bootstrap intervals over
-updates \citep{efron1993bootstrap}, and standard power calculations
+interval for paired proportions \citep{newcombe1998interval}, Wilcoxon
+signed-rank tests on per-update detection probabilities, bootstrap intervals
+over comparisons \citep{efron1993bootstrap}, and standard power calculations
 \citep{cohen1988statistical}.

@@ -75,6 +75,18 @@ def main() -> int:
                 margin=args.margin,
             )
             frame_seq.to_parquet(args.out / "runs_sequential.parquet")
+            # Sensitivity check: a Bonferroni-style threshold for eighty looks
+            # (two-sided alpha 0.05 / 80 gives z about 3.4).
+            frame_seq_strict = sequential(
+                outcomes,
+                pairs,
+                tasks,
+                policies=policy_names,
+                max_budget=max(args.budgets),
+                margin=args.margin,
+                z=3.4,
+            )
+            frame_seq_strict.to_parquet(args.out / "runs_sequential_strict.parquet")
             group_harm(outcomes, pairs, tasks, margin=args.margin).to_csv(
                 args.out / "group_harm.csv", index=False
             )

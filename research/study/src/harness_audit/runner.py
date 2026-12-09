@@ -148,6 +148,7 @@ def sequential(
     batch: int = 5,
     margin: float = 0.02,
     rule: str = "ci",
+    z: float = 1.96,
     seed: int = 20261210,
 ) -> pd.DataFrame:
     """Adaptive audit: buy tasks in priority order until a decision is reached.
@@ -172,7 +173,8 @@ def sequential(
             decided = False
             for k in range(batch, max_budget + 1, batch):
                 idx = order[:k]
-                est = estimate(diffs[idx], 2.0 * features.cost[idx], population_size=population)
+                est = estimate(diffs[idx], 2.0 * features.cost[idx],
+                               z=z, population_size=population)
                 decision = decide(est, margin, rule)
                 if decision is not Decision.INCONCLUSIVE:
                     rows.append(_seq_row(pair, policy_name, k, est, decision, True))
@@ -180,7 +182,8 @@ def sequential(
                     break
             if not decided:
                 idx = order[:max_budget]
-                est = estimate(diffs[idx], 2.0 * features.cost[idx], population_size=population)
+                est = estimate(diffs[idx], 2.0 * features.cost[idx],
+                               z=z, population_size=population)
                 rows.append(_seq_row(pair, policy_name, max_budget, est,
                                      Decision.INCONCLUSIVE, False))
     return pd.DataFrame(rows)

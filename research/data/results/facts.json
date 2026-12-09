@@ -2040,87 +2040,87 @@
   "strata": [
     {
       "rule": "ci",
-      "stratum": "tiny",
+      "stratum": "inside",
       "budget": 25,
-      "detect": 0.018055555555555557,
-      "accept": 0.014814814814814817,
-      "n_cases": 12
+      "detect": 0.020370370370370372,
+      "accept": 0.017283950617283952,
+      "n_cases": 9
     },
     {
       "rule": "ci",
-      "stratum": "tiny",
+      "stratum": "inside",
       "budget": 50,
-      "detect": 0.038425925925925926,
-      "accept": 0.026851851851851856,
-      "n_cases": 12
+      "detect": 0.03518518518518519,
+      "accept": 0.03271604938271605,
+      "n_cases": 9
     },
     {
       "rule": "ci",
-      "stratum": "tiny",
+      "stratum": "inside",
       "budget": 100,
-      "detect": 0.03425925925925926,
-      "accept": 0.04814814814814815,
-      "n_cases": 12
+      "detect": 0.040740740740740744,
+      "accept": 0.06049382716049382,
+      "n_cases": 9
     },
     {
       "rule": "ci",
-      "stratum": "tiny",
+      "stratum": "inside",
       "budget": 200,
-      "detect": 0.07037037037037036,
-      "accept": 0.058333333333333334,
-      "n_cases": 12
+      "detect": 0.08765432098765433,
+      "accept": 0.06481481481481481,
+      "n_cases": 9
     },
     {
       "rule": "ci",
-      "stratum": "tiny",
+      "stratum": "inside",
       "budget": 400,
-      "detect": 0.025925925925925925,
-      "accept": 0.045370370370370366,
-      "n_cases": 12
+      "detect": 0.0037037037037037043,
+      "accept": 0.06049382716049384,
+      "n_cases": 9
     },
     {
       "rule": "ci",
-      "stratum": "small",
+      "stratum": "just",
       "budget": 25,
-      "detect": 0.09814814814814816,
-      "accept": 0.001851851851851852,
-      "n_cases": 3
+      "detect": 0.05462962962962963,
+      "accept": 0.004629629629629629,
+      "n_cases": 6
     },
     {
       "rule": "ci",
-      "stratum": "small",
+      "stratum": "just",
       "budget": 50,
-      "detect": 0.07037037037037036,
-      "accept": 0.0,
-      "n_cases": 3
+      "detect": 0.05925925925925926,
+      "accept": 0.004629629629629629,
+      "n_cases": 6
     },
     {
       "rule": "ci",
-      "stratum": "small",
+      "stratum": "just",
       "budget": 100,
-      "detect": 0.06296296296296297,
-      "accept": 0.1148148148148148,
-      "n_cases": 3
+      "detect": 0.03888888888888888,
+      "accept": 0.06296296296296296,
+      "n_cases": 6
     },
     {
       "rule": "ci",
-      "stratum": "small",
+      "stratum": "just",
       "budget": 200,
-      "detect": 0.2611111111111111,
+      "detect": 0.1398148148148148,
       "accept": 0.03888888888888889,
-      "n_cases": 3
+      "n_cases": 6
     },
     {
       "rule": "ci",
-      "stratum": "small",
+      "stratum": "just",
       "budget": 400,
-      "detect": 0.4962962962962963,
+      "detect": 0.29444444444444445,
       "accept": 0.0,
-      "n_cases": 3
+      "n_cases": 6
     },
     {
       "rule": "ci",
-      "stratum": "medium",
+      "stratum": "clearly",
       "budget": 25,
       "detect": 0.11296296296296297,
       "accept": 0.0,
@@ -2128,7 +2128,7 @@
     },
     {
       "rule": "ci",
-      "stratum": "medium",
+      "stratum": "clearly",
       "budget": 50,
       "detect": 0.19691358024691358,
       "accept": 0.012345679012345678,
@@ -2136,7 +2136,7 @@
     },
     {
       "rule": "ci",
-      "stratum": "medium",
+      "stratum": "clearly",
       "budget": 100,
       "detect": 0.3771604938271605,
       "accept": 0.012345679012345678,
@@ -2144,7 +2144,7 @@
     },
     {
       "rule": "ci",
-      "stratum": "medium",
+      "stratum": "clearly",
       "budget": 200,
       "detect": 0.6783950617283951,
       "accept": 0.0,
@@ -2152,7 +2152,7 @@
     },
     {
       "rule": "ci",
-      "stratum": "medium",
+      "stratum": "clearly",
       "budget": 400,
       "detect": 0.9864197530864198,
       "accept": 0.0,
@@ -2200,87 +2200,87 @@
     },
     {
       "rule": "point",
-      "stratum": "tiny",
+      "stratum": "inside",
       "budget": 25,
-      "detect": 0.5296296296296297,
-      "accept": 0.4703703703703703,
-      "n_cases": 12
+      "detect": 0.5037037037037038,
+      "accept": 0.49629629629629624,
+      "n_cases": 9
     },
     {
       "rule": "point",
-      "stratum": "tiny",
+      "stratum": "inside",
       "budget": 50,
-      "detect": 0.4842592592592593,
-      "accept": 0.5157407407407407,
-      "n_cases": 12
+      "detect": 0.4876543209876543,
+      "accept": 0.5123456790123457,
+      "n_cases": 9
     },
     {
       "rule": "point",
-      "stratum": "tiny",
+      "stratum": "inside",
       "budget": 100,
-      "detect": 0.4611111111111111,
-      "accept": 0.5388888888888889,
-      "n_cases": 12
+      "detect": 0.4222222222222223,
+      "accept": 0.5777777777777777,
+      "n_cases": 9
     },
     {
       "rule": "point",
-      "stratum": "tiny",
+      "stratum": "inside",
       "budget": 200,
-      "detect": 0.48749999999999993,
-      "accept": 0.5125000000000001,
-      "n_cases": 12
+      "detect": 0.46419753086419757,
+      "accept": 0.5358024691358024,
+      "n_cases": 9
     },
     {
       "rule": "point",
-      "stratum": "tiny",
+      "stratum": "inside",
       "budget": 400,
-      "detect": 0.4800925925925925,
-      "accept": 0.5199074074074075,
-      "n_cases": 12
+      "detect": 0.35617283950617284,
+      "accept": 0.6438271604938273,
+      "n_cases": 9
     },
     {
       "rule": "point",
-      "stratum": "small",
+      "stratum": "just",
       "budget": 25,
-      "detect": 0.5925925925925926,
-      "accept": 0.40740740740740733,
-      "n_cases": 3
+      "detect": 0.6,
+      "accept": 0.4,
+      "n_cases": 6
     },
     {
       "rule": "point",
-      "stratum": "small",
+      "stratum": "just",
       "budget": 50,
-      "detect": 0.6333333333333334,
-      "accept": 0.3666666666666667,
-      "n_cases": 3
+      "detect": 0.5537037037037037,
+      "accept": 0.4462962962962963,
+      "n_cases": 6
     },
     {
       "rule": "point",
-      "stratum": "small",
+      "stratum": "just",
       "budget": 100,
-      "detect": 0.7333333333333334,
-      "accept": 0.26666666666666666,
-      "n_cases": 3
+      "detect": 0.6555555555555556,
+      "accept": 0.3444444444444444,
+      "n_cases": 6
     },
     {
       "rule": "point",
-      "stratum": "small",
+      "stratum": "just",
       "budget": 200,
-      "detect": 0.7407407407407407,
-      "accept": 0.25925925925925924,
-      "n_cases": 3
+      "detect": 0.649074074074074,
+      "accept": 0.350925925925926,
+      "n_cases": 6
     },
     {
       "rule": "point",
-      "stratum": "small",
+      "stratum": "just",
       "budget": 400,
-      "detect": 0.9888888888888888,
-      "accept": 0.011111111111111112,
-      "n_cases": 3
+      "detect": 0.9203703703703704,
+      "accept": 0.07962962962962962,
+      "n_cases": 6
     },
     {
       "rule": "point",
-      "stratum": "medium",
+      "stratum": "clearly",
       "budget": 25,
       "detect": 0.6882716049382717,
       "accept": 0.31172839506172845,
@@ -2288,7 +2288,7 @@
     },
     {
       "rule": "point",
-      "stratum": "medium",
+      "stratum": "clearly",
       "budget": 50,
       "detect": 0.8092592592592592,
       "accept": 0.19074074074074077,
@@ -2296,7 +2296,7 @@
     },
     {
       "rule": "point",
-      "stratum": "medium",
+      "stratum": "clearly",
       "budget": 100,
       "detect": 0.8543209876543211,
       "accept": 0.145679012345679,
@@ -2304,7 +2304,7 @@
     },
     {
       "rule": "point",
-      "stratum": "medium",
+      "stratum": "clearly",
       "budget": 200,
       "detect": 0.9598765432098766,
       "accept": 0.040123456790123455,
@@ -2312,7 +2312,7 @@
     },
     {
       "rule": "point",
-      "stratum": "medium",
+      "stratum": "clearly",
       "budget": 400,
       "detect": 1.0,
       "accept": 0.0,
@@ -2449,6 +2449,80 @@
       "false_reject": 0.0,
       "inconclusive": 0.075,
       "cost_usd": 63.69846026879166
+    }
+  ],
+  "sequential_strict": [
+    {
+      "policy": "cheapest",
+      "mean_tasks": 224.125,
+      "detect": 0.5454545454545454,
+      "false_accept": 0.0,
+      "inconclusive": 0.18333333333333332,
+      "cost_usd": 70.91269869704166
+    },
+    {
+      "policy": "delta_corr",
+      "mean_tasks": 169.66666666666666,
+      "detect": 0.6818181818181818,
+      "false_accept": 0.0,
+      "inconclusive": 0.15,
+      "cost_usd": 94.95374062562499
+    },
+    {
+      "policy": "hardest",
+      "mean_tasks": 237.04166666666666,
+      "detect": 0.5909090909090909,
+      "false_accept": 0.045454545454545456,
+      "inconclusive": 0.15833333333333333,
+      "cost_usd": 164.75603713545837
+    },
+    {
+      "policy": "informative",
+      "mean_tasks": 185.45833333333334,
+      "detect": 0.5909090909090909,
+      "false_accept": 0.0,
+      "inconclusive": 0.16666666666666666,
+      "cost_usd": 102.94219734979167
+    },
+    {
+      "policy": "neyman",
+      "mean_tasks": 185.54166666666666,
+      "detect": 0.5909090909090909,
+      "false_accept": 0.0,
+      "inconclusive": 0.15833333333333333,
+      "cost_usd": 88.36391173524999
+    },
+    {
+      "policy": "priciest",
+      "mean_tasks": 212.20833333333334,
+      "detect": 0.6363636363636364,
+      "false_accept": 0.0,
+      "inconclusive": 0.16666666666666666,
+      "cost_usd": 166.34648623791665
+    },
+    {
+      "policy": "random",
+      "mean_tasks": 200.54166666666666,
+      "detect": 0.5454545454545454,
+      "false_accept": 0.0,
+      "inconclusive": 0.2,
+      "cost_usd": 107.23904330458335
+    },
+    {
+      "policy": "strat_inf",
+      "mean_tasks": 186.04166666666666,
+      "detect": 0.5909090909090909,
+      "false_accept": 0.0,
+      "inconclusive": 0.16666666666666666,
+      "cost_usd": 103.29295384283334
+    },
+    {
+      "policy": "stratified",
+      "mean_tasks": 205.16666666666666,
+      "detect": 0.5909090909090909,
+      "false_accept": 0.0,
+      "inconclusive": 0.175,
+      "cost_usd": 110.54312820345832
     }
   ],
   "power": [

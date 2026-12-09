@@ -59,41 +59,43 @@ cheap tasks are the ones every harness resolves or every harness fails.
 \label{sec:gate}
 
 \Cref{tab:strata} holds the sample size fixed and asks what each gate does with
-a decline of a given size. The rows include declines smaller than the margin,
-which the harm label treats as tolerable. They matter because a gate cannot
-know the true size of a decline, and because a team whose tolerance is tighter
-than two points will care about them.
+a decline of a given size. The rows are relative to the margin, so that the
+first row contains declines the team has said it tolerates and the others
+contain harmful ones.
 
 \begin{table}[t]
   \centering
   \small
   \setlength{\tabcolsep}{3pt}
   \input{tables/strata}
-  \caption{Share of declines that a gate accepts, by true size and sample size,
-  averaged over the nine policies. The interval gate holds rather than
-  accepting when the interval crosses the margin.}
+  \caption{Share of declines that a gate accepts, by distance from the margin
+  and sample size, averaged over the nine policies. Parentheses give the number
+  of comparisons in each band.}
   \Description{Table of acceptance rates of declines by effect size for a
   point-estimate gate and an interval gate.}
   \label{tab:strata}
 \end{table}
 
-For declines smaller than three points, the point gate accepts
-\TinyPointFifty\% at fifty tasks and \TinyPointTwoHundred\% at 200. The rate does not fall
-with budget, and it should not: when the true effect is smaller than the
-margin, the point estimate is above the margin about half the time regardless
-of sample size. More data does not fix the point gate; it makes the error rate
-match the coin.
+For declines inside the margin, accepting is the correct verdict. The point
+gate accepts \InsidePointFifty\% at fifty tasks and \InsidePointTwoHundred\% at
+200, and rejects the rest: roughly half of the changes a team said it tolerates
+are flagged anyway. That is the false-alarm cost of judging by a point
+estimate, and it does not fall with budget because the estimate is as likely to
+land below the margin as above it.
 
-The point gate errs in both directions. On neutral changes, whose true effect
-lies inside the margin, it rejects \NeutralPointMinPct--\NeutralPointMaxPct\% at
-fifty tasks, against at most \NeutralCIMaxPct\% for the interval gate. A gate
-that flags one harmless change in three teaches a team to ignore it.
+For declines one to three points beyond the margin, which are harmful, the
+point gate accepts \JustPointFifty\% at fifty tasks and \JustPointTwoHundred\%
+at 200. The rate does not fall with budget: when the true effect is close to
+the margin, the estimate sits on the tolerated side about half the time no
+matter how precise it becomes. More data does not fix the point gate; it makes
+the error rate match the coin.
 
-The interval gate behaves differently. It accepts \TinyCIFifty\% of the same
-declines at fifty tasks because it does not decide. At \NumFifty{} tasks the
-best policy rejects \DetBestFiftyPct\% of harmful changes and holds on most of
-the rest. If a hold counts as a block, the interval gate also blocks
-\InconcUsefulDeltaPct\% of useful changes at fifty tasks under the
+The interval gate does not make either mistake often. It accepts
+\InsideCIFifty\% of inside-margin declines at fifty tasks and \JustCIFifty\% of
+just-beyond declines, because it holds when the interval crosses the margin. At
+\NumFifty{} tasks the best policy rejects \DetBestFiftyPct\% of harmful changes
+and holds on most of the rest. If a hold counts as a block, the interval gate
+also blocks \InconcUsefulDeltaPct\% of useful changes at fifty tasks under the
 DeltaSelect-style policy and \InconcUsefulRandomPct\% under random sampling. The
 error has not been removed, only moved from shipping a regression to blocking
 an improvement. Which is preferable is a product decision; the contribution is
@@ -154,25 +156,35 @@ dollars should allocate by information per dollar, not by price alone.
 \subsection{Sequential audits}
 
 A fixed budget forces every comparison to consume the same sample. A sequential
-audit stops at the first decisive verdict (\cref{tab:sequential}).
+audit stops at the first decisive verdict (\cref{tab:sequential}). Read naively,
+it looks like a large saving: sensitivity ranking detects \SeqDetectPct\% of
+harmful changes at a mean of \SeqTasks{} tasks and \$\SeqCost, against
+\SeqTasksRandom{} tasks and \$\SeqCostRandom{} for random sampling.
 
 \begin{table}[t]
   \centering
   \small
   \setlength{\tabcolsep}{4pt}
   \input{tables/sequential}
-  \caption{Sequential audits capped at \NumMaxBudget{} tasks. Mean is the
-  realised sample, not the cap.}
+  \caption{Sequential audits capped at \NumMaxBudget{} tasks, uncorrected
+  threshold. Mean is the realised sample, not the cap.}
   \Description{Table of sequential audit results by policy.}
   \label{tab:sequential}
 \end{table}
 
-Sensitivity ranking detects \SeqDetectPct\% of harmful changes at a mean of
-\SeqTasks{} tasks and \$\SeqCost, against \SeqTasksRandom{} tasks and
-\$\SeqCostRandom{} for random sampling. The DeltaSelect-style policy is cheaper
-at \SeqTasksDelta{} tasks and \$\SeqCostDelta{} but detects fewer. No sequential
-policy reaches 90\%, for the same reason no fixed budget does: the remaining
-misses are small effects.
+The saving does not survive a multiplicity correction. Checking an interval
+every five tasks gives up to eighty looks, so a nominal 95\% interval is
+consulted far more often than its coverage allows. Applying a Bonferroni
+threshold for eighty looks ($z=3.4$) cuts sensitivity-ranked detection to
+\SeqStrictDetectPct\% at \SeqStrictTasks{} tasks and \$\SeqStrictCost, while a
+fixed audit of 200 tasks reaches 68\% for \$115. The sequential policy is then
+no better than the fixed budget it was meant to replace.
+
+We report this as a negative result. Early stopping is attractive when
+evaluation is expensive, and the uncorrected numbers are exactly what a team
+would see if it implemented the obvious rule. They are not what the rule
+delivers. A confidence sequence or a group-sequential design would be needed to
+make stopping pay, and neither is free at these sample sizes.
 
 \subsection{Robustness}
 \label{sec:robust}
@@ -250,8 +262,8 @@ policies; the ninth moves by one case between adjacent budgets. H2 is partly
 supported: the direction is consistent, but with \NumHarmful{} cases the
 sensitivity advantage is significant only at 200 tasks, while the cost-aware
 advantage is significant at all three budgets. H3 is the largest effect in the
-study, at \TinyPointFifty\% against \TinyCIFifty\% for sub-margin declines at fifty
-tasks. H5 holds under matched rollouts; under matched dollars cheapest-first
+study, at \JustPointFifty\% against \JustCIFifty\% for declines just beyond the
+margin at fifty tasks. H5 holds under matched rollouts; under matched dollars cheapest-first
 buys its way to a respectable number of detections, which is itself the point.
 
 \subsection{Replication}

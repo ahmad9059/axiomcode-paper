@@ -151,10 +151,20 @@ def main() -> int:
     macros["NeutralPointMaxPct"] = pct(max(point50))
     macros["NeutralCIMaxPct"] = pct(max(ci50))
 
+    seq_strict = {row["policy"]: row for row in facts.get("sequential_strict", [])}
+    if seq_strict:
+        macros.update({
+            "SeqStrictTasks": f"{seq_strict['informative']['mean_tasks']:.0f}",
+            "SeqStrictDetectPct": pct(seq_strict["informative"]["detect"]),
+            "SeqStrictCost": f"{seq_strict['informative']['cost_usd']:.0f}",
+            "SeqStrictDeltaTasks": f"{seq_strict['delta_corr']['mean_tasks']:.0f}",
+            "SeqStrictDeltaDetectPct": pct(seq_strict["delta_corr"]["detect"]),
+        })
+
     # strata: acceptance of declines by band (both gates)
     strata = pd.DataFrame(facts["strata"])
     for rule in ("point", "ci"):
-        for band, name in (("tiny", "Tiny"), ("small", "Small")):
+        for band, name in (("inside", "Inside"), ("just", "Just")):
             part = strata[(strata.rule == rule) & (strata.stratum == band)]
             for budget, suffix in ((50, "Fifty"), (200, "TwoHundred")):
                 row = part[part.budget == budget]
@@ -225,9 +235,9 @@ def _strata_table(facts: dict) -> None:
         .set_index("stratum")["n_cases"].to_dict()
     )
     labels = {
-        "tiny": rf"$\le 3$\,pp ({counts.get('tiny', 0)})",
-        "small": rf"$3$--$5$\,pp ({counts.get('small', 0)})",
-        "medium": rf"$5$--$10$\,pp ({counts.get('medium', 0)})",
+        "inside": rf"$\le 2$\,pp ({counts.get('inside', 0)})",
+        "just": rf"$2$--$5$\,pp ({counts.get('just', 0)})",
+        "clearly": rf"$5$--$10$\,pp ({counts.get('clearly', 0)})",
         "large": rf"$>10$\,pp ({counts.get('large', 0)})",
     }
     lines = [
@@ -239,7 +249,7 @@ def _strata_table(facts: dict) -> None:
         + " & ".join(f"{b}" for b in budgets) + r" \\",
         r"\midrule",
     ]
-    for key in ("tiny", "small", "medium", "large"):
+    for key in ("inside", "just", "clearly", "large"):
         cells = []
         for rule in ("point", "ci"):
             part = strata[(strata.rule == rule) & (strata.stratum == key)]
@@ -274,7 +284,6 @@ def _sequential_table(facts: dict) -> None:
              "neyman", "cheapest", "priciest", "hardest"]
     rows = {row["policy"]: row for row in facts["sequential"]}
     lines = [
-        r"{\footnotesize",
         r"\begin{tabular}{lrrrrr}",
         r"\toprule",
         r"Policy & Mean & Median & Det.\ (\%) & FA\ (\%) & Cost \\",
@@ -287,7 +296,7 @@ def _sequential_table(facts: dict) -> None:
             f"{row['detect'] * 100:.0f} & {row['false_accept'] * 100:.0f} & "
             f"\\${row['cost_usd']:.0f} \\\\"
         )
-    lines += [r"\bottomrule", r"\end{tabular}}"]
+    lines += [r"\bottomrule", r"\end{tabular}"]
     (PAPER / "tables/sequential.tex").write_text("\n".join(lines) + "\n")
 
 
@@ -296,7 +305,6 @@ def _threeway_table(facts: dict) -> None:
     order = ["random", "stratified", "informative", "delta_corr", "strat_inf",
              "neyman", "cheapest", "priciest", "hardest"]
     lines = [
-        r"{\footnotesize",
         r"\begin{tabular}{lrrrrr}",
         r"\toprule",
         r" & \multicolumn{3}{c}{Harmful changes} & \multicolumn{2}{c}{Useful changes} \\",
@@ -314,7 +322,7 @@ def _threeway_table(facts: dict) -> None:
             f"{accept_useful*100:.0f} & "
             f"{facts['inconclusive_useful'][key][b]*100:.0f} \\\\"
         )
-    lines += [r"\bottomrule", r"\end{tabular}}"]
+    lines += [r"\bottomrule", r"\end{tabular}"]
     (PAPER / "tables/threeway.tex").write_text("\n".join(lines) + "\n")
 
 

@@ -45,7 +45,7 @@ def main() -> int:
 
 
 def _recommendation_table(facts: dict, strata: pd.DataFrame) -> None:
-    bands = [("large", r"$>10$"), ("medium", r"5--10"), ("small", r"3--5"), ("tiny", r"$<3$")]
+    bands = [("large", r"$>10$"), ("clearly", r"5--10"), ("just", r"2--5"), ("inside", r"$\le 2$")]
     costs = facts["cost_usd"]["delta_corr"]
     lines = [
         r"\begin{tabular}{rrrrrr}",

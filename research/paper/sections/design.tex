@@ -65,8 +65,10 @@ We also run a sequential audit. It walks the policy's priority order in batches
 of five and stops at the first decisive verdict, up to \NumMaxBudget{} tasks.
 Sequential evaluation of this kind is known to save examples when a minimum
 effect of interest is specified \citep{arviv2026stop}. Repeated interval checks
-are not an anytime-valid procedure, however, so the sequential results are
-reported as the operating characteristics of a heuristic, not as a guarantee.
+are not an anytime-valid procedure, however, so we report each sequential
+policy twice: with the nominal threshold and with a Bonferroni threshold for
+eighty looks. The gap between the two is the part of the apparent saving that
+comes from repeated testing rather than from stopping early.
 
 \paragraph{Hypotheses.} We fixed five before running the grid: detection rises
 with budget (H1); sensitivity selection beats random at matched budget (H2); a

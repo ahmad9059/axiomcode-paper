@@ -16,8 +16,9 @@ At \NumFifty{} paired rollouts the best policy detects
 \DetBestFiftyPct\% of the \NumHarmful{} harmful changes and random sampling
 \DetRandomFiftyPct\%. At 200 tasks the best reaches \DetDeltaCorrTwoHundredPct\%,
 and no fixed budget in our grid exceeds \DetBestFourHundredPct\% even at 80\% of
-the suite. A point-estimate gate accepts about half of declines smaller than
-the margin at every budget, while an interval gate holds instead. Establishing that a decline exceeds the margin by one point needs
+the suite. A point-estimate gate accepts \JustPointFifty\% of declines just beyond the
+margin at fifty tasks and \JustPointTwoHundred\% at 200, and more data does not
+reduce that rate; an interval gate holds instead. Establishing that a decline exceeds the margin by one point needs
 \PowerThreePp{} of the \NumTasks{} tasks, and a decline exactly at the margin
 cannot be resolved by any sample. A sequential,
 sensitivity-ranked audit reaches \SeqDetectPct\% of harmful changes at a mean of
