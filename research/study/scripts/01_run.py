@@ -99,7 +99,6 @@ def main() -> int:
         "policies": policy_names,
         "folds": config.folds,
         "seed": config.seed,
-        "elapsed_s": time.time() - started,
     }
     (args.out / "run_meta.json").write_text(json.dumps(meta, indent=2))
     print(json.dumps({k: v for k, v in meta.items() if k != "policies"}, indent=2))

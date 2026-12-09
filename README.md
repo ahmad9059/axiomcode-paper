@@ -30,7 +30,10 @@ The derived corpus is committed, so the simulation can be re-run without the
 150 MB archive:
 
 ```bash
-make study      # rerun the grid, analysis, figures and tables
+python3 -m venv .venv
+.venv/bin/pip install -r research/study/requirements.txt
+make study PY=.venv/bin/python   # rerun the grid, analysis, figures and tables
+make test  PY=.venv/bin/python
 ```
 
 To rebuild the corpus from source you need the archive and the two benchmark
