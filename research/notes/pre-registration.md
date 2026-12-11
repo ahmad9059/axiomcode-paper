@@ -1,58 +1,102 @@
-# Pre-registration
+# Study plan and amendment history
 
-Fixed before the first run of the grid, 2026-12-10. Recorded here so the
-analysis plan cannot be adjusted after seeing results. Revised once, before the
-final analysis, to address an external audit: labels became effect-based,
-statistics became system-disjoint, the gate gained a finite-population
-correction, and the aggregation moved from majority voting to per-audit
-probabilities.
+This file records which parts of the analysis were fixed before results were
+seen and which were changed afterwards. The paper calls H1 to H5 "study
+hypotheses", not preregistered hypotheses, because this record lives in the same
+repository as the analysis and does not independently prove when it was
+written. The git history is the timeline.
 
-## Question
+## Original plan (committed together with the first results in c8eb7bf, 2026-12-10)
 
-At the same evaluation budget, which task-selection policy best detects harmful
-coding-harness changes while still accepting useful ones?
+The plan below was written while the study was designed, but it entered the
+repository in the same commit as the first results, so the history cannot show
+that it came first.
 
-## Corpus
+Question: at the same evaluation budget, which task-selection policy best
+detects harmful coding-harness changes while still accepting useful ones?
 
-Same-model pairs of archived SWE-bench Verified submissions, ordered by
-submission date. Harmful: full-suite effect at most -2 pp. Useful: at least
-+2 pp. Everything else neutral. No cherry-picking of pairs after the run.
+Corpus: same-model pairs of archived SWE-bench Verified submissions, ordered by
+submission date. Lite used as a replication, not pooled.
 
-## Policies
-
-Random, stratified by repository, cheapest-first, priciest-first,
+Policies: random, stratified by repository, cheapest-first, priciest-first,
 hardest-first, sensitivity-ranked, DeltaSelect-style correlation, stratified
-plus sensitivity, and cost-aware Neyman allocation. All task statistics come
-from comparisons sharing no system with the one being judged.
+plus sensitivity, and a cost-weighted policy.
 
-## Budgets
+Budgets: 5 to 400 paired rollouts; $10 to $400; sequential audits up to 400
+tasks in batches of five.
 
-5, 10, 25, 50, 100, 200, 300, 400 paired rollouts; $10 to $400 in matched
-spend. Sequential audits capped at 400 tasks, batch of five.
+Gates: point estimate and an interval gate at a 2 pp margin.
 
-## Gates
-
-Point-estimate gate and Newcombe score-interval gate, both at margin 2 pp, with
-the interval scaled by the finite population correction.
-
-## Hypotheses
+Hypotheses:
 
 - H1 detection rises with budget
-- H2 sensitivity selection beats random at matched budget
-- H3 point gate accepts more harmful declines than interval gate
-- H4 declines beyond the margin need most of the suite
-- H5 cheapest-first is worse than random under matched rollouts
+- H2 sensitivity-based selection beats random at matched budget
+- H3 the point gate accepts more harmful changes than the interval gate
+- H4 declines just beyond the margin need most of the suite
+- H5 cheapest-first is worse than random sampling
 
-## Analysis
+## Amendment 1 (after the first external review, commit 1f91f17)
 
-Primary outcomes: detection, false acceptance, false rejection, hold rate,
-realised cost. Intervals bootstrap over comparisons; policy comparisons use
-Wilcoxon signed-rank on per-update detection probabilities; effect-size strata
-reported separately; margin sweep as a robustness check; Lite split used as a
-replication, not pooled.
+- Harm label changed from "effect at least 2 pp and bootstrap interval
+  excludes zero" to effect-based only. Reason: the filter removed small
+  regressions. The strict population is kept as a robustness check.
+- Task statistics changed from pair-level folds to system-disjoint
+  development sets.
+- Aggregation changed from a majority over repetitions to per-audit
+  probabilities.
+- H3 reworded from "sub-margin declines" to "harmful changes".
 
-## Decision rule for the paper's claim
+## Amendment 2 (after the second external review; released with Amendment 3 as v1.1-artifact)
 
-The paper reports a floor when establishing a decline one point beyond the
-margin requires almost the whole 500-task suite. No alternative threshold is
-substituted after the fact.
+- Interval replaced: the earlier implementation combined two Wilson intervals as
+  if gains and losses were independent and under-covered (85% on a constructed
+  population). Now: Agresti–Min standard error with a finite population
+  correction, centred at the sample difference; coverage is reported.
+- Exact integer arithmetic for labels and gate comparisons, fixing three
+  boundary comparisons that floating-point arithmetic classified differently.
+- Policies redefined as orderings so that fixed, dollar, and sequential budgets
+  evaluate the same algorithm; dollar caps are never exceeded; the
+  cost-weighted policy is no longer called Neyman allocation.
+- Lite resolve rate computed against 300 tasks instead of 500.
+- Transfer check moved to model-group-disjoint halves.
+- Policy contrasts moved from comparison-level tests to group-level sign-flip
+  tests with Holm correction across 24 contrasts.
+- Sequential audits repeated 20 times and compared with each policy's own fixed
+  budget.
+- Hypothesis verdicts computed from the data by the criteria below.
+
+## Amendment 3 (after the third external review)
+
+- Random sampling is computed exactly instead of averaged over 20 repetitions:
+  multivariate hypergeometric sums at fixed budgets, and a forward recursion
+  over (gains, losses) for sequential audits. This moved several rates by one to
+  three points and showed that the Bonferroni sequential audit accepts 0.16% of
+  harmful changes, not zero as the 440 simulated audits suggested.
+- Sequential savings are reported over all comparisons and over harmful ones
+  (35% and 3% against a fixed audit with the same detection); the matched fixed
+  budget for random sampling is read from the exact curve on a 5-task grid.
+- Direction for H2 and H5 is read from the group-level difference, the
+  statistic that is tested, instead of pooled means. No verdict changed.
+- Added after the results, and labelled so in the paper: a schedule looking
+  every 50 tasks (Bonferroni over 8 looks); the interval without the
+  finite-population correction; detection contrasts over the 8 groups with
+  harmful comparisons (descriptive, since with 8 groups no contrast can reach
+  Holm-adjusted p < 0.05 across 24 contrasts); a shuffled null for
+  repository-level declines.
+- H2 stays on correct verdicts. Judging it on detection was considered and
+  rejected: with 8 groups the smallest attainable adjusted p is 0.19, so the
+  verdict would be fixed before seeing the data.
+
+## Verdict criteria (Amendments 2 and 3)
+
+- H1: supported if every policy's detection is non-decreasing in budget.
+- H2: supported if sensitivity ranking beats random sampling on correct verdicts
+  with Holm-adjusted p < 0.05 at any of 50, 100, 200 tasks; "not established"
+  if the group-level difference has the same sign at all three budgets but no
+  test survives; otherwise not supported.
+- H3: supported if, under random sampling, the point gate's false acceptance
+  exceeds the interval gate's at every budget from 25 to 200 tasks.
+- H4: supported if the projected median sample for a 3 pp decline exceeds half
+  the suite.
+- H5: as H2, for cheapest-first worse than random; "direction only" if the
+  group-level difference is negative at all three budgets but not significant.

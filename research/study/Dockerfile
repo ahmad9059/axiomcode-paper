@@ -1,22 +1,23 @@
 # Reproducible environment for the harness-audit replay study.
 #
-#   docker build -t harness-audit research/study
-#   docker run --rm -v "$PWD/research/data:/work/data" harness-audit
+#   make docker-study
 #
-# The container has no model access and makes no network calls: it reads the
-# corpus that was derived from the pinned SWE-bench archive and replays it.
-FROM python:3.12-slim
+# The container has no model access and makes no network calls: it replays the
+# committed corpus, runs the tests, and regenerates every table, figure source,
+# and number in the paper.
+FROM python:3.14-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/research/study/src
 
 WORKDIR /research/study
 
-COPY requirements.txt ./
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements.lock ./
+RUN pip install --no-cache-dir -r requirements.lock
 
 COPY src ./src
 COPY scripts ./scripts
+COPY tests ./tests
 
-# Default: rebuild every derived table and figure source from the corpus.
-CMD ["sh", "-c", "python scripts/01_run.py && python scripts/02_analyze.py && python scripts/05_extended.py && python scripts/03_figures.py && python scripts/06_extended_tables.py && python scripts/04_numbers.py"]
+CMD ["sh", "-c", "python -m pytest tests -q && python scripts/01_run.py && python scripts/02_analyze.py && python scripts/05_extended.py && python scripts/03_figures.py && python scripts/06_extended_tables.py && python scripts/04_numbers.py"]

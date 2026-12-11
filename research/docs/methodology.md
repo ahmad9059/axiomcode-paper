@@ -2,74 +2,115 @@
 
 ## Why replay
 
-The question is about the *decision*: given outcomes a policy would observe,
-does it reach the right verdict? Replay isolates that question. Every policy
-sees the same comparisons and the same task outcomes, so a difference between
+The question is about the decision: given the outcomes an audit would observe,
+does it reach the right verdict? Replay isolates that question. Every policy sees
+the same comparisons and the same recorded outcomes, so a difference between
 policies cannot come from the comparison, the model, the container, or the day.
-
-The cost is that run-to-run variance is absent. The direction of that bias is
-not identified: live execution adds noise, which changes both the detection
-rates and the required samples in ways this design cannot estimate.
+The cost is that run-to-run variance is absent and its effect is not identified.
 
 ## Information boundary
 
-For each comparison, task statistics are computed from comparisons that share
-no system with it. Splitting pairs into folds is not sufficient: a held-out
-pair $(A,B)$ can share a system with training pairs $(A,C)$ and $(C,B)$, and
-then $d_{AB}=d_{AC}+d_{CB}$, so the held-out difference is reconstructible.
-Excluding both endpoints removes that route.
+For a comparison `(A, B)`, task statistics come from comparisons that involve
+neither `A` nor `B`. Pair-level folds are not enough: `(A, C)` and `(C, B)`
+satisfy `d_AB = d_AC + d_CB` task by task.
 
-## Labels
+## Labels and boundary
 
-A comparison is harmful when the recorded effect is at most minus the margin,
-and useful when it is at least plus the margin. The label is effect-based and
-does not require an interval to exclude zero. A significance filter would
-remove small regressions, which are the cases a cheap audit is most likely to
-miss. The strict population (interval excluding zero) is kept as a robustness
-check.
+- harmful: `net / N <= -margin`; useful: `net / N >= margin`; neutral otherwise
+- computed with integers, so the three comparisons that decline by exactly 10 of
+  500 tasks are harmful everywhere
+- no significance filter; the strict population (bootstrap interval excludes
+  zero) is a robustness check
 
 ## Gates
 
-`point` accepts unless the observed difference is below minus the margin.
-`ci` uses Newcombe's hybrid score interval for a paired difference of
-proportions, scaled by $\sqrt{1-k/N}$ for sampling without replacement from the
-finite suite: reject if the upper bound is below minus the margin, accept if
-the lower bound is above it, hold otherwise.
+- point gate: reject iff `net / n <= -margin` (same inequality as the label)
+- interval gate: reject iff upper bound `<= -margin`; accept iff lower bound
+  `> -margin`; hold otherwise
+- the interval is centred at `net / n`, with the Agresti–Min "Wald+2" standard
+  error (0.5 added to each discordant cell, `n* = n + 2`) and the finite
+  population correction `sqrt((N - n) / (N - 1))`
+- at a census the half-width is zero and the verdict equals the label; a unit
+  test checks this for all 120 comparisons
+- coverage is checked, not assumed: about 95% under random and stratified
+  sampling at every budget; 52–86% for ranked orderings at 50–200 tasks
 
-The interval does not carry nominal coverage when tasks are selected by
-sensitivity or price, because the selected subset is not a probability sample.
-The gate is therefore a decision heuristic, and its error rates are measured
-against the full-suite effect.
+## Policies and protocols
+
+Each policy is an ordering. Fixed budgets take the first `k` tasks, dollar
+budgets the longest prefix whose paired cost fits under the cap, sequential
+audits walk the ordering in batches of five up to 400 tasks. Stratified
+orderings interleave repositories so every prefix is proportional. The
+cost-weighted ordering sorts by `U / w` with `w = (sensitivity + 0.02) /
+sqrt(cost)`; it is a heuristic, not Neyman allocation.
 
 ## Aggregation
 
-A stochastic policy is repeated twenty times per comparison and budget. The
-reported quantity is the probability that a *single* audit reaches a verdict,
-estimated as the mean over repetitions. We do not take a majority across
-repetitions: that would describe a twenty-audit ensemble with twenty times the
-cost.
+The reported quantity is the probability that one audit reaches a verdict.
 
-## Power
+- Random sampling is exact. At a fixed budget `k`, the sampled numbers of gains
+  and losses are multivariate hypergeometric, and verdict probabilities and
+  coverage are sums over that distribution (`analysis.exact_random`).
+- Sequential random audits are exact too. The stopping rule depends only on the
+  gains and losses seen so far, so a forward recursion over those counts, one
+  draw at a time, gives each verdict's probability and the expected tasks and
+  cost (`analysis.exact_random_sequential`). Expected cost uses the mean cost of
+  each outcome class, which is exact because draws are exchangeable within a
+  class. Tests check both calculations against each other and against
+  simulation.
+- Every other policy, and every dollar budget, is repeated 20 times per
+  comparison and averaged.
 
-The gate rejects only when the interval is below the margin, so the relevant
-separation is the distance between the true decline and the margin. Required
-sample size uses the finite population correction and is solved for the
-distance, not for the effect from zero. A decline exactly at the margin has
-zero separation and cannot be resolved by any sample.
+## Sequential audits
 
-## Statistics
+The planned schedule looks every five tasks up to 400, with a nominal threshold
+(`z = 1.96`) and a Bonferroni threshold over 80 looks (`z = 3.42`). A post-hoc
+schedule looks every 50 tasks with a Bonferroni threshold over 8 looks
+(`z = 2.73`). With a calibrated fixed-time interval, the Bonferroni schedules
+control error by a union bound for random orderings; for ranked orderings they
+are heuristics. Sequential and fixed audits use the same orderings.
 
-- Bootstrap over comparisons for detection intervals.
-- Cluster bootstrap over model groups for dependence.
-- Wilcoxon signed-rank on per-update detection probabilities for policy
-  comparisons.
-- Margin sweep from one to five points.
+Costs are reported over all comparisons and over harmful ones. The matched fixed
+audit for random sampling is the smallest budget on a 5-task grid whose exact
+detection reaches the sequential detection: the sequential audit saves 35% on
+average but 3% on harmful changes, because the saving comes from accepting
+non-harmful changes early.
 
-## Known choices
+## Inference
 
-- Resolve-rate window 15 to 95 percent, to drop truncated runs and broken
-  parsers.
-- Repositories with fewer than ten tasks are excluded from the masking
-  analysis.
-- The Lite replication inherits Verified task costs by instance id; cost-based
-  policies are reported on Verified only.
+Comparisons cluster into 19 model groups (8 contain harmful comparisons). Policy
+contrasts use the per-comparison probability of a correct verdict, averaged
+within each group so that a group counts once, tested with an exact sign-flip
+test and Holm-adjusted across 24 contrasts. Bootstrap intervals over groups and
+leave-one-group-out ranges are reported with each contrast.
+
+Detection contrasts over the 8 groups with harmful comparisons are reported as
+description. With 8 groups the smallest two-sided sign-flip p is 2/256, and
+Holm across 24 contrasts multiplies it to 0.19, so none can reach 0.05.
+
+## Finite-population correction
+
+The correction targets the recorded suite mean, which is what the replay
+scores. A live audit observes fresh, random outcomes, and a census does not
+remove run-to-run noise, so a live audit targeting expected performance should
+drop the correction. The paper reports detection without it as a sensitivity
+check (`facts.json` key `nofpc`).
+
+## Repository-level declines
+
+For comparisons with a non-negative suite effect, the count with some
+repository (at least 10 tasks) declining by more than the margin is compared
+with a null that shuffles each comparison's task differences across
+repositories, keeping repository sizes (`analysis.masking_null`, 2000 draws).
+
+## Projection
+
+The required sample for the interval gate is projected under uniform random
+sampling without replacement, a normal approximation, and each comparison's
+observed per-task variance, as a function of the distance between the true
+decline and the margin. It is a projection for that design, not a lower bound.
+
+## Transfer check
+
+Per-task sensitivity is compared between halves of the corpus split by model
+group. Groups are system-disjoint, so no system appears on both sides.

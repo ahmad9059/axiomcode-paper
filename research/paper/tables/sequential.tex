@@ -1,15 +1,33 @@
-\begin{tabular}{lrrrrr}
+\begin{tabular}{l rr rr rr}
 \toprule
-Policy & Mean & Median & Det.\ (\%) & FA\ (\%) & Cost \\
+ & \multicolumn{2}{c}{Harmful (\%)} & \multicolumn{2}{c}{Mean tasks} & \multicolumn{2}{c}{Mean cost (\$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Policy & Rej. & Acc. & all & harm. & all & harm. \\
 \midrule
-Random & 112 & 60 & 68 & 5 & \$60 \\
-Stratified random & 118 & 58 & 68 & 9 & \$64 \\
-Sensitivity-ranked & 86 & 48 & 86 & 5 & \$50 \\
-DeltaSelect-style & 71 & 35 & 82 & 5 & \$41 \\
-Stratified + sensitive & 84 & 45 & 82 & 5 & \$49 \\
-Cost-aware (Neyman) & 93 & 45 & 82 & 5 & \$41 \\
-Cheapest first & 121 & 88 & 68 & 14 & \$31 \\
-Priciest first & 118 & 75 & 77 & 14 & \$109 \\
-Hardest first & 154 & 125 & 59 & 27 & \$112 \\
+\multicolumn{7}{l}{\emph{Every 5 tasks, nominal ($z=1.96$)}} \\
+Random & 73 & 7.9 & 102 & 173 & 55 & 93 \\
+Stratified random & 76 & 7.7 & 101 & 168 & 54 & 90 \\
+Cost-weighted & 77 & 6.1 & 91 & 152 & 45 & 76 \\
+Sensitivity-ranked & 84 & 4.5 & 85 & 123 & 49 & 69 \\
+DeltaSelect-style & 82 & 9.1 & 69 & 104 & 40 & 60 \\
+\multicolumn{7}{l}{\emph{Every 5 tasks, Bonferroni over 80 looks ($z=3.42$)}} \\
+Random & 57 & 0.2 & 199 & 295 & 107 & 158 \\
+Stratified random & 57 & 0.5 & 200 & 296 & 107 & 159 \\
+Cost-weighted & 58 & 0.0 & 184 & 273 & 92 & 138 \\
+Sensitivity-ranked & 59 & 0.0 & 185 & 261 & 103 & 142 \\
+DeltaSelect-style & 68 & 0.0 & 165 & 230 & 92 & 128 \\
+\multicolumn{7}{l}{\emph{Every 50 tasks, Bonferroni over 8 looks ($z=2.73$), post hoc}} \\
+Random & 61 & 0.5 & 192 & 283 & 103 & 152 \\
+Stratified random & 63 & 1.1 & 190 & 282 & 102 & 152 \\
+Cost-weighted & 64 & 0.0 & 181 & 267 & 90 & 135 \\
+Sensitivity-ranked & 59 & 0.0 & 184 & 258 & 103 & 140 \\
+DeltaSelect-style & 73 & 0.0 & 164 & 220 & 92 & 124 \\
+\midrule
+\multicolumn{7}{l}{\emph{Smallest fixed budget reaching the 80-look detection}} \\
+Random (305) & 57 & 0.5 & 305 & 305 & 164 & 164 \\
+Stratified random (300) & 58 & 0.2 & 300 & 300 & 161 & 161 \\
+Cost-weighted (300) & 58 & 0.0 & 300 & 300 & 149 & 149 \\
+Sensitivity-ranked (300) & 59 & 0.0 & 300 & 300 & 166 & 166 \\
+DeltaSelect-style (200) & 68 & 4.5 & 200 & 200 & 115 & 115 \\
 \bottomrule
 \end{tabular}

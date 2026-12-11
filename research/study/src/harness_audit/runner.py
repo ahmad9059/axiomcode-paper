@@ -1,38 +1,45 @@
 """Matched-budget replay of the audit decision.
 
-For every update the task-level statistics are computed from *other* updates
-that share no system with it. This is stricter than splitting pairs into folds:
-a held-out pair can share a system with a training pair, and the two paired
-difference vectors then sum to the held-out one. Excluding both endpoints makes
-that reconstruction impossible.
+For each comparison, a policy produces one ordering of the task universe per
+repetition. The same ordering drives all three protocols:
+
+* fixed budgets take the first ``k`` tasks;
+* dollar budgets take the longest prefix whose paired cost fits under the cap;
+* sequential audits walk the ordering in batches and stop at the first decisive
+  verdict.
+
+Task statistics come from comparisons sharing no system with the one being
+judged. A held-out pair ``(A, B)`` could otherwise be reconstructed from
+training pairs ``(A, C)`` and ``(C, B)``, since ``d_AB = d_AC + d_CB``.
 
 Cost convention: one task requires two rollouts (base and candidate), so a
-selected task costs ``2 * task_cost``.
+selected task costs ``2 * task_cost`` under the common reference prices.
 """
 
 from __future__ import annotations
 
 import zlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 import pandas as pd
 
 from .corpus import repo_deltas
-from .decision import Decision, decide, estimate
-from .policies import POLICIES, TaskFeatures, compute_features, priority_order
+from .decision import as_fraction, decide_arrays, half_width, z_for
+from .policies import POLICIES, compute_features
 
 
 @dataclass
 class RunConfig:
     budgets: tuple[int, ...] = (5, 10, 25, 50, 100, 200, 300, 400)
     usd_budgets: tuple[float, ...] = (10.0, 25.0, 50.0, 100.0, 200.0, 400.0)
-    rules: tuple[str, ...] = ("point", "ci")
     reps: int = 20
-    folds: int = 5
     seed: int = 20261210
-    min_tasks: int = 5
     margin: float = 0.02
+    alpha: float = 0.05
+    seq_batch: int = 5
+    seq_cap: int = 400
+    policies: tuple[str, ...] = field(default_factory=lambda: tuple(POLICIES))
 
 
 def _stable_seed(*parts) -> int:
@@ -41,34 +48,35 @@ def _stable_seed(*parts) -> int:
 
 
 def development_pairs(pairs: pd.DataFrame, base_id: str, cand_id: str) -> pd.DataFrame:
-    """Updates that share no system with the update being judged."""
+    """Comparisons that share no system with the comparison being judged."""
     involved = {base_id, cand_id}
     mask = ~pairs.base_id.isin(involved) & ~pairs.cand_id.isin(involved)
     return pairs[mask]
 
 
-def _selected(
-    policy_name: str,
-    features: TaskFeatures,
-    k: int,
-    rng: np.random.Generator,
-) -> np.ndarray:
-    return POLICIES[policy_name].select(features, k, rng)
+def outcome_codes(outcomes: pd.DataFrame, base_id: str, cand_id: str) -> np.ndarray:
+    """Per-task code: 0 neither, 1 loss (base only), 2 gain (candidate only), 3 both."""
+    yb = outcomes[base_id].to_numpy().astype(np.int8)
+    yc = outcomes[cand_id].to_numpy().astype(np.int8)
+    return (2 * yc + yb).astype(np.int8)
 
 
-def _within_budget(
-    policy_name: str,
-    features: TaskFeatures,
-    budget_usd: float,
-    rng: np.random.Generator,
-    min_tasks: int,
-) -> np.ndarray:
-    order = priority_order(POLICIES[policy_name], features, rng)
-    paid = 2.0 * features.cost[order]
-    cumulative = np.cumsum(paid)
-    take = int(np.searchsorted(cumulative, budget_usd, side="right"))
-    take = max(take, min(min_tasks, len(order)))
-    return np.sort(order[:take])
+def sequential_schedules(config: RunConfig, population: int) -> tuple:
+    """Look schedules as ``(name, looks, z)``.
+
+    The cap is 80% of the suite (400 of 500 on Verified), so the audit never
+    silently becomes a census. The planned schedule looks every five tasks with
+    a nominal and a Bonferroni threshold; a post-hoc sensitivity schedule looks
+    every 50 tasks with its own Bonferroni threshold.
+    """
+    cap = min(config.seq_cap, int(0.8 * population))
+    looks = np.arange(config.seq_batch, cap + 1, config.seq_batch)
+    looks_50 = np.arange(50, cap + 1, 50)
+    return (
+        ("nominal", looks, z_for(config.alpha, 1)),
+        ("bonferroni", looks, z_for(config.alpha, len(looks))),
+        ("bonferroni50", looks_50, z_for(config.alpha, len(looks_50))),
+    )
 
 
 def run(
@@ -76,136 +84,105 @@ def run(
     pairs: pd.DataFrame,
     tasks: pd.DataFrame,
     config: RunConfig | None = None,
-    policies: list[str] | None = None,
-) -> pd.DataFrame:
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Return (fixed-budget decisions, sequential decisions)."""
     config = config or RunConfig()
-    policies = policies or list(POLICIES)
-    matrix = outcomes.to_numpy(dtype=np.float32)
-    position = {s: i for i, s in enumerate(outcomes.columns)}
     population = len(outcomes)
+    margin = as_fraction(config.margin)
+    z_nominal = z_for(config.alpha, 1)
+    schedules = sequential_schedules(config, population)
+    budgets = np.asarray([b for b in config.budgets if b <= population], dtype=int)
+    usd = np.asarray(config.usd_budgets, dtype=float)
 
-    records: list[dict] = []
+    fixed_cols: dict[str, list] = {key: [] for key in (
+        "pair_id", "policy", "rep", "rule", "budget_unit", "budget", "n_tasks",
+        "gain", "loss", "half_width", "cost_usd", "covers", "decision")}
+    seq_cols: dict[str, list] = {key: [] for key in (
+        "pair_id", "policy", "rep", "threshold", "n_tasks", "gain", "loss",
+        "cost_usd", "decision", "stopped_early")}
+    width = len(budgets) + len(usd)
+    units = np.array(["tasks"] * len(budgets) + ["usd"] * len(usd))
+    labels = np.concatenate([budgets.astype(float), usd])
+
     for pair in pairs.itertuples():
         dev = development_pairs(pairs, pair.base_id, pair.cand_id)
         features = compute_features(outcomes, dev, tasks)
-        diffs = matrix[:, position[pair.cand_id]] - matrix[:, position[pair.base_id]]
-        costs = features.cost
+        codes = outcome_codes(outcomes, pair.base_id, pair.cand_id)
+        is_gain = (codes == 2).astype(np.int64)
+        is_loss = (codes == 1).astype(np.int64)
+        paired_cost = 2.0 * features.cost
+        true_net = int(pair.net)
 
-        for policy_name in policies:
+        for policy_name in config.policies:
+            policy = POLICIES[policy_name]
             for rep in range(config.reps):
-                rng = np.random.default_rng(
-                    _stable_seed(pair.pair_id, policy_name, rep)
-                )
-                for k in config.budgets:
-                    idx = _selected(policy_name, features, k, rng)
-                    est = estimate(diffs[idx], 2.0 * costs[idx], population_size=population)
-                    for rule in config.rules:
-                        records.append(
-                            _record(pair, policy_name, "tasks", k, rule, rep, est,
-                                    decide(est, config.margin, rule))
-                        )
-                for budget in config.usd_budgets:
-                    idx = _within_budget(policy_name, features, budget, rng, config.min_tasks)
-                    est = estimate(diffs[idx], 2.0 * costs[idx], population_size=population)
-                    for rule in config.rules:
-                        records.append(
-                            _record(pair, policy_name, "usd", budget, rule, rep, est,
-                                    decide(est, config.margin, rule))
-                        )
-    return pd.DataFrame(records)
+                rng = np.random.default_rng(_stable_seed(pair.pair_id, policy_name, rep))
+                order = policy.order(features, rng)
+                cum_gain = np.concatenate([[0], np.cumsum(is_gain[order])])
+                cum_loss = np.concatenate([[0], np.cumsum(is_loss[order])])
+                cum_cost = np.concatenate([[0.0], np.cumsum(paired_cost[order])])
 
+                # Fixed task budgets and fixed dollar budgets share the same
+                # prefix arithmetic: a sample is the first ``m`` tasks.
+                usd_m = np.searchsorted(cum_cost[1:], usd + 1e-12, side="right")
+                m = np.concatenate([budgets, usd_m])
+                gain, loss = cum_gain[m], cum_loss[m]
+                net = gain - loss
+                hw = half_width(gain, loss, m, population, z_nominal)
+                # covers: |net/m - true_net/N| <= hw, exact when hw == 0
+                with np.errstate(divide="ignore", invalid="ignore"):
+                    err = np.where(m > 0, net / np.maximum(m, 1) - true_net / population, np.nan)
+                covers = np.where(hw == 0, net * population == true_net * m, np.abs(err) <= hw)
+                for rule in ("point", "ci"):
+                    decision = decide_arrays(net, m, hw, margin, rule)
+                    fixed_cols["pair_id"].append(np.full(width, pair.pair_id, dtype=object))
+                    fixed_cols["policy"].append(np.full(width, policy_name, dtype=object))
+                    fixed_cols["rep"].append(np.full(width, rep))
+                    fixed_cols["rule"].append(np.full(width, rule, dtype=object))
+                    fixed_cols["budget_unit"].append(units)
+                    fixed_cols["budget"].append(labels)
+                    fixed_cols["n_tasks"].append(m)
+                    fixed_cols["gain"].append(gain)
+                    fixed_cols["loss"].append(loss)
+                    fixed_cols["half_width"].append(hw)
+                    fixed_cols["cost_usd"].append(cum_cost[m])
+                    fixed_cols["covers"].append(covers)
+                    fixed_cols["decision"].append(decision)
 
-def _record(pair, policy, unit, budget, rule, rep, est, decision) -> dict:
-    return {
-        "pair_id": pair.pair_id,
-        "model": pair.model,
-        "base_id": pair.base_id,
-        "cand_id": pair.cand_id,
-        "delta_true": float(pair.delta_true),
-        "delta_lo": float(pair.delta_lo),
-        "delta_hi": float(pair.delta_hi),
-        "policy": policy,
-        "budget_unit": unit,
-        "budget": budget,
-        "rule": rule,
-        "rep": int(rep),
-        "n_tasks": est.n,
-        "delta_hat": est.delta,
-        "est_lo": est.lo,
-        "est_hi": est.hi,
-        "se": est.se,
-        "cost_usd": est.cost_usd,
-        "decision": decision.value,
-    }
+                # Sequential audits on the same ordering.
+                for name, schedule, z in schedules:
+                    g_l, l_l = cum_gain[schedule], cum_loss[schedule]
+                    net_l = g_l - l_l
+                    hw_l = half_width(g_l, l_l, schedule, population, z)
+                    dec = decide_arrays(net_l, schedule, hw_l, margin, "ci")
+                    decisive = np.flatnonzero(dec != "inconclusive")
+                    stop = int(decisive[0]) if len(decisive) else len(schedule) - 1
+                    k = int(schedule[stop])
+                    seq_cols["pair_id"].append(pair.pair_id)
+                    seq_cols["policy"].append(policy_name)
+                    seq_cols["rep"].append(rep)
+                    seq_cols["threshold"].append(name)
+                    seq_cols["n_tasks"].append(k)
+                    seq_cols["gain"].append(int(g_l[stop]))
+                    seq_cols["loss"].append(int(l_l[stop]))
+                    seq_cols["cost_usd"].append(float(cum_cost[k]))
+                    seq_cols["decision"].append(dec[stop] if len(decisive) else "inconclusive")
+                    seq_cols["stopped_early"].append(bool(len(decisive)))
 
-
-def sequential(
-    outcomes: pd.DataFrame,
-    pairs: pd.DataFrame,
-    tasks: pd.DataFrame,
-    policies: list[str],
-    max_budget: int = 400,
-    batch: int = 5,
-    margin: float = 0.02,
-    rule: str = "ci",
-    z: float = 1.96,
-    seed: int = 20261210,
-) -> pd.DataFrame:
-    """Adaptive audit: buy tasks in priority order until a decision is reached.
-
-    The stopping rule is evaluated as a decision heuristic, not as a
-    group-sequential test with nominal coverage: the paper measures its error
-    rates against the full-suite effect rather than assuming an anytime-valid
-    guarantee.
-    """
-    matrix = outcomes.to_numpy(dtype=np.float32)
-    position = {s: i for i, s in enumerate(outcomes.columns)}
-    population = len(outcomes)
-
-    rows = []
-    for pair in pairs.itertuples():
-        dev = development_pairs(pairs, pair.base_id, pair.cand_id)
-        features = compute_features(outcomes, dev, tasks)
-        diffs = matrix[:, position[pair.cand_id]] - matrix[:, position[pair.base_id]]
-        for policy_name in policies:
-            rng = np.random.default_rng(_stable_seed(pair.pair_id, policy_name, "seq"))
-            order = priority_order(POLICIES[policy_name], features, rng)
-            decided = False
-            for k in range(batch, max_budget + 1, batch):
-                idx = order[:k]
-                est = estimate(diffs[idx], 2.0 * features.cost[idx],
-                               z=z, population_size=population)
-                decision = decide(est, margin, rule)
-                if decision is not Decision.INCONCLUSIVE:
-                    rows.append(_seq_row(pair, policy_name, k, est, decision, True))
-                    decided = True
-                    break
-            if not decided:
-                idx = order[:max_budget]
-                est = estimate(diffs[idx], 2.0 * features.cost[idx],
-                               z=z, population_size=population)
-                rows.append(_seq_row(pair, policy_name, max_budget, est,
-                                     Decision.INCONCLUSIVE, False))
-    return pd.DataFrame(rows)
-
-
-def _seq_row(pair, policy_name, k, est, decision, stopped) -> dict:
-    return {
-        "pair_id": pair.pair_id,
-        "model": pair.model,
-        "delta_true": float(pair.delta_true),
-        "delta_lo": float(pair.delta_lo),
-        "delta_hi": float(pair.delta_hi),
-        "policy": policy_name,
-        "n_tasks": k,
-        "delta_hat": est.delta,
-        "est_lo": est.lo,
-        "est_hi": est.hi,
-        "se": est.se,
-        "cost_usd": est.cost_usd,
-        "decision": decision.value,
-        "stopped_early": bool(stopped),
-    }
+    fixed = pd.DataFrame({key: np.concatenate(value) for key, value in fixed_cols.items()})
+    seq = pd.DataFrame(seq_cols)
+    meta = pairs[["pair_id", "model", "net", "n_tasks", "delta_true"]].rename(
+        columns={"n_tasks": "suite_size"}
+    )
+    fixed = fixed.merge(meta, on="pair_id", how="left")
+    seq = seq.merge(meta, on="pair_id", how="left")
+    for frame in (fixed, seq):
+        for column in ("pair_id", "policy", "decision", "model"):
+            frame[column] = frame[column].astype("category")
+    fixed["rule"] = fixed["rule"].astype("category")
+    fixed["budget_unit"] = fixed["budget_unit"].astype("category")
+    seq["threshold"] = seq["threshold"].astype("category")
+    return fixed, seq
 
 
 def group_harm(
@@ -215,29 +192,24 @@ def group_harm(
     margin: float = 0.02,
     min_repo_tasks: int = 10,
 ) -> pd.DataFrame:
-    """For each update, does an aggregate pass hide a repository-level regression?
-
-    An update is *masked* when the full-suite delta is at or above zero but at
-    least one repository regresses by more than ``margin``.  Repositories with
-    fewer than ``min_repo_tasks`` tasks are ignored: on a handful of tasks a
-    single flipped result moves the group mean by ten points.
-    """
+    """For each comparison, does a non-negative average hide a repository-level
+    regression larger than the margin? Repositories with fewer than
+    ``min_repo_tasks`` tasks are ignored."""
     rows = []
     for pair in pairs.itertuples():
         delta = repo_deltas(outcomes, pair, tasks)
         delta = delta[delta.n >= min_repo_tasks]
         aggregate = float(pair.delta_true)
         worst = float(delta.delta.min())
-        worst_repo = str(delta.delta.idxmin())
         rows.append(
             {
                 "pair_id": pair.pair_id,
                 "model": pair.model,
                 "aggregate": aggregate,
-                "worst_repo": worst_repo,
+                "worst_repo": str(delta.delta.idxmin()),
                 "worst_repo_delta": worst,
                 "n_repos": int(len(delta)),
-                "masked": bool(aggregate >= 0 and worst < -margin),
+                "masked": bool(pair.net >= 0 and worst < -margin),
             }
         )
     return pd.DataFrame(rows)

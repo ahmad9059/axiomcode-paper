@@ -3,79 +3,87 @@
 
 A coding agent is a model wrapped in a harness: the prompts, the tools that
 read and edit files, the policy that compacts context, the retry rules, and the
-checks that must pass before the agent claims success. Harness design moves
-outcomes as much as model choice does. \citet{li2026findingfit} evaluate
+checks that must pass before the agent claims success. Harness design can move
+outcomes as much as model choice. \citet{li2026findingfit} evaluate
 \NumFindingFitConfigs{} model--harness configurations and find that the ranking
-of two frontier models reverses between scaffolds, with a 38-point swing.
-Component studies reach the same conclusion: context management, planning, and
-the action space each change solve rate by several points
-\citep{fan2026harnessdesign}, and automated harness search lifts pass@1 on
-Terminal-Bench 2 from 69.7\% to 77.0\% in ten iterations \citep{lin2026ahe}.
+of two frontier models reverses between scaffolds. Component studies report
+several points of solve rate from context management, planning, and the action
+space \citep{fan2026harnessdesign}, and automated harness search lifts pass@1 on
+Terminal-Bench 2 from 69.7\% to 77.0\% \citep{lin2026ahe}.
 
-Harnesses are therefore maintained artifacts, and every maintained artifact
-needs a regression test. For a coding agent that test is expensive: run the
-agent on a benchmark, twice per change, and grade the patches in containers. On
-SWE-bench Verified \citep{jimenez2024swebench} that is \NumTasks{} tasks and
-about \$\FullSuiteCost{} in model spend per decision. Teams sample instead, and
-the question is how far sampling can go before the audit stops detecting harm.
+Harnesses are therefore maintained artifacts, and a maintained artifact needs a
+regression test. For a coding agent that test is slow and expensive: run the
+agent on a benchmark twice per change and grade the patches in containers. On
+SWE-bench Verified \citep{jimenez2024swebench} that is \NumTasks{} tasks, about
+\$\FullSuiteCost{} of model spend, and, depending on parallelism, hours of
+wall-clock time per decision. Money is often not the main constraint. A team
+that changes its harness several
+times a day cannot wait hours for each verdict, and even with cached baseline
+runs, which halve the cost, every candidate still needs its own rollouts. Teams
+therefore sample. This paper asks how much a sample can be trusted, and which
+sampling and decision rules make a small audit safe to act on.
 
-Prior work makes harness evaluation cheaper by selecting behaviour-relevant
-tasks \citep{xu2026harnesslens}, by choosing a task subset inside a dollar
-budget \citep{conn2026deltaselect}, or by optimising the harness against a
-budgeted evaluator \citep{lin2026ahe,zhao2026beyondprompts}. These papers
-report the quality of the update they select, or the reliability of the
-selected harness. We ask a narrower question: given a fixed budget, what is the
-probability that an audit accepts a change that is in fact harmful, and how
-does that probability depend on the budget and on which tasks are bought?
+Prior work makes this cheaper in several ways. \citet{ayyad2026trajectory}
+select regression-test subsets for software-engineering agents from trajectory
+embeddings; \citet{asgari2026blackbox} compare 14 black-box selection strategies
+across ten agent benchmarks;
+\citet{conn2026deltaselect} chooses a correlated task subset inside a dollar
+budget; and the HarnessLens framework \citep{xu2026harnesslens} verifies
+candidate harnesses on behaviour-relevant tasks and re-scores two acceptance
+gates on 19 stored comparisons. Most of these studies measure how well a subset
+estimates a score or finds failures. We measure the decision: how often an
+accept/reject/hold audit is right about whether a change is harmful, as a
+function of budget, selection policy, and decision rule, against complete
+reference outcomes for \NumPairs{} comparisons. We report
+$P(\textsc{accept}\mid\text{harmful})$; the risk that an accepted change is
+harmful, $P(\text{harmful}\mid\textsc{accept})$, also depends on how often
+harmful changes occur, which varies between teams.
 
-\paragraph{Approach.} We replay historical same-model system comparisons from
-the public SWE-bench archive. Two archived submissions on the same model but
-different scaffolds form a before/after comparison with the model held fixed,
-and the archive records which of the \NumTasks{} tasks each resolved, so the
-full-suite effect is known. We recover \NumPairs{} comparisons from
-\NumSystems{} systems; \NumHarmful{} of them are harmful. For the
-\NumSystemsWithCost{} runs that recorded per-task cost we also recover the real
-price of each task. Nine selection policies are given the same comparisons and
-the same budget. Task statistics come from updates that share no system with
-the one being judged, and the interval used by the gate is corrected for
-sampling without replacement from a finite suite.
+\paragraph{Approach.} Two archived SWE-bench submissions on the same model but
+different scaffolds form a before/after comparison, and the archive records
+which tasks each resolved, so the full-suite effect is known. We recover
+\NumPairs{} such comparisons; \NumHarmful{} of them decline by at least two
+percentage points. Nine policies order the tasks; fixed, dollar, and sequential
+budgets all walk the same ordering. Task statistics come from comparisons that
+share no system with the one being judged. The gate uses a paired interval with
+a finite-population correction, and we check its coverage rather than assume it.
+For random sampling, verdict probabilities are computed exactly.
 
 \paragraph{Findings.}
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item At \NumFifty{} paired rollouts the best policy detects
-  \DetBestFiftyPct\% of harmful changes and random sampling
-  \DetRandomFiftyPct\%. At 200 tasks the best reaches
-  \DetDeltaCorrTwoHundredPct\%, and no fixed budget in our grid exceeds
-  \DetBestFourHundredPct\% even at 80\% of the suite.
-\item A point-estimate gate accepts \JustPointFifty\% of declines just beyond
-  the margin at fifty tasks and \JustPointTwoHundred\% at 200, because an effect
-  near the margin sits above it half the time no matter how large the sample.
-  An interval gate holds instead.
-\item Selection helps on average: ranking by sensitivity improves detection
-  at small budgets, and cost-aware allocation is consistently better than
-  random, but with \NumHarmful{} cases only the larger differences are
-  individually significant. Repository stratification does not help.
-\item Establishing that a decline exceeds the margin needs \PowerThreePp{} of
-  the \NumTasks{} tasks for a three-point decline and \PowerFivePp{} for five.
-  A decline exactly at the margin is not resolvable by any sample, so small
-  regressions are out of reach for a cheap audit.
-\item In \MaskedCount{} of \NumPairs{} comparisons (\MaskedSharePct\%), the
-  average effect is non-negative while at least one repository regresses by
-  more than two points.
+\item Cheap audits rarely reach a verdict on harmful changes. With random
+  sampling and the interval gate, \DetRandomFifty\% are rejected at 50 tasks,
+  \DetRandomTwoHundred\% at 200, and \DetRandomFourHundred\% at 400; at most
+  \RandomFAMax\% are accepted, and the rest are held.
+\item A point-estimate gate turns that uncertainty into errors in both
+  directions: it accepts \PointFARandomFifty\% of harmful changes at 50 tasks
+  and \PointFARandomFourHundred\% at 400, and rejects \PointNeutralRandomFifty\%
+  of changes whose effect lies within the margin at 50 tasks.
+\item Ranking tasks by sensitivity raises the rejection rate by measuring an
+  inflated effect: the median estimate is \RankedRatioMin--\RankedRatioMax$\times$
+  the true decline and the interval covers the suite effect
+  \RankedCovMin--\RankedCovMax\% of the time. At the level of model groups, no
+  ranked policy gives more correct verdicts than random sampling after Holm
+  correction; only hardest-first is reliably worse.
+\item Sequential random sampling with a Bonferroni-corrected interval rejects
+  \SeqBonfRandomDet\% of harmful changes and accepts \SeqBonfRandomFAOne\%. Its
+  saving over a fixed audit with the same detection is \MatchExactSavePct\%
+  averaged over all comparisons but \MatchExactSaveHarmPct\% on harmful ones:
+  it stops early on changes that are not harmful.
 \end{itemize}
 
-\paragraph{Contributions.} We provide (i) a replay methodology and open
-artifact for scoring audit procedures against an independent full-suite
-outcome, with system-disjoint statistics and a finite-population correction;
-(ii) a matched-budget comparison of nine policies and two decision rules on
-\NumPairs{} historical comparisons, with errors split into false acceptance,
-false rejection, and hold verdicts; and (iii) measured guidance on the sample
-an audit needs, when selection is worth its complexity, and which regressions a
-suite of this size can and cannot certify.
+\paragraph{Contributions.} (i) A replay methodology and open artifact for scoring
+audit procedures against complete reference outcomes, with system-disjoint task
+statistics, exact boundary handling, a calibrated paired interval, and exact
+verdict probabilities for random sampling. (ii) A matched-budget comparison of
+nine policies and two decision rules on \NumPairs{} historical comparisons, with
+errors split by truth class and costs reported with explicit denominators.
+(iii) Evidence that ranked task subsets trade calibration for apparent
+sensitivity, and that a corrected sequential audit saves cost mainly on changes
+that are not harmful.
 
-\paragraph{Scope.} The comparisons are historical submissions, not verified
-maintenance commits, and the study replays recorded outcomes. It holds outcomes
-fixed so that policies can be compared on identical cases, and it does not
-model run-to-run variance or environment noise. \Cref{sec:threats} states what
-this design does and does not identify. The corpus builder, the simulation, and
-every number in the paper are released.
+\paragraph{Scope.} The comparisons are historical submissions, not maintenance
+commits, and the archive holds one run per system and task. The study measures
+what each audit would have concluded from those recorded outcomes. It does not
+identify run-to-run variance or how a live audit would behave
+(\cref{sec:threats}).

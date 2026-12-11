@@ -17,8 +17,8 @@ PDF     := $(OUTDIR)/main.pdf
 LATEXMK := latexmk
 LATEXMKFLAGS := -pdf -cd -outdir=../../$(OUTDIR) -interaction=nonstopmode -file-line-error
 
-.PHONY: all build clean distclean watch bibcheck lint release open help \
-        corpus study test docker-study
+.PHONY: all build clean distclean watch bibcheck lint release open anon help \
+        fetch corpus study test docker-study
 
 PY     ?= python3
 STUDY  := research/study
@@ -30,6 +30,13 @@ help:
 
 open: build
 	@xdg-open $(PDF) >/dev/null 2>&1 &
+
+# Double-blind version: hides authors, adds line numbers, withholds the
+# artifact URL. Writes build/main-anon.pdf.
+anon:
+	@mkdir -p $(OUTDIR)
+	$(LATEXMK) $(LATEXMKFLAGS) -jobname=main-anon -usepretex='\def\AnonBuild{1}' $(MAIN)
+	@echo "==> PDF: $(OUTDIR)/main-anon.pdf"
 
 build:
 	@mkdir -p $(OUTDIR)
@@ -64,6 +71,9 @@ lint:
 
 # --- study pipeline ---------------------------------------------------------
 
+fetch:
+	bash $(STUDY)/scripts/fetch_raw.sh
+
 corpus:
 	$(PY) $(STUDY)/scripts/00_build_corpus.py
 
@@ -77,7 +87,7 @@ study:
 	@echo "==> tables and numbers regenerated"
 
 test:
-	cd $(STUDY) && PYTHONPATH=src $(PY) -m pytest tests -q
+	cd $(STUDY) && PYTHONPATH=src $(if $(findstring /,$(PY)),$(abspath $(PY)),$(PY)) -m pytest tests -q
 
 docker-study:
 	docker build -t harness-audit $(STUDY)

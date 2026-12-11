@@ -1,0 +1,15 @@
+# Exact versions used for the paper (Python 3.14). Generated with
+#   python3 -m venv env && env/bin/pip install -r requirements.txt && env/bin/pip freeze
+# The same versions are recorded in data/results/run_meta.json by 01_run.py.
+iniconfig==2.3.1
+numpy==2.5.5
+packaging==26.4
+pandas==3.1.2
+pluggy==1.7.0
+pyarrow==26.0.1
+Pygments==2.21.0
+pytest==9.2.0
+python-dateutil==4.0.0
+PyYAML==6.0.4
+scipy==1.18.1
+tzdata==2026.6

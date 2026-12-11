@@ -1,75 +1,64 @@
 \section{Threats to Validity}
 \label{sec:threats}
 
-\paragraph{Replay instead of execution.} The archive holds one run per system
-per task. We cannot model run-to-run variance, container flakiness, or the luck
-of a single trajectory. A live audit would face additional noise, so the
-detection rates here are not upper bounds and the required samples are not
-lower bounds: the effect of execution noise on this comparison is not
-identified. It would apply to all policies, but whether it preserves their
-ranking is unknown.
+\paragraph{Replay instead of execution.} The archive holds one run per system and
+task, so the study measures what each audit would conclude from those recorded
+outcomes, and the reference effect is itself a single run of each system.
+Run-to-run variance and environment flakiness are not identified; in a related
+setting, identical runs of a coding agent varied more than different agent--model
+pairings \citep{arino2026identical}. Two consequences follow. First, the labels
+carry run noise: a comparison labelled harmful may not be harmful in
+expectation, and the reverse. Second, the finite-population correction treats
+the recorded outcomes as fixed, which is right for the replay but not for a live
+audit, where outcomes are random and the target is expected performance. A
+census does not remove run-to-run noise, so a corrected interval would be too
+narrow there. A live audit should drop the correction, which makes the interval
+appropriate for that target but lowers detection near the census
+(\cref{sec:robust}). Run noise could also change the ranking of policies.
 
-\paragraph{Historical comparisons, not maintenance edits.} The archive contains
-different scaffolds, not successive commits to one harness. Their median effect
-is \MedianAbsDeltaPp\,pp, larger than a routine prompt or truncation change,
-which flatters detection at a given budget. Sharing a model identifier also
-does not guarantee identical reasoning settings, attempt counts, or execution
-budgets. A public corpus of genuine small edits does not exist; building one is
-the obvious next step. Until then the results should be read as what a gate
-would do on changes of the size observed here.
+\paragraph{Historical comparisons.} The comparisons are different scaffolds,
+often from different teams, not successive commits to one harness, and a shared
+model string does not guarantee identical reasoning settings, attempt limits, or
+execution budgets. Their effects are larger than a typical prompt or truncation
+edit. The decline bands in \cref{tab:strata} and the projection in
+\cref{fig:power} show how results depend on effect size; a corpus of genuine
+small edits to one harness would be needed to measure that regime directly.
 
-\paragraph{Selected subsets are not representative.} Policies that pick the
-most sensitive or cheapest tasks produce non-representative samples, so the
-mean over the selected tasks is not generally an unbiased estimate of the suite
-mean. We treat the gate as a decision heuristic and measure its error rates
-empirically rather than claiming nominal coverage. A design that estimates the
-suite mean would need probability sampling with known inclusion probabilities,
-which deterministic top-$k$ selection does not provide.
+\paragraph{Archive completeness.} We treat every unlisted task as evaluated and
+unresolved. The resolve-rate window does not detect partial evaluation: a
+submission that ran 100 tasks and solved 80 would pass it. Completeness cannot
+be verified from the archive for most systems.
 
-\paragraph{Sequential stopping.} The sequential audit checks an interval every
-five tasks and stops at the first decisive verdict, which is not an
-anytime-valid procedure. Its results are operating characteristics of a
-heuristic, not a guarantee. A confidence sequence or a group-sequential design
-would be needed to make a coverage claim.
+\paragraph{Calibration and selection.} The interval is calibrated under random
+sampling, which \cref{fig:coverage} confirms on this corpus. Ranked orderings
+are not probability samples, so their intervals and their sequential stopping
+are heuristics whose error rates we measure but cannot guarantee. Estimating the
+suite effect from a sensitivity-weighted sample would need known inclusion
+probabilities and weighting, which we leave for future work.
 
-\paragraph{Dependence between comparisons.} The \NumPairs{} comparisons come
-from \NumModels{} model groups, and one group contributes more than half of
-them. Bootstrap intervals that resample comparisons understate uncertainty. The
-cluster bootstrap in \cref{sec:robust} widens the intervals but cannot create
-independent evidence. The paired tests assume that comparisons are exchangeable
-within the harmful set, which the shared systems may violate.
+\paragraph{Dependence.} The \NumPairs{} comparisons share systems and fall into
+\NumGroupsAll{} model groups; the harmful ones fall into \NumGroupsHarmful, and
+the other groups enter only the correct-verdict contrasts. One group contributes
+\NumLargestGroupPairs{} comparisons. Group-level tests treat groups as
+independent and exchangeable under the null. With \NumGroupsHarmful{} groups,
+the smallest attainable two-sided $p$ for a detection contrast is $2/2^{8}$,
+which no Holm-adjusted test across \NumContrasts{} contrasts can bring below
+0.05. Even the correct-verdict contrasts, over \NumGroupsAll{} groups, have
+limited power, so a null result in \cref{tab:contrasts} is weak evidence of
+equivalence.
 
-\paragraph{Archive completeness.} We treat every task of the split as evaluated
-and unresolved unless listed. This matches how leaderboard submissions are
-produced, but a partially evaluated submission would look like a catastrophic
-regression. The resolve-rate floor does not detect partial evaluation: a
-submission that ran 100 tasks and solved 80 would pass a 15\% threshold. We
-cannot verify completeness from the archive, and no per-instance record exists
-for most systems.
+\paragraph{Labels and margin.} Harmful is defined by the recorded effect, which
+keeps declines near the margin in the harmful set but means some labelled
+changes are within the noise of a single run. The pattern is stable across
+margins from 1 to 5\,pp and on the stricter subset whose interval excludes zero.
 
-\paragraph{Labels and margin.} Harmful is defined by a two-point effect, not by
-a significance test. This keeps small regressions in the harmful set, which is
-the conservative choice for an audit study, but it means some labelled changes
-are within the noise of a single run. \Cref{tab:margin} shows that detection is
-stable across margins from one to five points, and the strict population with
-interval-excluding harm gives the same ordering.
+\paragraph{Costs and policies.} Per-task prices come from \NumSystemsWithCost{}
+runs of one scaffold family and serve as a common reference; real costs differ
+by harness and change over time. The DeltaSelect-style policy is a simplified
+re-implementation, and the cost-weighted policy is a heuristic. Better selectors
+may exist; the results describe these nine.
 
-\paragraph{Cost model.} Per-task costs come from \NumSystemsWithCost{} archived
-runs, all in the mini-SWE-agent family. The dollar results are a common
-reference-price scenario, not a reconstruction of each comparison's cost.
-Prices change over time and a harness change may itself alter cost.
-
-\paragraph{Policy coverage.} We test nine policies and two gates. The
-DeltaSelect selector is a re-implementation, not the authors' code, and the
-Neyman allocator is a textbook rule. A better selector would raise detection at
-a given budget; it would not move the floor in \cref{sec:floor}, which depends
-on the effect size and the suite.
-
-\paragraph{Contamination and external validity.} SWE-bench tasks come from
-public repositories and may appear in training data. Because the unit of
-analysis is the paired difference, contamination that affects both members of a
-comparison is differenced away; contamination that affects one system only
-would be indistinguishable from a harness effect, and we cannot rule it out.
-The study uses one benchmark and one split. The method transfers to any archive
-with per-instance outcomes, but the specific budgets should be recomputed rather
-than transplanted.
+\paragraph{External validity.} One benchmark, one split for the main analysis,
+and one replication that shares systems with it. The method applies to any
+archive with per-instance outcomes, but the budgets reported here should be
+recomputed for another suite.

@@ -1,57 +1,71 @@
 # Harness-audit replay study
 
-This directory holds the empirical work behind the paper: a corpus of real
-harness updates recovered from public archives, a simulation that gives
-selection policies the same updates at the same budget, and the analysis that
-turns the decisions into error rates.
+This directory holds the empirical work behind the paper: a corpus of historical
+same-model comparisons recovered from the SWE-bench archive, a replay that gives
+nine task-selection policies the same comparisons at the same budgets, and the
+analysis that turns their verdicts into error rates.
 
-## Where the data comes from
+## Data provenance
 
-SWE-bench archives every leaderboard submission in
-`github.com/SWE-bench/experiments`: model, scaffold, and the instances the
-system resolved on a fixed split. Two submissions that ran the same model but
-different scaffolds are a real harness update with the model held fixed, and
-the archive gives the full-suite effect for free.
+| Input | Source | Pin |
+|---|---|---|
+| Submission archive | `github.com/SWE-bench/experiments` | commit `40f164d5b8f1d249bf95a6df8b74b577fd8e519d` |
+| Verified task list | `SWE-bench/SWE-bench_Verified` (Hugging Face) | revision `78f471bf…`, SHA-256 `030cfd7f…` |
+| Lite task list | `princeton-nlp/SWE-bench_Lite` (Hugging Face) | revision `6ec7bb89…`, SHA-256 `7a21f37b…` |
 
-Two details of the archive shape the loader:
+`scripts/fetch_raw.sh` downloads all three at these revisions and verifies the
+checksums. The corpus builder refuses to run without the official task list, so
+the benchmark population cannot silently fall back to the union of resolved
+instances.
 
-1. `results.json` lists only resolved and no-generation instances. The loader
-   treats the rest of the split as evaluated and unresolved, which is how
-   leaderboard submissions are produced.
-2. A minority of submissions ship `per_instance_details.json`, with an explicit
-   boolean per instance and the recorded dollar cost. Those files are the only
-   source of real per-task cost and are used to build the cost model.
+Two facts about the archive shape the loader:
+
+1. `results.json` lists only resolved and no-generation instances. Every other
+   task of the split is treated as evaluated and unresolved. This matches how
+   leaderboard submissions are produced but cannot be verified from the archive.
+2. A minority of submissions ship `per_instance_details.json` with per-task
+   dollar cost. Those 39 runs are the only source of the reference prices.
 
 ## Pipeline
 
 | Stage | Script | Output |
 |---|---|---|
-| corpus | `00_build_corpus.py` | `data/corpus/{systems,tasks,pairs}.csv`, `outcomes.parquet` |
-| grid | `01_run.py` | `data/results/runs_*.parquet`, `group_harm.csv` |
-| analysis | `02_analyze.py` | `data/results/facts.json` |
-| figures | `03_figures.py` | `paper/figures/*.tex`, `paper/figures/data/*.csv` |
-| numbers | `04_numbers.py` | `paper/preamble/numbers.tex`, `paper/tables/*.tex` |
-| robustness | `05_extended.py` | margin sweep, cluster bootstrap, frontier, transfer |
-| robustness tables | `06_extended_tables.py` | `paper/tables/{margin,cluster,hypotheses,recommend}.tex` |
+| fetch | `fetch_raw.sh` | `data/raw/` at pinned revisions |
+| corpus | `00_build_corpus.py` | `data/corpus*/{systems,tasks,pairs}.csv`, `outcomes.parquet`, `provenance.json` |
+| replay | `01_run.py` | `data/results/runs_*.parquet`, `seq_*.parquet`, `group_harm.csv`, `run_meta.json` |
+| analysis | `02_analyze.py` | `data/results/facts.json`, per-comparison probabilities, summaries |
+| robustness | `05_extended.py` | margin sweep, group-disjoint transfer, per-group detection, hypothesis verdicts |
+| figures | `03_figures.py` | `paper/figures/*.tex` and their CSV data |
+| tables | `06_extended_tables.py`, `04_numbers.py` | `paper/tables/*.tex`, `paper/preamble/numbers.tex` |
 
-Run everything with `make study` from the repository root.
+`make study` runs the replay through the tables; `make corpus` rebuilds the
+corpora from `data/raw`.
 
-## Corpus summary
+## Corpus (Verified)
 
-- 500 SWE-bench Verified tasks in 12 repositories
-- 169 archived systems; 19 model groups contain the 60 systems that can be paired
-- 120 comparisons: 22 harmful, 81 useful, 17 neutral at a 2 pp margin
-- 39 runs with real per-task dollar cost; median task \$0.22, full audit \$268
+- 182 submission directories, 169 loaded, 165 inside the 15–95% resolve window
+- 40 without a model identifier, 125 named, 84 model strings, 65 singletons
+- 19 repeated model strings covering 60 systems, giving 120 comparisons
+- 22 harmful, 81 useful, 17 neutral at a 2 pp margin; 3 decline by exactly 2 pp
+- reference prices: median task \$0.22, full paired audit \$268
 
-The Lite split supplies a replication corpus of 128 pairs on 300 tasks.
+Lite, with the resolve rate computed against its 300 tasks: 58 named systems,
+175 comparisons, 44 harmful, in 8 model groups (3 with harmful comparisons).
 
 ## Conventions
 
-- A policy may use task metadata and outcomes from *other* updates, never the
-  update it is judging; folds enforce this.
-- Budgets are matched: the same number of paired rollouts, or the same dollars.
-- Ground truth is the full-suite effect with a paired bootstrap interval.
-  Harmful requires both a point effect of at least the margin and an interval
-  that excludes zero.
-- All randomness is seeded from fold, update and policy identifiers so results
-  are reproducible bit for bit.
+- Labels are effect-based and computed in integer arithmetic: harmful iff
+  `net / N <= -margin`. The point gate uses the same inequality; the interval
+  gate rejects iff its upper bound is `<= -margin`. At a census both gates
+  return the label.
+- Every policy is an ordering. Fixed budgets take a prefix, dollar budgets take
+  the longest affordable prefix (never over the cap), and sequential audits
+  walk the same ordering.
+- Task statistics for a comparison come from comparisons sharing no system with
+  it.
+- Reported rates are single-audit probabilities, not majority votes. For
+  random sampling they are exact (fixed budgets and sequential audits); other
+  policies and dollar budgets average 20 seeded repetitions.
+- Policy contrasts are tested at the model-group level (exact sign-flip test,
+  Holm-adjusted).
+- All randomness is seeded from comparison, policy, and repetition identifiers.

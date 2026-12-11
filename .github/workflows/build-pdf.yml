@@ -12,6 +12,26 @@ permissions:
   contents: write
 
 jobs:
+  study-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install locked dependencies
+        run: pip install -r research/study/requirements.lock
+
+      - name: Run study tests
+        working-directory: research/study
+        env:
+          PYTHONPATH: src
+        run: python -m pytest tests -q
+
   build:
     runs-on: ubuntu-latest
     container:

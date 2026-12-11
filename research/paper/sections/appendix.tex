@@ -1,87 +1,114 @@
-\section{Artifact and Reproduction}
+\section{Artifact and Supplementary Results}
 \label{app:artifact}
+\raggedbottom
 
-\subsection{Layout}
+\subsection{Reproduction}
 
-\begin{center}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{ll}
-\toprule
-Path & Contents \\
-\midrule
-\texttt{info.md} & research brief that scoped the study \\
-\texttt{study/src/harness\_audit/} & corpus, policies, gates, runner, analysis \\
-\texttt{study/scripts/} & numbered pipeline stages \\
-\texttt{data/corpus/} & derived corpus (systems, tasks, outcomes, pairs) \\
-\texttt{data/corpus\_lite/} & Lite replication corpus \\
-\texttt{data/results/} & decision grid, facts, figure CSV sources \\
-\texttt{paper/} & this manuscript and generated tables \\
-\bottomrule
-\end{tabular}
-\end{center}
-
-\subsection{Pipeline}
+\ifnum\AnonBuild=1
+The artifact is withheld for double-blind review and will be released with the
+paper.
+\else
+The repository is \url{https://github.com/ahmad9059/axiomcode-paper}. This
+version of the paper is tagged \texttt{v1.1-artifact}; the version reviewed
+before the corrections in this revision is preserved as \texttt{v1.0-artifact}.
+\fi
+The pipeline runs seven scripts in five steps:
 
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item \texttt{00\_build\_corpus.py} clones the pinned SWE-bench archive, parses
-  every archived submission, pairs same-model systems chronologically, and
-  computes the full-suite effect and bootstrap interval of each pair.
-\item \texttt{01\_run.py} runs the matched-budget grid (nine policies, eight
-  task budgets, six dollar budgets, two gates, twenty repetitions), the
-  sequential audits, and the repository-level masking analysis.
-\item \texttt{02\_analyze.py} aggregates the grid into \texttt{facts.json} and
-  bootstraps detection and false-rejection intervals over updates.
-\item \texttt{05\_extended.py} runs the margin sweep, cluster bootstrap,
-  cost frontier, task-transfer check, and hypothesis verdicts.
-\item \texttt{03\_figures.py} writes the pgfplots data and figure sources.
-\item \texttt{06\_extended\_tables.py} writes the robustness table fragments.
-\item \texttt{04\_numbers.py} emits \texttt{preamble/numbers.tex} and the core
-  tables, so the manuscript text cannot drift from the results.
+\item \texttt{00\_build\_corpus.py} reads the archive at the pinned commit and
+  the official task lists, and writes both corpora with their selection flows.
+\item \texttt{01\_run.py} replays every policy, budget, gate, and repetition,
+  including the sequential audits, and records package versions.
+\item \texttt{02\_analyze.py} computes per-comparison verdict probabilities
+  (exact for random sampling), summaries by truth class, group-level contrasts,
+  and the projection.
+\item \texttt{05\_extended.py} runs the margin sweep, the group-disjoint
+  transfer check, per-group detection, and the hypothesis verdicts.
+\item Three writers produce the figure data (\texttt{03\_figures.py}), the
+  robustness tables (\texttt{06\_extended\_tables.py}), and the core tables and
+  every number quoted in the text (\texttt{04\_numbers.py}).
 \end{enumerate}
 
-The pipeline is deterministic: all sampling is seeded from the comparison and
-policy identifiers. No stage calls a language model. The repository is
-\url{https://github.com/ahmad9059/axiomcode-paper}; the analysis is tagged
-\texttt{v1.0-artifact}.
+All sampling is seeded from the comparison, policy, and repetition, so a re-run
+reproduces every table. No stage calls a language model. Unit tests check that a
+census returns the ground-truth label for all \NumPairs{} comparisons, that the
+interval reaches its coverage on a constructed population, and that the exact
+fixed-budget and sequential calculations agree with each other and with
+simulation.
 
-\subsection{Verdict distribution}
+\subsection{Changes since the first version}
+\label{sec:changes}
 
-\Cref{tab:threeway} reports the full three-way outcome at fifty tasks. The hold
-rate is the price of the interval gate: a policy that holds most harmful
-changes also holds most useful ones, which is what a team experiences as a gate
-that blocks work without explaining why.
+The analysis changed after three rounds of external review. The repository
+history and \texttt{notes/pre-registration.md} record each change.
 
-\begin{table}[t]
+\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
+\item \emph{Harm label}: a decline of at least the margin whose bootstrap
+  interval excludes zero became a decline of at least the margin; the stricter
+  label remains a robustness check.
+\item \emph{Interval}: a Newcombe-style interval, implemented by combining two
+  Wilson intervals as if gains and losses were independent, under-covered on a
+  constructed population (85\%). It was replaced by the Agresti--Min standard
+  error with a finite-population correction.
+\item \emph{Policy tests}: exact McNemar tests on the majority verdicts of
+  harmful comparisons, then Wilcoxon signed-rank tests over comparisons, then
+  exact sign-flip tests over model groups with Holm correction.
+\item \emph{Aggregation}: a majority over repetitions became single-audit
+  probabilities; for random sampling these are now exact.
+\item \emph{Design}: task statistics from system-disjoint development sets
+  instead of pair-level folds; exact arithmetic at the margin; policies as
+  orderings shared by all budget types; Lite rates over 300 tasks, not 500.
+\item \emph{Reporting}: sequential costs over all comparisons and over harmful
+  ones; direction for H2 and H5 read from the group-level difference (no verdict
+  changed).
+\item \emph{Added after the results}: the 50-task look schedule, the interval
+  without the finite-population correction, the detection contrasts, and the
+  shuffled null for repository-level declines.
+\end{itemize}
+
+\subsection{Supplementary tables}
+
+\begin{table}[H]
   \centering
   \footnotesize
   \input{tables/threeway}
-  \caption{Verdict distribution at fifty tasks, in percent, by truth class.
-  Rows sum to 100 within each class up to rounding.}
-  \Description{Table of detect, accept and hold rates for harmful and useful
-  changes at fifty tasks.}
+  \caption{Verdicts at 50 tasks, interval gate, in percent of harmful and of
+  useful comparisons. Rows sum to 100 within each class up to rounding.}
+  \Description{Table of reject, accept and hold rates for harmful and useful
+  comparisons at fifty tasks for nine policies.}
   \label{tab:threeway}
 \end{table}
 
-\subsection{Dollar budgets}
-
-\Cref{tab:usd} reports detection under matched spend, the view that matters
-when the constraint is a budget line rather than a container allowance.
-
-\begin{table}[t]
+\begin{table}[H]
   \centering
-  \small
+  \footnotesize
   \input{tables/usd-grid}
-  \caption{Detection of harmful changes (\%), interval gate, under matched
-  dollar budgets. Spend is allocated by walking each policy's priority order
-  until the next task would exceed the budget.}
-  \Description{Table of detection rates under matched dollar budgets from ten
-  to four hundred dollars for nine policies.}
+  \caption{Harmful changes rejected (\%) under matched dollar budgets,
+  interval gate. Each policy buys the longest prefix of its ordering that fits
+  under the cap; no budget is exceeded.}
+  \Description{Table of detection rates under dollar budgets from ten to four
+  hundred dollars for nine policies.}
   \label{tab:usd}
 \end{table}
 
-\subsection{Known limitations of the released corpus}
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \input{tables/margin}
+  \caption{Harmful changes rejected (\%) when harm is defined by different
+  margins. The second column is the number of harmful comparisons under each
+  margin.}
+  \Description{Table of detection for random and DeltaSelect-style selection at
+  four margins.}
+  \label{tab:margin}
+\end{table}
 
-The archive does not enumerate unresolved instances, so the corpus assumes the
-full split was evaluated; repositories with fewer than ten tasks are excluded
-from masking; and Lite costs are imputed from Verified.
+\begin{table}[H]
+  \centering
+  \footnotesize
+  \input{tables/lite}
+  \caption{SWE-bench Lite: \NumLitePairs{} comparisons, \NumLiteHarmful{}
+  harmful, \NumLiteTasks{} tasks, interval gate.}
+  \Description{Table of detection and coverage on the Lite replication corpus.}
+  \label{tab:lite}
+\end{table}

@@ -1,38 +1,45 @@
 """Estimation and accept/reject gates.
 
-The auditor observes paired outcomes ``d_i = y_i^candidate - y_i^base`` on the
-``k`` tasks it paid for and must decide whether the update is safe to ship.
+The auditor runs base and candidate on the ``n`` tasks it paid for and records,
+for each task, one of four outcomes: both resolve (``a``), only the candidate
+resolves (``gain``), only the base resolves (``loss``), or neither (``d``). The
+quantity of interest is the suite mean of the paired difference,
+``Delta = (gains - losses) / N`` over all ``N`` tasks.
 
-The interval used here is Newcombe's hybrid score interval for a difference of
-paired proportions \citep{newcombe1998interval}.  It matters for this
-application: a naive normal interval collapses to zero width when a small
-sample happens to contain only tasks that both versions resolve, which turns an
-uninformative sample into a confident acceptance.  The score interval stays
-wide, so a correct gate reports ``inconclusive`` instead of guessing.
+Interval
+--------
+We use a Wald interval for a paired difference, centred at the sample
+difference ``(gain - loss) / n``, with the standard error of the Agresti--Min
+"Wald+2" interval (0.5 added to each cell), multiplied by the finite population
+correction ``sqrt((N - n) / (N - 1))``:
 
-Two gates are compared:
+    se = sqrt(gain* + loss* - (gain* - loss*)^2 / n*) / n*
+    gain* = gain + 0.5, loss* = loss + 0.5, n* = n + 2
 
-``point``
-    Accept unless the point estimate is below ``-margin``.  This is what a team
-    does when it reads a dashboard and compares two numbers.
+The variance term is the correct one for paired data,
+``(p_g + p_l - (p_g - p_l)^2) / n``; the pseudo-counts keep it positive when the
+sample contains no discordant tasks. Centring at the unadjusted difference makes
+the interval collapse to the exact suite effect at a census, which keeps the
+gate consistent with the ground-truth label when every task has been run.
+``tests/test_harness_audit.py`` checks coverage under uniform sampling without
+replacement.
 
-``ci``
-    Three-way gate.  Reject only when the upper bound is still below
-    ``-margin`` (positive evidence of material harm); accept only when the lower
-    bound is above ``-margin``; otherwise report *inconclusive*.  This is the
-    gate a cautious CI check should use, and it makes the cost of small budgets
-    visible instead of hiding it behind a point estimate.
+The interval is calibrated only when tasks are a uniform random sample. Ranked
+selection policies estimate the mean over the tasks they chose, not the suite
+mean; we report their coverage instead of assuming it.
 
-Both gates see the same estimate, so differences come from the decision rule,
-not from the statistics.
+Decisions are made in exact integer arithmetic so that a decline of exactly the
+margin is classified the same way regardless of floating-point rounding.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
+from fractions import Fraction
 
 import numpy as np
+from scipy.stats import norm
 
 
 class Decision(str, Enum):
@@ -41,121 +48,161 @@ class Decision(str, Enum):
     INCONCLUSIVE = "inconclusive"
 
 
+def as_fraction(margin: float | Fraction) -> Fraction:
+    """Exact rational form of a margin given as a decimal (0.02 -> 1/50)."""
+    if isinstance(margin, Fraction):
+        return margin
+    return Fraction(margin).limit_denominator(100_000)
+
+
+def z_for(alpha: float = 0.05, looks: int = 1) -> float:
+    """Two-sided normal quantile, Bonferroni-adjusted for ``looks`` analyses."""
+    return float(norm.ppf(1 - alpha / (2 * looks)))
+
+
 @dataclass(frozen=True)
 class Estimate:
-    delta: float
-    lo: float
-    hi: float
-    n: int
+    net: int          # gains minus losses in the sample
+    n: int            # tasks in the sample
+    half_width: float # interval half-width (0 at a census)
     cost_usd: float
+    covers: bool | None = None  # whether the interval contains the suite effect
 
     @property
-    def se(self) -> float:
-        """Approximate standard error implied by the interval (for reporting)."""
-        return (self.hi - self.lo) / (2 * 1.96)
+    def delta(self) -> float:
+        return self.net / self.n if self.n else 0.0
+
+    @property
+    def lo(self) -> float:
+        return self.delta - self.half_width
+
+    @property
+    def hi(self) -> float:
+        return self.delta + self.half_width
 
 
-def wilson(p: float, n: int, z: float = 1.96) -> tuple[float, float]:
-    """Wilson score interval for a binomial proportion."""
-    if n == 0:
-        return (0.0, 1.0)
-    denominator = 1 + z * z / n
-    centre = (p + z * z / (2 * n)) / denominator
-    half = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / denominator
-    return (max(0.0, centre - half), min(1.0, centre + half))
-
-
-def paired_interval(
-    n_gain: int,
-    n_loss: int,
-    n: int,
+def half_width(
+    gain: np.ndarray | int,
+    loss: np.ndarray | int,
+    n: np.ndarray | int,
+    population: int,
     z: float = 1.96,
-    population_size: int | None = None,
-) -> tuple[float, float, float]:
-    """Newcombe hybrid score interval for a paired difference of proportions.
+) -> np.ndarray:
+    """Half-width of the paired interval, vectorised over samples."""
+    gain = np.asarray(gain, dtype=float)
+    loss = np.asarray(loss, dtype=float)
+    n = np.asarray(n, dtype=float)
+    g = gain + 0.5
+    l = loss + 0.5
+    m = n + 2.0
+    var_num = np.maximum(g + l - (g - l) ** 2 / m, 0.0)
+    se = np.sqrt(var_num) / m
+    fpc = np.sqrt(np.clip((population - n) / (population - 1), 0.0, 1.0))
+    hw = z * se * fpc
+    return np.where(n > 0, hw, np.inf)
 
-    When ``population_size`` is given the interval is scaled by the finite
-    population correction ``sqrt(1 - n/N)``, because the audit target is the
-    mean over a fixed suite. At a census the interval collapses to the observed
-    difference, which is the correct answer when every task has been run.
+
+def decide_arrays(
+    net: np.ndarray,
+    n: np.ndarray,
+    hw: np.ndarray,
+    margin: float | Fraction,
+    rule: str,
+) -> np.ndarray:
+    """Vectorised gate. Returns an array of decision strings.
+
+    The harm label is ``Delta <= -margin``. The point gate rejects when the
+    estimate satisfies the same inequality; the interval gate rejects when the
+    whole interval does, accepts when the whole interval lies above
+    ``-margin``, and holds otherwise. Both comparisons are exact in the
+    estimate: ``gap = net/n + margin`` is evaluated with integers.
     """
-    if n == 0:
-        return (0.0, -1.0, 1.0)
-    p_gain = n_gain / n
-    p_loss = n_loss / n
-    delta = p_gain - p_loss
-    l_gain, u_gain = wilson(p_gain, n, z)
-    l_loss, u_loss = wilson(p_loss, n, z)
-    lower = delta - np.sqrt((p_gain - l_gain) ** 2 + (u_loss - p_loss) ** 2)
-    upper = delta + np.sqrt((u_gain - p_gain) ** 2 + (p_loss - l_loss) ** 2)
-    if population_size is not None:
-        correction = float(np.sqrt(max(1.0 - n / population_size, 0.0)))
-        lower = delta - (delta - lower) * correction
-        upper = delta + (upper - delta) * correction
-    return (float(delta), float(max(-1.0, lower)), float(min(1.0, upper)))
+    m = as_fraction(margin)
+    net = np.asarray(net, dtype=np.int64)
+    n = np.asarray(n, dtype=np.int64)
+    hw = np.asarray(hw, dtype=float)
+    gap_num = net * m.denominator + m.numerator * n       # sign of net/n + margin
+    gap_den = n * m.denominator
+    with np.errstate(divide="ignore", invalid="ignore"):
+        gap = np.where(gap_den > 0, gap_num / np.where(gap_den > 0, gap_den, 1), 0.0)
+
+    out = np.full(net.shape, Decision.INCONCLUSIVE.value, dtype=object)
+    empty = n <= 0
+    if rule == "point":
+        out[:] = np.where(gap_num <= 0, Decision.REJECT.value, Decision.ACCEPT.value)
+        out[empty] = Decision.INCONCLUSIVE.value
+        return out
+
+    if rule != "ci":
+        raise ValueError(f"unknown decision rule: {rule}")
+    exact = hw == 0
+    reject = np.where(exact, gap_num <= 0, gap + hw <= 0)
+    accept = np.where(exact, gap_num > 0, gap - hw > 0)
+    out[reject & ~empty] = Decision.REJECT.value
+    out[accept & ~empty] = Decision.ACCEPT.value
+    return out
 
 
 def estimate(
-    diffs: np.ndarray,
+    outcome_codes: np.ndarray,
     costs: np.ndarray | None = None,
+    population: int = 500,
     z: float = 1.96,
-    population_size: int | None = None,
+    true_delta: Fraction | None = None,
 ) -> Estimate:
-    n = int(len(diffs))
+    """Estimate from per-task outcome codes (0 neither, 1 loss, 2 gain, 3 both)."""
+    codes = np.asarray(outcome_codes)
+    n = int(codes.size)
     if n == 0:
-        return Estimate(0.0, -1.0, 1.0, 0, 0.0)
-    n_gain = int(np.sum(diffs > 0))
-    n_loss = int(np.sum(diffs < 0))
-    delta, lo, hi = paired_interval(n_gain, n_loss, n, z, population_size)
+        return Estimate(0, 0, float("inf"), 0.0, None)
+    counts = np.bincount(codes, minlength=4)
+    gain, loss = int(counts[2]), int(counts[1])
+    hw = float(half_width(gain, loss, n, population, z))
     cost = float(np.sum(costs)) if costs is not None else 0.0
-    return Estimate(delta, lo, hi, n, cost)
+    covers = None
+    if true_delta is not None:
+        d = Fraction(gain - loss, n)
+        covers = bool(abs(float(d - true_delta)) <= hw) if hw > 0 else d == true_delta
+    return Estimate(gain - loss, n, hw, cost, covers)
 
 
-def decide(est: Estimate, margin: float, rule: str = "ci") -> Decision:
-    """Apply a decision rule to an estimate.
+def decide(est: Estimate, margin: float | Fraction, rule: str = "ci") -> Decision:
+    value = decide_arrays(
+        np.array([est.net]), np.array([est.n]), np.array([est.half_width]), margin, rule
+    )[0]
+    return Decision(value)
 
-    ``margin`` is the smallest regression the team cares about, as a positive
-    fraction (e.g. 0.02 for two percentage points).
-    """
-    if rule == "point":
-        return Decision.REJECT if est.delta <= -margin else Decision.ACCEPT
 
-    if rule == "ci":
-        if est.hi < -margin:
-            return Decision.REJECT
-        if est.lo > -margin:
-            return Decision.ACCEPT
-        return Decision.INCONCLUSIVE
+def is_harmful(net: int, n: int, margin: float | Fraction) -> bool:
+    """Exact ground-truth label: ``net / n <= -margin``."""
+    m = as_fraction(margin)
+    return net * m.denominator + m.numerator * n <= 0
 
-    if rule == "ci_symmetric":
-        if est.hi < -margin:
-            return Decision.REJECT
-        if est.lo > margin:
-            return Decision.ACCEPT
-        return Decision.INCONCLUSIVE
 
-    raise ValueError(f"unknown decision rule: {rule}")
+def is_useful(net: int, n: int, margin: float | Fraction) -> bool:
+    m = as_fraction(margin)
+    return net * m.denominator - m.numerator * n >= 0
 
 
 def required_n(
     sd: float,
-    margin: float,
+    distance: float,
     population_size: int | None = None,
-    alpha: float = 0.05,
-    power: float = 0.8,
+    z_alpha: float = 1.96,
+    z_power: float = 0.8416,
 ) -> float:
-    """Tasks needed to detect a ``margin``-sized paired difference.
+    """Approximate sample size for the interval gate to reject with given power.
 
-    With ``population_size`` the sampling is without replacement from a finite
-    suite and the finite population correction applies. At the census the
-    required sample converges to the population size: a suite mean is known
-    exactly once every task has run.
+    ``distance`` is how far the true decline lies beyond the margin. The
+    calculation assumes uniform random sampling without replacement and a
+    normal approximation with per-task standard deviation ``sd``. It is a
+    projection for that design, not a lower bound for every possible audit.
     """
-    z_alpha = {0.05: 1.96, 0.01: 2.576, 0.10: 1.645}[alpha]
-    z_power = {0.8: 0.8416, 0.9: 1.2816, 0.95: 1.645}[power]
     z = z_alpha + z_power
+    if distance <= 0:
+        return float(population_size) if population_size else float("inf")
     if population_size is None:
-        return (z * sd / margin) ** 2
-    numerator = population_size * z * z * sd * sd
-    denominator = population_size * margin * margin + z * z * sd * sd
-    return numerator / denominator
+        return (z * sd / distance) ** 2
+    num = population_size * z * z * sd * sd
+    den = (population_size - 1) * distance * distance + z * z * sd * sd
+    return num / den

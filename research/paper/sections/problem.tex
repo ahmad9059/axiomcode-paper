@@ -3,48 +3,46 @@
 
 \subsection{Setup}
 
-Let $\mathcal{T}$ be a suite of $N$ tasks and $H$ a harness. Running $H$ on
-task $t$ yields a binary outcome $y_H(t)\in\{0,1\}$: the patch passes the
-task's tests or it does not. An update is a pair $(A,B)$ of harnesses run on
-the same model. Its effect on task $t$ is the paired difference
+Let $\mathcal{T}$ be a suite of $N$ tasks. Running harness $H$ on task $t$ yields
+$y_H(t)\in\{0,1\}$: the patch passes the task's tests or it does not. A
+comparison is a pair $(A,B)$ of harnesses on the same model, with paired
+differences and suite effect
 \begin{equation}
   d_t = y_B(t) - y_A(t) \in \{-1,0,+1\},
   \qquad
   \Delta = \frac{1}{N}\sum_{t\in\mathcal{T}} d_t .
   \label{eq:effect}
 \end{equation}
-The team tolerates a margin $\delta$, so the update is harmful when
-$\Delta\le-\delta$ and useful when $\Delta\ge\delta$. The margin is a product
-decision: two points of resolve rate is ten tasks of a 500-task suite.
+The team tolerates declines smaller than a margin $\delta$. A comparison is
+\emph{harmful} when $\Delta\le-\delta$, \emph{useful} when $\Delta\ge\delta$,
+and \emph{neutral} otherwise. We use $\delta=2$\,pp, ten tasks of a 500-task
+suite. All labels and gate comparisons are evaluated in integer arithmetic, so a
+decline of exactly the margin is classified the same way everywhere.
 
 \subsection{The audit as a decision procedure}
 
-An audit is a pair $(\pi,g)$. The policy $\pi$ chooses which $k$ tasks to run
-and the gate $g$ maps the observed differences to
-$\{\textsc{accept},\textsc{reject},\textsc{inconclusive}\}$. The cost is
+An audit is a pair $(\pi,g)$. The policy $\pi$ orders the tasks and the audit
+buys a prefix $S$ of that ordering. Its paired cost under per-task reference
+prices $c_t$ is
 \begin{equation}
-  C(S) = 2\sum_{t\in S} c_t ,
+  C(S) = 2\sum_{t\in S} c_t .
   \label{eq:cost}
 \end{equation}
-where $c_t$ is the price of one run and the factor two pays for base and
-candidate.
+The gate $g$ maps the sampled differences to \textsc{accept}, \textsc{reject},
+or \textsc{hold}. The \emph{point} gate rejects when the sample mean
+$\hat\Delta\le-\delta$ and accepts otherwise. The \emph{interval} gate rejects
+when the upper confidence bound is at most $-\delta$, accepts when the lower
+bound is above $-\delta$, and holds otherwise. At a census the interval has zero
+width, so both gates return the label: a full audit is always correct.
 
-Two constraints make comparisons meaningful. First, \emph{no leakage}: a policy
-may use task metadata and outcomes from other updates, but not the outcomes of
-the update it is judging. We enforce this by computing every task statistic
-from comparisons that share no system with the one under judgement, which also
-rules out reconstructing the held-out difference from two related pairs.
-Second, \emph{matched budget}: policies are compared at the same $k$ or the
-same $C$.
+Two constraints make comparisons fair. A policy may use task metadata and
+outcomes of other comparisons, but no outcome of a system in the comparison
+being judged. Policies are compared at the same number of tasks $k$ or the same
+spend $C$, and a dollar budget is never exceeded.
 
-\subsection{Ground truth and errors}
+\subsection{Errors}
 
-The archive records every task outcome, so $\Delta$ is known. An update is
-labelled harmful when $\Delta\le-\delta$ and useful when $\Delta\ge+\delta$.
-The label depends on the effect only, not on a significance test: requiring an
-interval to exclude zero would discard small regressions, which are the cases
-an audit is most likely to miss. A stricter population is kept for a
-robustness check. An audit then has six possible outcomes:
+Each audit has one of six outcomes:
 
 \begin{center}
 \small
@@ -55,53 +53,45 @@ Truth & Gate says & Outcome \\
 \midrule
 harmful & reject & detection \\
 harmful & accept & \textbf{false acceptance} \\
-harmful & inconclusive & unresolved \\
-useful & accept & true acceptance \\
-useful & reject & \textbf{false rejection} \\
-neutral & reject & false alarm \\
+harmful & hold & unresolved \\
+useful or neutral & accept & correct acceptance \\
+useful or neutral & reject & \textbf{false alarm} \\
+useful or neutral & hold & unresolved \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-The two errors are not symmetric. A false acceptance ships a regression; a
-false rejection blocks an improvement and, if frequent, teaches the team to
-ignore the gate. An inconclusive verdict is neither: it is the gate declining
-to answer, and it is correct behaviour when the sample cannot support a
-conclusion, provided the workflow treats it as a hold.
-
-We report detection, false acceptance, false rejection, and inconclusive rates
-as functions of budget, and we summarise an audit by the smallest budget that
-reaches a target detection rate. We avoid a single scalar because the right
-operating point depends on what a team does with an inconclusive verdict.
+A false acceptance ships a regression. A false alarm blocks a change the team
+would have accepted and, if frequent, teaches the team to ignore the gate. A hold
+is the gate declining to answer; it is the right response when the sample cannot
+support a verdict, provided the workflow treats it as a block. We report all
+three rates by truth class, and summarise a policy by the probability of the
+\emph{correct} verdict: reject for harmful comparisons, accept otherwise.
 
 \begin{figure}[t]
   \centering
   \begin{tikzpicture}[
-    node distance=3.2mm,
+    node distance=3mm,
     box/.style={draw, rounded corners, align=center, font=\scriptsize,
-                text width=54mm, minimum height=7.4mm, inner sep=2pt},
+                text width=56mm, minimum height=7mm, inner sep=2pt},
     arr/.style={-{Latex[length=1.5mm]}, semithick},
   ]
-    \node[box, fill=blue!7]   (a) {Archived runs: \NumSystems{} systems on a fixed split};
-    \node[box, fill=blue!7,   below=of a] (b) {Same-model update pairs: \NumPairs{} comparisons};
-    \node[box, fill=blue!7,   below=of b] (c) {System-disjoint statistics: no shared system with the judged pair};
-    \node[box, fill=orange!10, below=of c] (d) {Selection policy $\pi$: choose which $k$ tasks to run};
-    \node[box, fill=orange!10, below=of d] (e) {Gate $g$: accept, reject, or inconclusive};
-    \node[box, fill=green!9,  below=of e] (f) {Scored against the full-suite effect $\Delta$ of the same update};
-
+    \node[box, fill=blue!7]    (a) {Archive: \NumLoaded{} systems on a fixed 500-task split};
+    \node[box, fill=blue!7,    below=of a] (b) {\NumPairs{} same-model comparisons with known $\Delta$};
+    \node[box, fill=blue!7,    below=of b] (c) {Task statistics from comparisons sharing no system};
+    \node[box, fill=orange!10, below=of c] (d) {Policy orders tasks; budget buys a prefix};
+    \node[box, fill=orange!10, below=of d] (e) {Gate: accept, reject, or hold};
+    \node[box, fill=green!9,   below=of e] (f) {Scored against the label from the full suite};
     \draw[arr] (a) -- (b);
     \draw[arr] (b) -- (c);
     \draw[arr] (c) -- (d);
     \draw[arr] (d) -- (e);
     \draw[arr] (e) -- (f);
   \end{tikzpicture}
-  \caption{The replay design. Task statistics used by a policy come from
-  comparisons that share no system with the one being judged. Each decision is
-  scored against the full-suite effect of the same comparison, so all policies
-  are judged on identical cases.}
-  \Description{A vertical flow diagram: archived runs form same-model
-  comparisons, task statistics come from comparisons with no shared system, a
-  policy selects tasks, a gate returns accept, reject or hold, and the decision
-  is scored against the full-suite effect.}
+  \caption{The replay design. Every policy is judged on the same comparisons and
+  the same recorded outcomes.}
+  \Description{A vertical flow diagram from the archive to same-model
+  comparisons, system-disjoint task statistics, a policy that orders tasks, a
+  three-way gate, and scoring against the full-suite label.}
   \label{fig:design}
 \end{figure}

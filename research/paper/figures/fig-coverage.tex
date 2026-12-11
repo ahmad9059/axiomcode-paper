@@ -1,0 +1,37 @@
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=\columnwidth, height=4.1cm,
+      grid=major, grid style={gray!18},
+      tick label style={font=\scriptsize}, label style={font=\scriptsize},
+      legend style={font=\scriptsize, legend columns=3, draw=none, fill=none,
+                    at={(0.5,-0.36)}, anchor=north,
+                    /tikz/every even column/.append style={column sep=6pt}},
+      xlabel={Paired rollouts (tasks)},
+      ylabel={Interval covers suite effect (\%)},
+      xmin=0, xmax=420, ymin=30, ymax=100,
+    ]
+      \addplot+[mark=*, thick, blue!70!black] table[x=budget,y=random]
+        {figures/data/coverage.csv};
+      \addplot+[mark=square*, thick, teal!70!black] table[x=budget,y=stratified]
+        {figures/data/coverage.csv};
+      \addplot+[mark=diamond*, thick, orange!80!black] table[x=budget,y=informative]
+        {figures/data/coverage.csv};
+      \addplot+[mark=pentagon*, thick, green!45!black] table[x=budget,y=delta_corr]
+        {figures/data/coverage.csv};
+      \addplot+[mark=o, thick, purple!70!black, dashed] table[x=budget,y=cost_weighted]
+        {figures/data/coverage.csv};
+      \addplot[gray, dashed, domain=0:420] {95};
+      \legend{random, stratified, sensitivity, DeltaSelect, cost-weighted}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{How often the 95\% interval contains the full-suite effect, over all
+  \NumPairs{} comparisons. Random and stratified sampling stay at the nominal
+  level; ranked policies do not, because they estimate the effect on the tasks
+  they chose rather than on the suite.}
+  \Description{Line chart of interval coverage against sample size. Random and
+  stratified sampling stay near 95 percent; sensitivity-ranked and
+  DeltaSelect-style selection fall to between 50 and 75 percent.}
+  \label{fig:coverage}
+\end{figure}

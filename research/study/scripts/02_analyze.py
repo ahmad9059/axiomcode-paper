@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Aggregate the simulation into the numbers the paper reports.
+"""Aggregate the replay into ``data/results/facts.json``.
 
-Writes ``data/results/facts.json``; every measured number in the manuscript is
-generated from it, so prose cannot drift from the results.
+Every measured number in the manuscript is generated from this file by
+``04_numbers.py`` and the table writers, so prose cannot silently drift from
+the results. Denominators are explicit: rates among harmful comparisons are
+named ``*_harmful``; costs carry ``_all`` or ``_harmful``.
 """
 
 from __future__ import annotations
@@ -18,275 +20,282 @@ from scipy import stats
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from harness_audit.decision import as_fraction  # noqa: E402
+from harness_audit.runner import RunConfig, sequential_schedules  # noqa: E402
 from harness_audit.analysis import (  # noqa: E402
-    attach_labels,
-    label_updates,
-    paired_test,
-    power_curve,
+    contrast,
+    exact_random,
+    exact_random_sequential,
+    holm,
+    label_frame,
+    masking_null,
+    per_pair,
+    power_projection,
+    strata,
     summarize,
+    summarize_sequential,
 )
 
-POLICIES = [
-    "random", "stratified", "cheapest", "priciest", "hardest",
-    "informative", "delta_corr", "strat_inf", "neyman",
-]
-PRETTY = {"delta_corr": "DeltaSelect", "informative": "Sensitivity"}
+DATA = ROOT.parent / "data"
+RES = DATA / "results"
+POLICIES = ["random", "stratified", "cheapest", "priciest", "hardest",
+            "informative", "delta_corr", "strat_inf", "cost_weighted"]
+MARGIN = 0.02
+MARGIN_P, MARGIN_Q = as_fraction(MARGIN).numerator, as_fraction(MARGIN).denominator
 
 
-def main() -> int:
-    results = ROOT.parent / "data/results"
-    corpus = ROOT.parent / "data/corpus"
-    corpus_lite = ROOT.parent / "data/corpus_lite"
+def nested(summary: pd.DataFrame, rule: str, unit: str, metric: str) -> dict:
+    sub = summary[(summary.rule == rule) & (summary.budget_unit == unit)]
+    out: dict = {}
+    for r in sub.itertuples():
+        out.setdefault(r.policy, {})[str(int(r.budget))] = round(float(getattr(r, metric)), 6)
+    return out
 
-    pairs = pd.read_csv(corpus / "pairs.csv")
-    tasks = pd.read_csv(corpus / "tasks.csv")
-    systems = pd.read_csv(corpus / "systems.csv")
-    provenance = json.loads((corpus / "provenance.json").read_text())
-    outcomes = pd.read_parquet(corpus / "outcomes.parquet")
-    runs = pd.read_parquet(results / "runs_verified.parquet")
-    runs_lite = pd.read_parquet(results / "runs_lite.parquet")
-    seq = pd.read_parquet(results / "runs_sequential.parquet")
-    seq_strict = pd.read_parquet(results / "runs_sequential_strict.parquet")
-    group = pd.read_csv(results / "group_harm.csv")
-    pairs_lite = pd.read_csv(corpus_lite / "pairs.csv")
 
-    margin = 0.02
-    labelled = label_updates(pairs, margin)
-    summary = summarize(runs, pairs, margin)
-    summary_lite = summarize(runs_lite, pairs_lite, margin)
-
-    facts: dict = {}
-
-    # ---- corpus ----------------------------------------------------------
-    facts["corpus"] = {
-        "n_systems": int(len(systems)),
-        "n_systems_with_cost": int(systems.reported_cost.sum()),
+def corpus_facts(pairs, tasks, outcomes, labels, provenance) -> dict:
+    harm = labels[labels.label == "harmful"].delta_true
+    position = {s: i for i, s in enumerate(outcomes.columns)}
+    matrix = outcomes.to_numpy(dtype=np.float32)
+    base_cols = np.array([position[p] for p in pairs.base_id])
+    cand_cols = np.array([position[p] for p in pairs.cand_id])
+    sensitivity = np.abs(matrix[:, cand_cols] - matrix[:, base_cols]).mean(axis=1)
+    order = np.argsort(tasks.cost_median_usd.to_numpy())
+    rho, pval = stats.spearmanr(tasks.cost_median_usd, sensitivity)
+    groups_harmful = labels[labels.label == "harmful"].model.nunique()
+    return {
+        "flow": provenance["selection_flow"],
+        "archive_commit": provenance["archive_commit"],
         "n_tasks": int(len(tasks)),
         "n_repos": int(tasks.repo.nunique()),
         "largest_repo_share": float(tasks.repo.value_counts(normalize=True).iloc[0]),
-        "largest_repo": str(tasks.repo.value_counts().index[0]),
         "n_pairs": int(len(pairs)),
         "n_models": int(pairs.model.nunique()),
-        "n_harmful": int((labelled.label == "harmful").sum()),
-        "n_useful": int((labelled.label == "useful").sum()),
-        "n_neutral": int((labelled.label == "neutral").sum()),
-        "n_harmful_strict": int((labelled.label_strict == "harmful").sum()),
+        "n_harmful": int((labels.label == "harmful").sum()),
+        "n_useful": int((labels.label == "useful").sum()),
+        "n_neutral": int((labels.label == "neutral").sum()),
+        "n_harmful_strict": int((labels.label_strict == "harmful").sum()),
+        "n_at_margin": int((pairs.net * MARGIN_Q == -MARGIN_P * pairs.n_tasks).sum()),
+        "n_groups_harmful": int(groups_harmful),
+        "largest_group_pairs": int(pairs.model.value_counts().iloc[0]),
+        "band_counts": labels.band.value_counts().to_dict(),
         "median_abs_delta": float(pairs.delta_true.abs().median()),
-        "harmful_median_delta": float(
-            labelled[labelled.label == "harmful"].delta_true.median()
-        ),
-        "harmful_deltas": sorted(
-            [round(float(x), 4) for x in labelled[labelled.label == "harmful"].delta_true]
-        ),
+        "harm_min": float(-harm.max()), "harm_max": float(-harm.min()),
+        "harm_median": float(-harm.median()),
         "cost_median_usd": float(tasks.cost_median_usd.median()),
         "cost_mean_usd": float(tasks.cost_median_usd.mean()),
         "cost_p90_usd": float(tasks.cost_median_usd.quantile(0.9)),
         "cost_max_usd": float(tasks.cost_median_usd.max()),
-        "cost_min_usd": float(tasks.cost_median_usd.min()),
         "full_suite_cost_usd": float(2 * tasks.cost_median_usd.sum()),
         "mean_flip_rate": float(((pairs.n_gain + pairs.n_loss) / pairs.n_tasks).mean()),
-        "median_flip_rate": float(((pairs.n_gain + pairs.n_loss) / pairs.n_tasks).median()),
-        "selection_flow": provenance.get("selection_flow", {}),
+        "cost_sensitivity_spearman": float(rho),
+        "cost_sensitivity_p": float(pval),
+        "sensitivity_cheapest100": float(sensitivity[order[:100]].mean()),
+        "sensitivity_priciest100": float(sensitivity[order[-100:]].mean()),
     }
 
-    # Cost vs informativeness.
-    position = {s: i for i, s in enumerate(outcomes.columns)}
-    matrix = outcomes.to_numpy(dtype=np.float32)
-    base_cols = np.array([position[p.base_id] for p in pairs.itertuples()])
-    cand_cols = np.array([position[p.cand_id] for p in pairs.itertuples()])
-    sensitivity = np.abs(matrix[:, cand_cols] - matrix[:, base_cols]).mean(axis=1)
-    rho, pval = stats.spearmanr(tasks.cost_median_usd, sensitivity)
-    facts["corpus"]["cost_sensitivity_spearman"] = float(rho)
-    facts["corpus"]["cost_sensitivity_p"] = float(pval)
-    facts["corpus"]["cost_sensitivity_easy"] = float(
-        sensitivity[np.argsort(tasks.cost_median_usd)[:100]].mean()
-    )
-    facts["corpus"]["cost_sensitivity_hard"] = float(
-        sensitivity[np.argsort(tasks.cost_median_usd)[-100:]].mean()
-    )
 
-    def cell(policy, budget, rule, unit, metric):
-        row = summary[
-            (summary.policy == policy) & (summary.budget == budget)
-            & (summary.rule == rule) & (summary.budget_unit == unit)
-        ]
-        return float(row[metric].iloc[0])
+def with_exact_random(pp, pairs, labels, tasks) -> pd.DataFrame:
+    """Replace the Monte Carlo rows of random sampling at fixed task budgets with
+    exact multivariate hypergeometric probabilities."""
+    budgets = sorted(int(b) for b in pp[pp.budget_unit == "tasks"].budget.unique())
+    cost = tasks.cost_median_usd.fillna(tasks.cost_median_usd.median())
+    exact = exact_random(pairs, budgets, MARGIN).merge(labels, on="pair_id", how="left")
+    exact["cost"] = 2.0 * exact.n_tasks * cost.mean()
+    exact["correct"] = np.where(exact.label == "harmful", exact.reject, exact.accept)
+    mask = (pp.policy == "random") & (pp.budget_unit == "tasks")
+    return pd.concat([pp[~mask], exact[pp.columns]], ignore_index=True)
 
-    budgets = sorted(summary[summary.budget_unit == "tasks"].budget.unique())
-    facts["policies"] = POLICIES
-    facts["budgets"] = [int(b) for b in budgets]
 
-    for metric in ("detect", "false_accept", "harm_inconclusive", "false_reject",
-                   "inconclusive_useful", "false_alarm_neutral", "decisive", "cost_usd", "n_tasks"):
-        facts[metric] = {
-            p: {str(int(b)): round(cell(p, b, "ci", "tasks", metric), 4) for b in budgets}
-            for p in POLICIES
-        }
-        facts[f"{metric}_point"] = {
-            p: {str(int(b)): round(cell(p, b, "point", "tasks", metric), 4) for b in budgets}
-            for p in POLICIES
-        }
+def contrast_family(pp, policies, budgets, metric, population) -> list[dict]:
+    rows = [contrast(pp, p, "random", b, metric, population)
+            for p in policies for b in budgets]
+    adjusted = holm([r["p"] for r in rows])
+    for r, p_adj in zip(rows, adjusted):
+        r["p_holm"] = p_adj
+    return rows
 
+
+def main() -> int:
+    pairs = pd.read_csv(DATA / "corpus/pairs.csv")
+    tasks = pd.read_csv(DATA / "corpus/tasks.csv")
+    systems = pd.read_csv(DATA / "corpus/systems.csv")
+    outcomes = pd.read_parquet(DATA / "corpus/outcomes.parquet")
+    provenance = json.loads((DATA / "corpus/provenance.json").read_text())
+    run_meta = json.loads((RES / "run_meta.json").read_text())
+    runs = pd.read_parquet(RES / "runs_verified.parquet")
+    seq = pd.read_parquet(RES / "seq_verified.parquet")
+    group = pd.read_csv(RES / "group_harm.csv")
+
+    labels = label_frame(pairs, MARGIN)
+    # Random sampling at fixed budgets has an exact answer, so its Monte Carlo
+    # rows are replaced; other policies keep the average over repetitions.
+    pp = with_exact_random(per_pair(runs, labels), pairs, labels, tasks)
+    budgets_k = sorted(int(b) for b in pp[pp.budget_unit == "tasks"].budget.unique())
+    pp.to_parquet(RES / "per_pair_verified.parquet")
+    summary = summarize(pp)
+    summary.to_csv(RES / "summary_verified.csv", index=False)
+
+    facts: dict = {"policies": POLICIES, "run_meta": run_meta}
+    facts["corpus"] = corpus_facts(pairs, tasks, outcomes, labels, provenance)
+    facts["corpus"]["n_systems_with_cost"] = int(systems.reported_cost.sum())
+    facts["budgets"] = sorted(int(b) for b in summary[summary.budget_unit == "tasks"].budget.unique())
+    facts["usd_budgets"] = sorted(int(b) for b in summary[summary.budget_unit == "usd"].budget.unique())
+
+    metrics = ["detect", "false_accept", "harm_hold", "useful_accept", "false_reject",
+               "useful_hold", "neutral_alarm", "tolerated_alarm", "correct", "coverage",
+               "cost_all", "cost_harmful", "tasks_all", "bias_harmful", "ratio_harmful"]
+    facts["tasks"] = {rule: {m: nested(summary, rule, "tasks", m) for m in metrics}
+                      for rule in ("ci", "point")}
+    facts["usd"] = {m: nested(summary, "ci", "usd", m)
+                    for m in ("detect", "correct", "tasks_all", "coverage", "cost_all")}
+
+    # Per-update detection intervals (bootstrap over comparisons) for the text.
+    rng = np.random.default_rng(7)
     facts["detect_ci"] = {}
-    for p in POLICIES:
-        for b in (25, 50, 100, 200):
-            row = summary[
-                (summary.policy == p) & (summary.budget == b)
-                & (summary.rule == "ci") & (summary.budget_unit == "tasks")
-            ].iloc[0]
-            facts["detect_ci"][f"{p}@{b}"] = [
-                round(float(row.detect_lo), 4), round(float(row.detect_hi), 4)
-            ]
+    for policy in POLICIES:
+        for budget in (50, 100, 200):
+            h = pp[(pp.policy == policy) & (pp.budget == budget) & (pp.rule == "ci")
+                   & (pp.budget_unit == "tasks") & (pp.label == "harmful")].reject.to_numpy()
+            draws = rng.choice(h, size=(4000, len(h)), replace=True).mean(axis=1)
+            facts["detect_ci"][f"{policy}@{budget}"] = [
+                float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5))]
 
-    usd = sorted(summary[summary.budget_unit == "usd"].budget.unique())
-    facts["usd_budgets"] = [float(u) for u in usd]
-    facts["detect_usd"] = {
-        p: {str(int(u)): round(cell(p, u, "ci", "usd", "detect"), 4) for u in usd}
-        for p in POLICIES
+    # Decline bands under random sampling, the calibrated design.
+    facts["strata_random"] = strata(pp, "random").to_dict(orient="records")
+
+    # Group-level contrasts against random sampling.
+    others = [p for p in POLICIES if p != "random"]
+    facts["contrasts_correct"] = contrast_family(pp, others, (50, 100, 200), "correct", "all")
+    facts["contrasts_detect"] = contrast_family(pp, others, (50, 100, 200), "reject", "harmful")
+
+    # Sequential audits with explicit denominators. Random orderings have an
+    # exact answer here too, so their Monte Carlo rows are replaced.
+    task_cost = tasks.set_index("instance_id").loc[outcomes.index, "cost_median_usd"].to_numpy()
+    exact_seq = pd.concat([
+        exact_random_sequential(outcomes, pairs, task_cost, looks, z, MARGIN).assign(threshold=name)
+        for name, looks, z in sequential_schedules(RunConfig(), len(outcomes))
+    ], ignore_index=True)
+    seq = seq.assign(reject=(seq.decision == "reject").astype(float),
+                     accept=(seq.decision == "accept").astype(float),
+                     hold=(seq.decision == "inconclusive").astype(float))
+    seq = pd.concat([seq[seq.policy != "random"], exact_seq], ignore_index=True)
+    seq_summary = summarize_sequential(seq, labels)
+    seq_summary.to_csv(RES / "seq_summary_verified.csv", index=False)
+    facts["sequential"] = seq_summary.round(6).to_dict(orient="records")
+
+    # Matched comparison: each policy's Bonferroni sequential audit against its
+    # own fixed-budget audit with at least the same detection.
+    matched = []
+    for threshold in ("bonferroni", "bonferroni50"):
+        for policy in POLICIES:
+            s = seq_summary[(seq_summary.policy == policy)
+                            & (seq_summary.threshold == threshold)].iloc[0]
+            fixed = summary[(summary.policy == policy) & (summary.rule == "ci")
+                            & (summary.budget_unit == "tasks")].sort_values("budget")
+            reach = fixed[fixed.detect >= s.detect - 1e-9]
+            row = {"policy": policy, "threshold": threshold,
+                   "seq_detect": float(s.detect), "seq_tasks_all": float(s.tasks_all),
+                   "seq_cost_all": float(s.cost_all), "seq_cost_harmful": float(s.cost_harmful),
+                   "seq_false_accept": float(s.false_accept)}
+            if len(reach):
+                f = reach.iloc[0]
+                row.update({"fixed_budget": int(f.budget), "fixed_detect": float(f.detect),
+                            "fixed_cost_all": float(f.cost_all),
+                            "fixed_false_accept": float(f.false_accept)})
+            matched.append(row)
+    facts["seq_matched"] = matched
+
+    # For random sampling the fixed-budget detection curve is exact at every
+    # budget, so the matched fixed audit is found on a 5-task grid rather than
+    # the coarse budget list.
+    harmful_ids = set(labels[labels.label == "harmful"].pair_id)
+    grid = list(range(5, int(0.8 * len(tasks)) + 1, 5))
+    curve_rows = exact_random(pairs[pairs.pair_id.isin(harmful_ids)], grid, MARGIN)
+    curve = curve_rows[curve_rows.rule == "ci"].groupby("budget").reject.mean()
+    curve_fa = curve_rows[curve_rows.rule == "ci"].groupby("budget").accept.mean()
+    mean_task_cost = float(tasks.cost_median_usd.mean())
+    facts["random_curve"] = {str(int(k)): float(v) for k, v in curve.items()}
+    exact_match = {}
+    for threshold in ("bonferroni", "bonferroni50"):
+        s = seq_summary[(seq_summary.policy == "random")
+                        & (seq_summary.threshold == threshold)].iloc[0]
+        reach = curve[curve >= s.detect - 1e-9]
+        k = int(reach.index.min()) if len(reach) else None
+        exact_match[threshold] = {
+            "seq_detect": float(s.detect),
+            "seq_cost_all": float(s.cost_all),
+            "seq_cost_harmful": float(s.cost_harmful),
+            "seq_tasks_all": float(s.tasks_all),
+            "seq_tasks_harmful": float(s.tasks_harmful),
+            "seq_false_accept": float(s.false_accept),
+            "fixed_budget": k,
+            "fixed_detect": float(curve.loc[k]) if k else None,
+            "fixed_false_accept": float(curve_fa.loc[k]) if k else None,
+            "fixed_cost": 2.0 * k * mean_task_cost if k else None,
+        }
+    facts["seq_matched_random_exact"] = exact_match
+
+    # Sensitivity: the same random audits without the finite-population
+    # correction, the right interval if the target is performance over reruns.
+    nofpc = summarize(
+        exact_random(pairs, budgets_k, MARGIN, fpc=False)
+        .merge(labels, on="pair_id", how="left")
+        .assign(cost=0.0, correct=lambda d: np.where(d.label == "harmful", d.reject, d.accept))
+    )
+    facts["nofpc"] = {
+        metric: {str(int(r.budget)): float(getattr(r, metric))
+                 for r in nofpc[nofpc.rule == "ci"].itertuples()}
+        for metric in ("detect", "false_accept", "correct")
     }
-    facts["n_tasks_usd"] = {
-        p: {str(int(u)): round(cell(p, u, "ci", "usd", "n_tasks"), 1) for u in usd}
-        for p in POLICIES
-    }
 
-    # ---- effect-size strata ----------------------------------------------
-    frame = attach_labels(runs, pairs, margin)
-    frame = frame[(frame.budget_unit == "tasks")]
-    strata = []
-    bands = [(0, .02, "inside"), (.02, .05, "just"), (.05, .10, "clearly"), (.10, 1, "large")]
-    for rule in ("ci", "point"):
-        for lo, hi, name in bands:
-            sub = frame[
-                (frame.rule == rule)
-                & frame.delta_true.between(-hi, -lo, inclusive="left")
-            ]
-            for budget in (25, 50, 100, 200, 400):
-                part = sub[sub.budget == budget]
-                if part.empty:
-                    continue
-                per_pair = part.groupby(["pair_id", "policy"]).decision.apply(
-                    lambda s: pd.Series({
-                        "reject_prob": float((s == "reject").mean()),
-                        "accept_prob": float((s == "accept").mean()),
-                    })
-                ).unstack().reset_index()
-                strata.append({
-                    "rule": rule,
-                    "stratum": name,
-                    "budget": budget,
-                    "detect": float(per_pair.reject_prob.mean()),
-                    "accept": float(per_pair.accept_prob.mean()),
-                    "n_cases": int(per_pair.pair_id.nunique()),
-                })
-    facts["strata"] = strata
+    facts["masking"] = masking_null(outcomes, pairs, tasks, MARGIN)
 
-    # ---- sequential ------------------------------------------------------
-    seq_lab = seq.merge(labelled[["pair_id", "label"]], on="pair_id")
-    seq_summary = []
-    for policy, group_p in seq_lab.groupby("policy"):
-        harmful = group_p[group_p.label == "harmful"]
-        useful = group_p[group_p.label == "useful"]
-        seq_summary.append({
-            "policy": policy,
-            "mean_tasks": float(group_p.n_tasks.mean()),
-            "median_tasks": float(group_p.n_tasks.median()),
-            "detect": float((harmful.decision == "reject").mean()),
-            "false_accept": float((harmful.decision == "accept").mean()),
-            "false_reject": float((useful.decision == "reject").mean()),
-            "inconclusive": float((group_p.decision == "inconclusive").mean()),
-            "cost_usd": float(group_p.cost_usd.mean()),
-        })
-    facts["sequential"] = seq_summary
+    # Projection under uniform random sampling.
+    facts["power"] = power_projection(
+        pairs, [0.025, 0.03, 0.04, 0.05, 0.08, 0.10, 0.15], MARGIN, len(tasks)
+    ).round(4).to_dict(orient="records")
 
-    strict_lab = seq_strict.merge(labelled[["pair_id", "label"]], on="pair_id")
-    strict_summary = []
-    for policy, group_p in strict_lab.groupby("policy"):
-        harmful = group_p[group_p.label == "harmful"]
-        strict_summary.append({
-            "policy": policy,
-            "mean_tasks": float(group_p.n_tasks.mean()),
-            "detect": float((harmful.decision == "reject").mean()),
-            "false_accept": float((harmful.decision == "accept").mean()),
-            "inconclusive": float((group_p.decision == "inconclusive").mean()),
-            "cost_usd": float(group_p.cost_usd.mean()),
-        })
-    facts["sequential_strict"] = strict_summary
-
-    # ---- power -----------------------------------------------------------
-    power = power_curve(pairs, [0.02, 0.03, 0.04, 0.05, 0.08, 0.10, 0.15], margin=0.02, population_size=len(tasks))
-    facts["power"] = power.round(4).to_dict(orient="records")
-
-    # ---- group harm ------------------------------------------------------
     facts["group_harm"] = {
         "n": int(len(group)),
+        "n_nonnegative": int((pairs.net >= 0).sum()),
         "n_masked": int(group.masked.sum()),
-        "share_masked": float(group.masked.mean()),
-        "median_worst_repo_delta": float(group.worst_repo_delta.median()),
-        "worst": float(group.worst_repo_delta.min()),
+        "median_worst_repo_delta_masked": float(group[group.masked].worst_repo_delta.median()),
+        "most_common_repos": group[group.masked].worst_repo.value_counts().head(3).to_dict(),
     }
 
-    # ---- paired comparisons ---------------------------------------------
-    facts["paired"] = {
-        f"{a}_vs_{b}@{budget}": paired_test(runs, pairs, margin, a, b, "tasks", budget, "ci")
-        for a, b in [
-            ("delta_corr", "random"),
-            ("informative", "random"),
-            ("stratified", "random"),
-            ("cheapest", "random"),
-            ("delta_corr", "informative"),
-            ("neyman", "random"),
-        ]
-        for budget in (50, 100, 200)
+    # Stricter population: harmful and the bootstrap interval excludes zero.
+    strict = pp[(pp.label_strict == "harmful") & (pp.rule == "ci") & (pp.budget_unit == "tasks")]
+    facts["strict"] = {
+        f"{p}@{b}": float(strict[(strict.policy == p) & (strict.budget == b)].reject.mean())
+        for p in ("random", "informative", "delta_corr", "cost_weighted") for b in (50, 100, 200)
     }
 
-    # ---- restricted to the strict (interval-excluding) population --------
-    strict = summary.copy()
-    strict_harm = labelled[labelled.label_strict == "harmful"].pair_id
-    # recompute detection on the strict subset directly from the runs
-    frame_strict = attach_labels(runs, pairs, margin)
-    frame_strict = frame_strict[
-        (frame_strict.rule == "ci") & (frame_strict.budget_unit == "tasks")
-        & (frame_strict.label_strict == "harmful")
-    ]
-    strict_rows = []
-    for policy in ("delta_corr", "informative", "random"):
-        for budget in (50, 100, 200):
-            part = frame_strict[(frame_strict.policy == policy) & (frame_strict.budget == budget)]
-            strict_rows.append({
-                "policy": policy,
-                "budget": budget,
-                "detect": float((part.decision == "reject").mean()),
-                "n": int(part.pair_id.nunique()),
-            })
-    facts["strict"] = strict_rows
-
-    # ---- lite replication ------------------------------------------------
-    lite_lab = label_updates(pairs_lite, margin)
+    # Lite replication.
+    pairs_l = pd.read_csv(DATA / "corpus_lite/pairs.csv")
+    prov_l = json.loads((DATA / "corpus_lite/provenance.json").read_text())
+    labels_l = label_frame(pairs_l, MARGIN)
+    pp_l = with_exact_random(per_pair(pd.read_parquet(RES / "runs_lite.parquet"), labels_l),
+                             pairs_l, labels_l, pd.read_csv(DATA / "corpus_lite/tasks.csv"))
+    summary_l = summarize(pp_l)
     facts["lite"] = {
-        "n_pairs": int(len(pairs_lite)),
-        "n_harmful": int((lite_lab.label == "harmful").sum()),
-        "n_useful": int((lite_lab.label == "useful").sum()),
+        "flow": prov_l["selection_flow"],
+        "n_tasks": int(prov_l["n_instances"]),
+        "n_pairs": int(len(pairs_l)),
+        "n_harmful": int((labels_l.label == "harmful").sum()),
+        "n_useful": int((labels_l.label == "useful").sum()),
+        "n_groups": int(pairs_l.model.nunique()),
+        "n_groups_harmful": int(labels_l[labels_l.label == "harmful"].model.nunique()),
+        "detect": nested(summary_l, "ci", "tasks", "detect"),
+        "correct": nested(summary_l, "ci", "tasks", "correct"),
+        "coverage": nested(summary_l, "ci", "tasks", "coverage"),
+        "contrasts_correct": contrast_family(
+            pp_l, ["informative", "delta_corr", "cost_weighted", "stratified", "cheapest"],
+            (50, 100), "correct", "all"),
     }
-    for budget in (50, 100):
-        facts["lite"][f"detect_{budget}"] = {
-            p: round(cell_lite(summary_lite, p, budget), 4) for p in POLICIES
-        }
-    facts["lite"]["paired_100"] = paired_test(
-        runs_lite, pairs_lite, margin, "delta_corr", "random", "tasks", 100, "ci"
-    )
 
-    (results / "facts.json").write_text(json.dumps(facts, indent=2, default=float))
-    print(json.dumps({k: facts[k] for k in ("corpus", "lite", "group_harm")}, indent=2, default=float))
-    print(f"\nwrote {results / 'facts.json'}")
+    (RES / "facts.json").write_text(json.dumps(facts, indent=2, default=float))
+    print(f"wrote {RES / 'facts.json'}")
     return 0
-
-
-def cell_lite(summary: pd.DataFrame, policy: str, budget: int) -> float:
-    row = summary[
-        (summary.policy == policy) & (summary.budget == budget)
-        & (summary.rule == "ci") & (summary.budget_unit == "tasks")
-    ]
-    return float(row.detect.iloc[0]) if len(row) else float("nan")
 
 
 if __name__ == "__main__":

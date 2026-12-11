@@ -2,32 +2,28 @@
   \centering
   \begin{tikzpicture}
     \begin{axis}[
-      width=\columnwidth, height=4.2cm,
-      xlabel={True regression (pp)},
-      ylabel={Tasks for 80\% power},
-      ymode=log, log basis y=10,
-      xmin=0.8, xmax=11, ymin=100, ymax=30000,
+      width=\columnwidth, height=4.1cm,
       grid=major, grid style={gray!18},
       tick label style={font=\scriptsize}, label style={font=\scriptsize},
-      legend style={font=\scriptsize, at={(0.5,-0.38)}, anchor=north,
-                    draw=none, fill=none, legend columns=2},
-      ytick={100,1000,10000},
-      yticklabels={100,1{,}000,10{,}000},
+      legend style={font=\scriptsize, legend columns=3, draw=none, fill=none,
+                    at={(0.5,-0.36)}, anchor=north,
+                    /tikz/every even column/.append style={column sep=6pt}},
+      xlabel={True decline (pp)},
+      ylabel={Projected tasks},
+      xmin=2, xmax=16, ymin=0, ymax=520,
     ]
       \addplot+[mark=*, thick, blue!70!black] table[x=decline,y=tasks]
         {figures/data/power.csv};
-      \addplot+[mark=none, thick, red!70!black, dashed, domain=0.8:11]
-        {500};
-      \legend{median update, 500-task suite}
+      \addplot[red!70!black, dashed, thick, domain=2:16] {500};
+      \legend{median comparison, suite size}
     \end{axis}
   \end{tikzpicture}
-  \caption{The resolution of the suite. Tasks needed for 80\% power at
-  $\alpha=0.05$, computed from each comparison's observed per-task variance and
-  corrected for sampling without replacement. A three-point decline needs 97\%
-  of the suite, a five-point decline 77\%, and a decline at the margin cannot
-  be resolved at any sample.}
-  \Description{Log-scale line chart of required task count against true
-  regression size, with a horizontal line at 500 tasks. Requirements approach
-  the size of the suite as the decline approaches the margin.}
+  \caption{Projected sample for the interval gate to reject a decline with 80\%
+  power, assuming uniform random sampling without replacement, a normal
+  approximation, and each comparison's observed per-task variance. As the
+  decline approaches the 2\,pp margin, the projection approaches the census.}
+  \Description{Line chart of projected tasks against true decline. The
+  projection is close to 500 tasks for declines just beyond 2 percentage points
+  and falls to under 100 tasks for a 15 point decline.}
   \label{fig:power}
 \end{figure}

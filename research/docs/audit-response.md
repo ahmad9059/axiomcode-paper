@@ -1,7 +1,8 @@
 # Response to the external audit
 
-The audit is in `research/feedback.md`. This note records what changed and
-where to check it. Section numbers refer to the current manuscript.
+This note answers the first external review, whose points are quoted or
+summarised below. It records what changed and where to check it. Section
+numbers refer to the manuscript at the time of the response.
 
 ## Definite contradictions
 

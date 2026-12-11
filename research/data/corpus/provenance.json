@@ -1,19 +1,27 @@
 {
-  "archive": "/home/ahmad/Documents/Projects/axiomcode-paper/research/data/raw/swe-bench-experiments",
-  "selection_flow": {
-    "archived_parsed": 169,
-    "resolve_rate_eligible": 165,
-    "pairable_groups": 19,
-    "pairable_systems": 60,
-    "pairs": 120
-  },
   "split": "verified",
-  "universe": "/home/ahmad/Documents/Projects/axiomcode-paper/research/data/raw/swebench-verified/test.parquet",
-  "n_systems_loaded": 169,
+  "archive_commit": "40f164d5b8f1d249bf95a6df8b74b577fd8e519d",
+  "universe_file": "test.parquet",
+  "universe_sha256": "030cfd7f2a704c4c0226e7f104c725a3b41230b1d3517f9c915ad7ea5be3fa25",
   "n_instances": 500,
-  "n_pairs": 120,
+  "margin": "1/50",
   "min_resolve_rate": 0.15,
   "max_resolve_rate": 0.95,
-  "universe_size": 500,
-  "archive_commit": "40f164d5b8f1d249bf95a6df8b74b577fd8e519d"
+  "min_resolved": 25,
+  "selection_flow": {
+    "directories": 182,
+    "no_results": 7,
+    "too_few_resolved": 6,
+    "loaded": 169,
+    "outside_resolve_window": 4,
+    "eligible": 165,
+    "missing_model": 40,
+    "named": 125,
+    "model_strings": 84,
+    "singletons": 65,
+    "repeated_groups": 19,
+    "systems_in_repeated_groups": 60,
+    "pairs": 120,
+    "largest_group": 12
+  }
 }

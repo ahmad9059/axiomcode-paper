@@ -12,7 +12,7 @@ Tick every item before sending the PDF to a venue.
 
 ## Experiments
 - [ ] Benchmark versions and sizes are stated, with the archive commit pinned
-- [ ] Ground-truth label rule (margin + interval) is stated
+- [ ] Ground-truth label rule (recorded effect at or beyond the margin) is stated
 - [ ] Budget definitions (rollouts and dollars) are stated
 - [ ] Statistical tests are reported where claims are comparative
 - [ ] Power analysis is reported for effects smaller than those observed
@@ -33,6 +33,8 @@ Tick every item before sending the PDF to a venue.
 ## Mechanics
 - [ ] `make release` builds cleanly from a fresh clone
 - [ ] Page limit respected (check the venue's rules)
-- [ ] Anonymity rules respected (no self-identifying URLs)
+- [ ] Anonymity rules respected (double-blind: submit `make anon`, which hides
+      authors and the repository URL and adds line numbers)
 - [ ] Bibliography entries are complete and correct
-- [ ] PDF metadata (title/author) is set via `\hypersetup`
+- [ ] PDF metadata is correct (acmart writes title, authors, and keywords to
+      XMP via hyperxmp; check with `pdfinfo -meta build/main.pdf`)

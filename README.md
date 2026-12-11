@@ -1,8 +1,13 @@
 # How Cheap Can a Harness Audit Be?
 
 > Budget-Constrained Detection of Harmful Coding-Agent Harness Changes
-> Ahmad Hassan and Javeria Jabeen, Muhammad Nawaz Shareef University of
-> Agriculture, Multan.
+> Ahmad Hassan and Javeria Jabeen, MNS University of Agriculture, Multan,
+> Pakistan.
+
+Tags: `v1.1-artifact` is the current, corrected study. `v1.0-artifact` is the
+earlier version reviewed externally; it is kept unchanged as a record. What
+changed between them is listed in Appendix A.2 of the paper and in
+`research/docs/audit-response-2.md` and `audit-response-3.md`.
 
 This repository contains the manuscript, the replay corpus builder, and the
 simulation that produces every number in the paper. The pipeline needs no model
@@ -17,6 +22,7 @@ make            # -> build/main.pdf
 make open       # build, then open
 make watch      # rebuild on save
 make release    # clean rebuild
+make anon       # double-blind version -> build/main-anon.pdf
 make clean      # remove auxiliaries, keep the PDF
 make distclean  # remove build/
 make lint       # unresolved refs, TODOs, overfull boxes
@@ -26,29 +32,26 @@ The manuscript lives in `research/paper/`. The build output is `build/main.pdf`.
 
 ## Reproduce the results
 
-The derived corpus is committed, so the simulation can be re-run without the
-150 MB archive:
+The derived corpus is committed, so the replay can be re-run without the raw
+archive:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/pip install -r research/study/requirements.txt
-make study PY=.venv/bin/python   # rerun the grid, analysis, figures and tables
+.venv/bin/pip install -r research/study/requirements.lock
 make test  PY=.venv/bin/python
+make study PY=.venv/bin/python   # replay, analysis, figures, tables, numbers
+make                             # rebuild the PDF
 ```
 
-To rebuild the corpus from source you need the archive and the two benchmark
-metadata files:
+To rebuild the corpus from the raw sources at the exact revisions used:
 
 ```bash
-cd research/data/raw
-git clone --depth 1 https://github.com/SWE-bench/experiments.git swe-bench-experiments
-# plus the Verified and Lite metadata parquet files (see 00_build_corpus.py)
-cd ../../..
-make corpus
+make fetch    # archive at commit 40f164d, task lists at pinned revisions, SHA-256 checked
+make corpus   # identical corpus to the committed one
 ```
 
-Everything is deterministic: seeds are derived from fold, update and policy
-identifiers, and a re-run reproduces the tables bit for bit.
+Everything is deterministic: seeds are derived from comparison, policy, and
+repetition identifiers, and a re-run reproduces every table.
 
 ### Docker
 
@@ -56,13 +59,13 @@ identifiers, and a re-run reproduces the tables bit for bit.
 make docker-study
 ```
 
-builds the study image and re-runs the analysis inside it.
+builds a Python 3.14 image from `requirements.lock`, runs the tests, and
+regenerates every table, figure source, and number inside it.
 
 ## Layout
 
 ```
 research/
-  info.md                     research brief that scoped the study
   paper/                      manuscript (ACM sigconf)
     main.tex
     preamble/{packages,macros,numbers}.tex
@@ -72,16 +75,17 @@ research/
     bibliography/references.bib
   study/
     src/harness_audit/        corpus, policies, gates, runner, analysis
-    scripts/                  numbered pipeline stages (00..04)
-    tests/                    unit tests
+    scripts/                  fetch_raw.sh and pipeline stages 00..06
+    tests/                    unit tests, including the audit regressions
+    requirements.lock         exact package versions
     Dockerfile
   data/
     corpus/                   derived Verified corpus (committed)
     corpus_lite/              Lite replication (committed)
-    results/                  decision grid, facts.json, figure data
-    raw/                      archive checkout (not committed)
-  docs/                       methodology, submission checklist
-  notes/                      pre-registration and decision log
+    results/                  replay grid, facts.json, robustness outputs
+    raw/                      pinned raw inputs (not committed; make fetch)
+  docs/                       methodology, audit responses, checklist
+  notes/                      study plan and amendment history
 ```
 
 ## Prerequisites
@@ -111,8 +115,8 @@ sudo apt-get install -y latexmk texlive-latex-recommended texlive-latex-extra \
 brew install --cask mactex
 ```
 
-Python 3.11 or newer with the packages in `research/study/requirements.txt` for
-the study pipeline.
+Python 3.14 with `research/study/requirements.lock` reproduces the paper
+exactly; `requirements.txt` lists the minimum versions.
 
 ## Conventions
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Emit LaTeX macros and tables from facts.json.
+"""Emit LaTeX macros and the core result tables from facts.json.
 
-The manuscript never hard-codes a measured number: it uses these macros, so a
-re-run of the pipeline updates the paper instead of silently desynchronising it.
+The manuscript does not hard-code measured numbers: it uses the macros written
+here, and every table is generated, so a re-run of the pipeline updates the
+paper. Hypothesis verdicts are computed in ``05_extended.py``.
 """
 
 from __future__ import annotations
@@ -15,8 +16,9 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT.parent / "data/results"
 PAPER = ROOT.parent / "paper"
+TABLES = PAPER / "tables"
 
-POLICY_NAMES = {
+NAMES = {
     "random": "Random",
     "stratified": "Stratified random",
     "cheapest": "Cheapest first",
@@ -25,320 +27,472 @@ POLICY_NAMES = {
     "informative": "Sensitivity-ranked",
     "delta_corr": "DeltaSelect-style",
     "strat_inf": "Stratified + sensitive",
-    "neyman": "Cost-aware (Neyman)",
+    "cost_weighted": "Cost-weighted",
 }
+ORDER = ["random", "stratified", "cost_weighted", "informative", "delta_corr",
+         "strat_inf", "cheapest", "priciest", "hardest"]
 
 
 def pct(x: float) -> str:
     return f"{x * 100:.0f}"
 
 
+def money(x: float) -> str:
+    return f"{x:.0f}"
+
+
+def signed(x: float) -> str:
+    """Percentage-point difference with a typeset sign (math minus)."""
+    value = int(round(x * 100))
+    return f"$-${abs(value)}" if value < 0 else f"+{value}"
+
+
 def main() -> int:
     facts = json.loads((DATA / "facts.json").read_text())
-    ext_path = DATA / "extended.json"
-    ext = json.loads(ext_path.read_text()) if ext_path.exists() else {}
+    ext = json.loads((DATA / "extended.json").read_text())
     c = facts["corpus"]
+    flow = c["flow"]
+    T = facts["tasks"]["ci"]
+    P = facts["tasks"]["point"]
+    U = facts["usd"]
+    seq = {(r["policy"], r["threshold"]): r for r in facts["sequential"]}
+    matched_all = {(r["policy"], r["threshold"]): r for r in facts["seq_matched"]}
+    matched = {p: r for (p, t), r in matched_all.items() if t == "bonferroni"}
     lite = facts["lite"]
-    flow = c.get("selection_flow", {})
-    harm = c["harmful_deltas"]
+    strata = pd.DataFrame(facts["strata_random"])
 
-    macros = {
-        "NumTasks": f"{c['n_tasks']}",
-        "NumRepos": f"{c['n_repos']}",
-        "NumSystems": f"{c['n_systems']}",
-        "NumModels": f"{c['n_models']}",
-        "NumSystemsWithCost": f"{c['n_systems_with_cost']}",
-        "NumPairs": f"{c['n_pairs']}",
-        "NumHarmful": f"{c['n_harmful']}",
-        "NumUseful": f"{c['n_useful']}",
-        "NumNeutral": f"{c['n_neutral']}",
-        "NumHarmfulStrict": f"{c['n_harmful_strict']}",
-        "NumPairableSystems": f"{flow.get('pairable_systems', 0)}",
-        "NumPairableGroups": f"{flow.get('pairable_groups', 0)}",
+    def band(rule, name, budget, metric):
+        row = strata[(strata.rule == rule) & (strata.band == name) & (strata.budget == budget)]
+        return float(row[metric].iloc[0])
+
+    def contrast(policy, budget, family="contrasts_correct"):
+        return next(r for r in facts[family] if r["a"] == policy and int(r["budget"]) == budget)
+
+    power = {round(r["decline"], 3): r for r in facts["power"]}
+    m = {}
+
+    # Corpus and selection flow.
+    m.update({
+        "NumDirs": flow["directories"], "NumLoaded": flow["loaded"],
+        "NumNoResults": flow["no_results"], "NumTooFew": flow["too_few_resolved"],
+        "NumOutsideWindow": flow["outside_resolve_window"], "NumEligible": flow["eligible"],
+        "NumMissingModel": flow["missing_model"], "NumNamed": flow["named"],
+        "NumModelStrings": flow["model_strings"], "NumSingletons": flow["singletons"],
+        "NumPairableGroups": flow["repeated_groups"],
+        "NumPairableSystems": flow["systems_in_repeated_groups"],
+        "NumLargestGroup": flow["largest_group"],
+        "NumLargestGroupPairs": c["largest_group_pairs"],
+        "NumSystems": flow["loaded"],
+        "NumTasks": c["n_tasks"], "NumRepos": c["n_repos"],
+        "NumPairs": c["n_pairs"], "NumModels": c["n_models"],
+        "NumHarmful": c["n_harmful"], "NumUseful": c["n_useful"], "NumNeutral": c["n_neutral"],
+        "NumHarmfulStrict": c["n_harmful_strict"], "NumAtMargin": c["n_at_margin"],
+        "NumGroupsHarmful": c["n_groups_harmful"],
+        "NumBandJust": c["band_counts"].get("just", 0),
+        "NumBandInside": c["band_counts"].get("inside", 0),
+        "NumBandClearly": c["band_counts"].get("clearly", 0),
+        "NumBandLarge": c["band_counts"].get("large", 0),
         "LargestRepoSharePct": pct(c["largest_repo_share"]),
         "MedianAbsDeltaPp": f"{c['median_abs_delta'] * 100:.1f}",
-        "HarmMedianPp": f"{abs(c['harmful_median_delta']) * 100:.1f}",
-        "HarmMaxPp": f"{abs(min(harm)) * 100:.1f}",
-        "HarmMinPp": f"{abs(max(harm)) * 100:.1f}",
+        "HarmMinPp": f"{c['harm_min'] * 100:.1f}", "HarmMaxPp": f"{c['harm_max'] * 100:.1f}",
+        "HarmMedianPp": f"{c['harm_median'] * 100:.1f}",
         "FlipRatePct": pct(c["mean_flip_rate"]),
-        "TaskCostMedian": f"{c['cost_median_usd']:.2f}",
-        "TaskCostMean": f"{c['cost_mean_usd']:.2f}",
-        "TaskCostPctNinety": f"{c['cost_p90_usd']:.2f}",
-        "TaskCostMax": f"{c['cost_max_usd']:.2f}",
-        "FullSuiteCost": f"{c['full_suite_cost_usd']:.0f}",
+        "TaskCostMedian": f"{c['cost_median_usd']:.2f}", "TaskCostMean": f"{c['cost_mean_usd']:.2f}",
+        "TaskCostPctNinety": f"{c['cost_p90_usd']:.2f}", "TaskCostMax": f"{c['cost_max_usd']:.2f}",
+        "FullSuiteCost": money(c["full_suite_cost_usd"]),
         "CostSensitivityRho": f"{c['cost_sensitivity_spearman']:.2f}",
-        "CheapSensitivityPct": pct(c["cost_sensitivity_easy"]),
-        "PriceySensitivityPct": pct(c["cost_sensitivity_hard"]),
-        "NumFindingFitConfigs": "66",
-        "NumMinResolvePct": "15",
-        "NumMaxResolvePct": "95",
-        "NumReps": "20",
-        "NumMaxBudget": "400",
-        "NumFifty": "50",
-        "NumTwentyFive": "25",
-        "NumLitePairs": f"{lite['n_pairs']}",
-        "NumLiteHarmful": f"{lite['n_harmful']}",
-        "NumLiteTasks": "300",
-        "CostTwentyFive": f"{facts['cost_usd']['delta_corr']['25']:.0f}",
-        "TransferRho": f"{ext.get('transfer_mean', 0):.2f}",
-        "DifficultyRho": f"{ext.get('difficulty_transfer_mean', 0):.2f}",
-        "MaskedCount": f"{facts['group_harm']['n_masked']}",
-        "MaskedSharePct": pct(facts["group_harm"]["share_masked"]),
-        "MaskedMedianPp": f"{abs(facts['group_harm']['median_worst_repo_delta']) * 100:.1f}",
-        "MaskedMaxPp": f"{abs(facts['group_harm']['worst']) * 100:.0f}",
-    }
-
-    det = facts["detect"]
-    macros.update({
-        "BestAtTwentyFivePct": pct(max(v["25"] for v in det.values())),
-        "DetDeltaCorrFiftyPct": pct(det["delta_corr"]["50"]),
-        "DetRandomFiftyPct": pct(det["random"]["50"]),
-        "DetInformFiftyPct": pct(det["informative"]["50"]),
-        "DetDeltaCorrHundredPct": pct(det["delta_corr"]["100"]),
-        "DetBestHundredPct": pct(max(v["100"] for v in det.values())),
-        "DetBestFiftyPct": pct(max(v["50"] for v in det.values())),
-        "DetBestFourHundredPct": pct(max(v["400"] for v in det.values())),
-        "DetDeltaCorrTwoHundredPct": pct(det["delta_corr"]["200"]),
-        "CheapestTwoHundredPct": pct(det["cheapest"]["200"]),
-        "DetRandomTwoHundredPct": pct(det["random"]["200"]),
-        "CheapestCostTwoHundred": f"{facts['cost_usd']['cheapest']['200']:.0f}",
-        "RandomCostTwoHundred": f"{facts['cost_usd']['random']['200']:.0f}",
-        "InconcHarmfulDeltaPct": pct(facts["harm_inconclusive"]["delta_corr"]["50"]),
-        "InconcUsefulDeltaPct": pct(facts["inconclusive_useful"]["delta_corr"]["50"]),
-        "InconcUsefulRandomPct": pct(facts["inconclusive_useful"]["random"]["50"]),
-        "DetNeymanFiftyUsdPct": pct(facts["detect_usd"]["neyman"]["50"]),
-        "DetInformFiftyUsdPct": pct(facts["detect_usd"]["informative"]["50"]),
-        "DetRandomFiftyUsdPct": pct(facts["detect_usd"]["random"]["50"]),
+        "CheapSensitivityPct": pct(c["sensitivity_cheapest100"]),
+        "PriceySensitivityPct": pct(c["sensitivity_priciest100"]),
+        "ArchiveCommit": c["archive_commit"][:7],
+        "NumSystemsWithCost": c["n_systems_with_cost"],
+        "NumFindingFitConfigs": 66, "NumMinResolvePct": 15, "NumMaxResolvePct": 95,
+        "NumReps": facts["run_meta"]["reps"],
+        "NumSeqCap": facts["run_meta"]["sequential_cap"],
+        "NumLooks": facts["run_meta"]["sequential_cap"] // facts["run_meta"]["sequential_batch"],
     })
 
-    # smallest budget where any fixed policy reaches 90%
-    ninety = None
-    for b in facts["budgets"]:
-        if max(v[str(b)] for v in det.values()) >= 0.90:
-            ninety = b
-            break
-    macros["BudgetNinety"] = f"{ninety}" if ninety is not None else ">400"
+    # Fixed budgets, interval gate.
+    for p, key in (("random", "Random"), ("delta_corr", "Delta"), ("informative", "Sens"),
+                   ("strat_inf", "StratSens"), ("cost_weighted", "CostW"), ("cheapest", "Cheap"),
+                   ("hardest", "Hard"), ("stratified", "Strat")):
+        for b, word in (("25", "TwentyFive"), ("50", "Fifty"), ("100", "Hundred"),
+                        ("200", "TwoHundred"), ("400", "FourHundred")):
+            m[f"Det{key}{word}"] = pct(T["detect"][p][b])
+            m[f"Correct{key}{word}"] = pct(T["correct"][p][b])
+            m[f"Cov{key}{word}"] = pct(T["coverage"][p][b])
+            m[f"Cost{key}{word}"] = money(T["cost_all"][p][b])
+        m[f"Ratio{key}Fifty"] = f"{T['ratio_harmful'][p]['50']:.1f}"
+        m[f"Ratio{key}TwoHundred"] = f"{T['ratio_harmful'][p]['200']:.1f}"
+        m[f"TolAlarm{key}Fifty"] = pct(T["tolerated_alarm"][p]["50"])
+        m[f"TolAlarm{key}TwoHundred"] = pct(T["tolerated_alarm"][p]["200"])
+        m[f"UsefulHold{key}Fifty"] = pct(T["useful_hold"][p]["50"])
+        m[f"UsefulHold{key}Hundred"] = pct(T["useful_hold"][p]["100"])
+        m[f"HarmHold{key}Fifty"] = pct(T["harm_hold"][p]["50"])
+        m[f"FA{key}Fifty"] = pct(T["false_accept"][p]["50"])
 
-    def pval(value: float) -> str:
-        return "<0.001" if value < 0.001 else f"{value:.3f}"
-
-    paired = facts["paired"]
-    macros.update({
-        "PDeltaRandomTwoHundred": pval(paired["delta_corr_vs_random@200"]["p"]),
-        "PDeltaRandomFifty": pval(paired["delta_corr_vs_random@50"]["p"]),
-        "PNeymanRandomFifty": pval(paired["neyman_vs_random@50"]["p"]),
-        "PInformRandomFifty": pval(paired["informative_vs_random@50"]["p"]),
-        "PCheapestRandomFifty": pval(paired["cheapest_vs_random@50"]["p"]),
-        "PLite": pval(facts["lite"]["paired_100"]["p"]),
+    ranked = ["informative", "delta_corr", "strat_inf"]
+    covs = [T["coverage"][p][b] for p in ranked for b in ("50", "100", "200")]
+    ratios = [T["ratio_harmful"][p]["50"] for p in ranked]
+    fa_ci = [T["false_accept"]["random"][b] for b in ("25", "50", "100", "200", "400")]
+    cov_rand = [T["coverage"][p][b] for p in ("random", "stratified") for b in [str(x) for x in facts["budgets"]]]
+    m.update({
+        "RankedCovMin": pct(min(covs)), "RankedCovMax": pct(max(covs)),
+        "RankedRatioMin": f"{min(ratios):.1f}", "RankedRatioMax": f"{max(ratios):.1f}",
+        "RandomCovMin": f"{min(cov_rand) * 100:.0f}", "RandomCovMax": f"{max(cov_rand) * 100:.0f}",
+        "RandomFAMax": pct(max(fa_ci)),
+        "BestDetFifty": pct(max(T["detect"][p]["50"] for p in T["detect"])),
+        "BestDetFourHundred": pct(max(T["detect"][p]["400"] for p in T["detect"])),
     })
 
-    # sequential
-    seq = {row["policy"]: row for row in facts["sequential"]}
-    macros.update({
-        "SeqTasks": f"{seq['informative']['mean_tasks']:.0f}",
-        "SeqCost": f"{seq['informative']['cost_usd']:.0f}",
-        "SeqTasksDelta": f"{seq['delta_corr']['mean_tasks']:.0f}",
-        "SeqCostDelta": f"{seq['delta_corr']['cost_usd']:.0f}",
-        "SeqTasksRandom": f"{seq['random']['mean_tasks']:.0f}",
-        "SeqCostRandom": f"{seq['random']['cost_usd']:.0f}",
-        "SeqDetectPct": pct(seq["informative"]["detect"]),
+    # Point gate under random sampling.
+    for b, word in (("25", "TwentyFive"), ("50", "Fifty"), ("100", "Hundred"),
+                    ("200", "TwoHundred"), ("400", "FourHundred")):
+        m[f"PointFARandom{word}"] = pct(P["false_accept"]["random"][b])
+        m[f"PointTolRandom{word}"] = pct(P["tolerated_alarm"]["random"][b])
+
+    # Decline bands under random sampling.
+    for rule, rkey in (("point", "Point"), ("ci", "CI")):
+        for name, bkey in (("inside", "Inside"), ("just", "Just"), ("clearly", "Clearly"), ("large", "Large")):
+            for b, word in ((50, "Fifty"), (200, "TwoHundred"), (400, "FourHundred")):
+                m[f"{rkey}{bkey}Acc{word}"] = pct(band(rule, name, b, "accept"))
+                m[f"{rkey}{bkey}Rej{word}"] = pct(band(rule, name, b, "reject"))
+
+    # Group-level contrasts.
+    def pfmt(value):
+        return "<0.001" if value < 0.001 else f"{value:.2f}"
+
+    for p, key in (("delta_corr", "Delta"), ("informative", "Sens"), ("strat_inf", "StratSens"),
+                   ("cost_weighted", "CostW"), ("cheapest", "Cheap"), ("hardest", "Hard")):
+        for b, word in ((50, "Fifty"), (100, "Hundred"), (200, "TwoHundred")):
+            ct = contrast(p, b)
+            m[f"Diff{key}{word}"] = signed(ct["group_diff"])
+            m[f"P{key}{word}"] = pfmt(ct["p"])
+            m[f"PHolm{key}{word}"] = pfmt(ct["p_holm"])
+    sig = [r for r in facts["contrasts_correct"] if r["p_holm"] < 0.05]
+    m["NumContrasts"] = len(facts["contrasts_correct"])
+    m["NumSigContrasts"] = len(sig)
+    m["NumGroupsAll"] = facts["contrasts_correct"][0]["n_groups"]
+
+    # Sequential audits.
+    for p, key in (("random", "Random"), ("delta_corr", "Delta"), ("informative", "Sens")):
+        for t, tkey in (("nominal", "Nom"), ("bonferroni", "Bonf")):
+            r = seq[(p, t)]
+            m[f"Seq{tkey}{key}Det"] = pct(r["detect"])
+            m[f"Seq{tkey}{key}FA"] = pct(r["false_accept"])
+            m[f"Seq{tkey}{key}TasksAll"] = money(r["tasks_all"])
+            m[f"Seq{tkey}{key}TasksHarm"] = money(r["tasks_harmful"])
+            m[f"Seq{tkey}{key}CostAll"] = money(r["cost_all"])
+            m[f"Seq{tkey}{key}CostHarm"] = money(r["cost_harmful"])
+        mt = matched[p]
+        m[f"Match{key}Budget"] = mt["fixed_budget"]
+        m[f"Match{key}Det"] = pct(mt["fixed_detect"])
+        m[f"Match{key}Cost"] = money(mt["fixed_cost_all"])
+        m[f"Match{key}FA"] = pct(mt["fixed_false_accept"])
+        m[f"Match{key}SavePct"] = pct(1 - mt["seq_cost_all"] / mt["fixed_cost_all"])
+        m[f"Match{key}SaveHarmPct"] = pct(1 - mt["seq_cost_harmful"] / mt["fixed_cost_all"])
+
+    # Random sampling: matched fixed audit from the exact detection curve.
+    ex = facts["seq_matched_random_exact"]
+    for threshold, key in (("bonferroni", "Exact"), ("bonferroni50", "ExactFifty")):
+        e = ex[threshold]
+        m[f"Match{key}Budget"] = e["fixed_budget"]
+        m[f"Match{key}Det"] = pct(e["fixed_detect"])
+        m[f"Match{key}Cost"] = money(e["fixed_cost"])
+        m[f"Match{key}SavePct"] = pct(1 - e["seq_cost_all"] / e["fixed_cost"])
+        m[f"Match{key}SaveHarmPct"] = pct(1 - e["seq_cost_harmful"] / e["fixed_cost"])
+
+    # Post-hoc schedule: look every 50 tasks (8 looks, Bonferroni z = 2.73).
+    r50 = seq[("random", "bonferroni50")]
+    m.update({
+        "SeqFiftyRandomDet": pct(r50["detect"]),
+        "SeqFiftyRandomFA": f"{r50['false_accept'] * 100:.1f}",
+        "SeqFiftyRandomTasksAll": money(r50["tasks_all"]),
+        "SeqFiftyRandomTasksHarm": money(r50["tasks_harmful"]),
+        "SeqFiftyRandomCostAll": money(r50["cost_all"]),
+        "SeqFiftyRandomCostHarm": money(r50["cost_harmful"]),
+    })
+    # Exact sequential false acceptance needs a decimal; it is not zero.
+    m["SeqBonfRandomFAOne"] = f"{seq[('random', 'bonferroni')]['false_accept'] * 100:.1f}"
+    m["SeqNomRandomFAOne"] = f"{seq[('random', 'nominal')]['false_accept'] * 100:.1f}"
+    m["MatchExactFA"] = f"{ex['bonferroni']['fixed_false_accept'] * 100:.1f}"
+
+    # Without the finite-population correction (random sampling, exact).
+    nofpc = facts["nofpc"]["detect"]
+    m.update({
+        "NoFpcFifty": pct(nofpc["50"]), "NoFpcTwoHundred": pct(nofpc["200"]),
+        "NoFpcFourHundred": pct(nofpc["400"]),
+        "NoFpcFAMax": pct(max(facts["nofpc"]["false_accept"].values())),
     })
 
-    # false alarms on neutral changes at fifty tasks
-    point50 = [facts["false_alarm_neutral_point"][p]["50"] for p in facts["policies"]]
-    ci50 = [facts["false_alarm_neutral"][p]["50"] for p in facts["policies"]]
-    macros["NeutralPointMinPct"] = pct(min(point50))
-    macros["NeutralPointMaxPct"] = pct(max(point50))
-    macros["NeutralCIMaxPct"] = pct(max(ci50))
+    # Repository-level declines against a shuffled null.
+    mk = facts["masking"]
+    m.update({
+        "MaskObserved": mk["observed"], "MaskNonNeg": mk["n_nonnegative"],
+        "MaskNullMean": f"{mk['null_mean']:.0f}", "MaskNullLo": f"{mk['null_lo']:.0f}",
+        "MaskNullHi": f"{mk['null_hi']:.0f}", "MaskP": f"{mk['p']:.3f}",
+        "MaskSmall": mk["one_or_two_tasks"],
+    })
 
-    seq_strict = {row["policy"]: row for row in facts.get("sequential_strict", [])}
-    if seq_strict:
-        macros.update({
-            "SeqStrictTasks": f"{seq_strict['informative']['mean_tasks']:.0f}",
-            "SeqStrictDetectPct": pct(seq_strict["informative"]["detect"]),
-            "SeqStrictCost": f"{seq_strict['informative']['cost_usd']:.0f}",
-            "SeqStrictDeltaTasks": f"{seq_strict['delta_corr']['mean_tasks']:.0f}",
-            "SeqStrictDeltaDetectPct": pct(seq_strict["delta_corr"]["detect"]),
-        })
+    # Detection-only contrasts (harmful comparisons, fewer groups).
+    det_rows = facts["contrasts_detect"]
+    m["DetContrastGroups"] = det_rows[0]["n_groups"]
+    m["DetContrastMinHolm"] = f"{min(r['p_holm'] for r in det_rows):.2f}"
+    for p, key in (("informative", "Sens"), ("delta_corr", "Delta")):
+        for b, word in ((50, "Fifty"), (200, "TwoHundred")):
+            row = next(r for r in det_rows if r["a"] == p and int(r["budget"]) == b)
+            m[f"DetDiff{key}{word}"] = signed(row["group_diff"])
 
-    # strata: acceptance of declines by band (both gates)
-    strata = pd.DataFrame(facts["strata"])
-    for rule in ("point", "ci"):
-        for band, name in (("inside", "Inside"), ("just", "Just")):
-            part = strata[(strata.rule == rule) & (strata.stratum == band)]
-            for budget, suffix in ((50, "Fifty"), (200, "TwoHundred")):
-                row = part[part.budget == budget]
-                key = f"{name}{'Point' if rule == 'point' else 'CI'}{suffix}"
-                macros[key] = pct(float(row.accept.iloc[0])) if len(row) else "0"
+    # Point-gate false alarms on all neutral comparisons (random sampling, exact).
+    m["PointNeutralRandomFifty"] = pct(P["neutral_alarm"]["random"]["50"])
 
-    # power with finite population correction, keyed by the true decline
-    power_names = {
-        0.02: "PowerTwoPp", 0.03: "PowerThreePp", 0.04: "PowerFourPp",
-        0.05: "PowerFivePp", 0.08: "PowerEightPp", 0.10: "PowerTenPp",
-    }
-    for decline, name in power_names.items():
-        row = next(r for r in facts["power"] if abs(r["decline"] - decline) < 1e-9)
-        macros[name] = f"{row['median_tasks']:.0f}"
+    # Projection.
+    for d, key in ((0.03, "Three"), (0.04, "Four"), (0.05, "Five"), (0.08, "Eight"),
+                   (0.10, "Ten"), (0.15, "Fifteen")):
+        m[f"Power{key}Pp"] = money(power[d]["median_tasks"])
 
-    # strict population check
-    strict = {f"{r['policy']}@{r['budget']}": r for r in facts.get("strict", [])}
-    if strict:
-        macros["StrictHarmCount"] = f"{strict['delta_corr@100']['n']}"
-        macros["StrictDeltaFifty"] = pct(strict["delta_corr@50"]["detect"])
-        macros["StrictRandomFifty"] = pct(strict["random@50"]["detect"])
+    # Dollar budgets.
+    for p, key in (("random", "Random"), ("cost_weighted", "CostW"), ("informative", "Sens"),
+                   ("delta_corr", "Delta"), ("cheapest", "Cheap")):
+        for b, word in (("10", "Ten"), ("50", "Fifty"), ("100", "Hundred")):
+            m[f"Usd{key}{word}"] = pct(U["detect"][p][b])
+            m[f"UsdTasks{key}{word}"] = money(U["tasks_all"][p][b])
 
-    lines = [
-        "% Generated by scripts/04_numbers.py -- do not edit by hand.",
-        "% Every measured number in the manuscript comes from this file.",
-        "",
-    ]
-    for name, value in macros.items():
-        lines.append(f"\\newcommand{{\\{name}}}{{{value}}}")
+    # Masking.
+    gh = facts["group_harm"]
+    m.update({
+        "MaskedCount": gh["n_masked"], "NonNegCount": gh["n_nonnegative"],
+        "MaskedSharePct": pct(gh["n_masked"] / gh["n_nonnegative"]),
+        "MaskedMedianPp": f"{abs(gh['median_worst_repo_delta_masked']) * 100:.0f}",
+    })
+
+    # Strict population.
+    s = facts["strict"]
+    m.update({
+        "StrictDeltaFifty": pct(s["delta_corr@50"]), "StrictDeltaTwoHundred": pct(s["delta_corr@200"]),
+        "StrictRandomFifty": pct(s["random@50"]), "StrictRandomTwoHundred": pct(s["random@200"]),
+    })
+
+    # Typical per-task standard deviation of the paired difference, and the
+    # resulting standard error of a 50-task random audit.
+    pairs = pd.read_csv(ROOT.parent / "data/corpus/pairs.csv")
+    flip = (pairs.n_gain + pairs.n_loss) / pairs.n_tasks
+    sd = float(((flip - pairs.delta_true ** 2).clip(lower=0)).mean() ** 0.5)
+    population = int(pairs.n_tasks.iloc[0])
+    se50 = sd / 50 ** 0.5 * ((population - 50) / (population - 1)) ** 0.5
+    m.update({"PairedSd": f"{sd:.2f}", "SeFiftyPp": f"{se50 * 100:.0f}",
+              "SeFiftyMarginRatio": f"{se50 / 0.02:.0f}"})
+
+    # Per-model-group spread at fifty tasks.
+    per_model = pd.DataFrame(ext["per_model"])
+    def group_rate(model: str, policy: str, budget: int) -> str:
+        row = per_model[(per_model.model == model) & (per_model.policy == policy)
+                        & (per_model.budget == budget)]
+        return pct(float(row.detect.iloc[0]))
+    m.update({
+        "GroupSonnetFourDelta": group_rate("claude-4-sonnet-20250514", "delta_corr", 50),
+        "GroupSonnetFourRandom": group_rate("claude-4-sonnet-20250514", "random", 50),
+        "GroupThreeFiveDelta": group_rate("claude-3-5-sonnet-20241022", "delta_corr", 50),
+        "GroupThreeFiveRandom": group_rate("claude-3-5-sonnet-20241022", "random", 50),
+        "GroupThreeFiveN": int(per_model[per_model.model == "claude-3-5-sonnet-20241022"].n.iloc[0]),
+        "GroupSonnetFourN": int(per_model[per_model.model == "claude-4-sonnet-20250514"].n.iloc[0]),
+    })
+
+    # Margin sweep ranges for random sampling.
+    sweep = pd.DataFrame(ext["margin_sweep"])
+    rand = sweep[sweep.policy == "random"]
+    for b, word in ((50, "Fifty"), (200, "TwoHundred")):
+        values = rand[rand.budget == b].detect
+        m[f"MarginRandom{word}Min"] = pct(float(values.min()))
+        m[f"MarginRandom{word}Max"] = pct(float(values.max()))
+
+    # Robustness.
+    m.update({
+        "TransferRho": f"{ext['transfer_mean']:.2f}",
+        "TransferMin": f"{ext['transfer_min']:.2f}",
+        "TransferMax": f"{ext['transfer_max']:.2f}",
+        "TransferLargest": f"{ext['transfer_largest_vs_rest']:.2f}",
+    })
+
+    # Lite.
+    lf = lite["flow"]
+    m.update({
+        "NumLitePairs": lite["n_pairs"], "NumLiteHarmful": lite["n_harmful"],
+        "NumLiteTasks": lite["n_tasks"], "NumLiteGroups": lite["n_groups"],
+        "NumLiteGroupsHarmful": lite["n_groups_harmful"],
+        "NumLiteNamed": lf["named"],
+        "LiteDetRandomFifty": pct(lite["detect"]["random"]["50"]),
+        "LiteDetRandomTwoHundred": pct(lite["detect"]["random"]["200"]),
+        "LiteDetDeltaFifty": pct(lite["detect"]["delta_corr"]["50"]),
+        "LiteDetSensFifty": pct(lite["detect"]["informative"]["50"]),
+        "LiteDetDeltaTwoHundred": pct(lite["detect"]["delta_corr"]["200"]),
+        "LiteCovRandomMin": pct(min(lite["coverage"]["random"][b] for b in ("25", "50", "100", "200"))),
+        "LiteCovRandomMax": pct(max(lite["coverage"]["random"][b] for b in ("25", "50", "100", "200"))),
+        "LiteCovSensMin": pct(min(lite["coverage"]["informative"][b] for b in ("25", "50", "100", "200"))),
+        "LiteSigContrasts": sum(1 for r in lite["contrasts_correct"] if r["p_holm"] < 0.05),
+        "LiteNumContrasts": len(lite["contrasts_correct"]),
+    })
+
+    lines = ["% Generated by scripts/04_numbers.py -- do not edit by hand.", ""]
+    lines += [f"\\newcommand{{\\{k}}}{{{v}}}" for k, v in m.items()]
     (PAPER / "preamble/numbers.tex").write_text("\n".join(lines) + "\n")
 
-    _policy_table(facts)
-    _strata_table(facts)
-    _power_table(facts)
+    _policy_grid(facts)
+    _strata_table(strata)
     _sequential_table(facts)
     _usd_table(facts)
     _threeway_table(facts)
-    print(f"wrote {PAPER / 'preamble/numbers.tex'} and tables")
+    _lite_table(facts)
+    print(f"wrote {len(m)} macros and tables")
     return 0
 
 
-def _policy_table(facts: dict) -> None:
-    budgets = [25, 50, 100, 200]
-    head = " & ".join(rf"\multicolumn{{2}}{{c}}{{{b} tasks}}" for b in budgets)
+def _policy_grid(facts: dict) -> None:
+    T = facts["tasks"]["ci"]
     lines = [
-        r"\begin{tabular}{l" + "rr" * len(budgets) + "}",
+        r"\begin{tabular}{l rrrr r rr rr r}",
         r"\toprule",
-        rf" & {head} \\",
-        r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}",
-        r"Policy & D & FA & D & FA & D & FA & D & FA \\",
+        r" & \multicolumn{4}{c}{Harmful rejected (\%)} & FA (\%) & \multicolumn{2}{c}{Correct (\%)}"
+        r" & \multicolumn{2}{c}{Coverage (\%)} & Inflation \\",
+        r"\cmidrule(lr){2-5}\cmidrule(lr){6-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}\cmidrule(lr){11-11}",
+        r"Policy & 25 & 50 & 100 & 200 & 50 & 50 & 200 & 50 & 200 & 50 \\",
         r"\midrule",
     ]
-    for key, name in POLICY_NAMES.items():
-        cells = []
-        for b in budgets:
-            cells.append(f"{facts['detect'][key][str(b)] * 100:.0f}")
-            cells.append(f"{facts['false_accept'][key][str(b)] * 100:.0f}")
-        lines.append(f"{name} & " + " & ".join(cells) + r" \\")
+    for key in ORDER:
+        cells = [pct(T["detect"][key][b]) for b in ("25", "50", "100", "200")]
+        cells.append(pct(T["false_accept"][key]["50"]))
+        cells += [pct(T["correct"][key][b]) for b in ("50", "200")]
+        cells += [pct(T["coverage"][key][b]) for b in ("50", "200")]
+        ratio = T["ratio_harmful"][key]["50"]
+        cells.append(f"{ratio:.1f}$\\times$")
+        lines.append(f"{NAMES[key]} & " + " & ".join(cells) + r" \\")
+        if key == "stratified":
+            lines.append(r"\midrule")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (PAPER / "tables/policy-grid.tex").write_text("\n".join(lines) + "\n")
+    (TABLES / "policy-grid.tex").write_text("\n".join(lines) + "\n")
 
 
-def _strata_table(facts: dict) -> None:
-    strata = pd.DataFrame(facts["strata"])
-    budgets = [50, 100, 200, 400]
-    counts = (
-        strata[(strata.rule == "ci") & (strata.budget == 50)]
-        .set_index("stratum")["n_cases"].to_dict()
-    )
-    labels = {
-        "inside": rf"$\le 2$\,pp ({counts.get('inside', 0)})",
-        "just": rf"$2$--$5$\,pp ({counts.get('just', 0)})",
-        "clearly": rf"$5$--$10$\,pp ({counts.get('clearly', 0)})",
-        "large": rf"$>10$\,pp ({counts.get('large', 0)})",
-    }
+def _strata_table(strata: pd.DataFrame) -> None:
+    labels = {"inside": r"$<2$\,pp (tolerated)", "just": r"2--5\,pp",
+              "clearly": r"5--10\,pp", "large": r"$\ge 10$\,pp"}
+    counts = strata[strata.budget == 50].drop_duplicates("band").set_index("band")["n_cases"]
     lines = [
-        r"\begin{tabular}{lrrrrrrrr}",
+        r"\begin{tabular}{lrrrrrr}",
         r"\toprule",
-        r" & \multicolumn{4}{c}{Point gate: accepted (\%)} & \multicolumn{4}{c}{Interval gate: accepted (\%)} \\",
-        r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}",
-        "Decline & " + " & ".join(f"{b}" for b in budgets) + " & "
-        + " & ".join(f"{b}" for b in budgets) + r" \\",
+        r" & \multicolumn{3}{c}{Point gate} & \multicolumn{3}{c}{Interval gate} \\",
+        r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+        r"Decline ($n$) & 50 & 200 & 400 & 50 & 200 & 400 \\",
         r"\midrule",
+        r"\multicolumn{7}{l}{\emph{Accepted (\%)}} \\",
     ]
-    for key in ("inside", "just", "clearly", "large"):
-        cells = []
-        for rule in ("point", "ci"):
-            part = strata[(strata.rule == rule) & (strata.stratum == key)]
-            for b in budgets:
-                row = part[part.budget == b]
-                cells.append(f"{float(row['accept'].iloc[0]) * 100:.0f}" if len(row) else "--")
-        lines.append(f"{labels[key]} & " + " & ".join(cells) + r" \\")
+    for metric in ("accept", "reject"):
+        if metric == "reject":
+            lines.append(r"\multicolumn{7}{l}{\emph{Rejected (\%)}} \\")
+        for name in ("inside", "just", "clearly", "large"):
+            cells = []
+            for rule in ("point", "ci"):
+                for b in (50, 200, 400):
+                    row = strata[(strata.rule == rule) & (strata.band == name) & (strata.budget == b)]
+                    cells.append(pct(float(row[metric].iloc[0])))
+            lines.append(f"{labels[name]} ({int(counts[name])}) & " + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (PAPER / "tables/strata.tex").write_text("\n".join(lines) + "\n")
-
-
-def _power_table(facts: dict) -> None:
-    lines = [
-        r"\begin{tabular}{lrrr}",
-        r"\toprule",
-        r"True decline & Beyond margin & Median tasks & Share of suite \\",
-        r"\midrule",
-    ]
-    total = facts["corpus"]["n_tasks"]
-    for row in facts["power"]:
-        share = "--" if row["share_detectable"] == 0 else f"{row['median_tasks'] / total * 100:.0f}\\%"
-        lines.append(
-            f"{row['decline'] * 100:.0f}\\,pp & {row['distance'] * 100:.0f}\\,pp & "
-            f"{row['median_tasks']:.0f} & {share} \\\\"
-        )
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    (PAPER / "tables/power.tex").write_text("\n".join(lines) + "\n")
+    (TABLES / "strata.tex").write_text("\n".join(lines) + "\n")
 
 
 def _sequential_table(facts: dict) -> None:
-    order = ["random", "stratified", "informative", "delta_corr", "strat_inf",
-             "neyman", "cheapest", "priciest", "hardest"]
-    rows = {row["policy"]: row for row in facts["sequential"]}
+    seq = {(r["policy"], r["threshold"]): r for r in facts["sequential"]}
+    matched_all = {(r["policy"], r["threshold"]): r for r in facts["seq_matched"]}
+    matched = {p: r for (p, t), r in matched_all.items() if t == "bonferroni"}
     lines = [
-        r"\begin{tabular}{lrrrrr}",
+        r"\begin{tabular}{l rr rr rr}",
         r"\toprule",
-        r"Policy & Mean & Median & Det.\ (\%) & FA\ (\%) & Cost \\",
+        r" & \multicolumn{2}{c}{Harmful (\%)} & \multicolumn{2}{c}{Mean tasks} & \multicolumn{2}{c}{Mean cost (\$)} \\",
+        r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}",
+        r"Policy & Rej. & Acc. & all & harm. & all & harm. \\",
         r"\midrule",
     ]
-    for key in order:
-        row = rows[key]
+    for threshold, title in (("nominal", "Every 5 tasks, nominal ($z=1.96$)"),
+                             ("bonferroni", "Every 5 tasks, Bonferroni over 80 looks ($z=3.42$)"),
+                             ("bonferroni50", "Every 50 tasks, Bonferroni over 8 looks ($z=2.73$), post hoc")):
+        lines.append(rf"\multicolumn{{7}}{{l}}{{\emph{{{title}}}}} \\")
+        for key in ("random", "stratified", "cost_weighted", "informative", "delta_corr"):
+            r = seq[(key, threshold)]
+            lines.append(
+                f"{NAMES[key]} & {pct(r['detect'])} & {r['false_accept'] * 100:.1f} & "
+                f"{money(r['tasks_all'])} & {money(r['tasks_harmful'])} & "
+                f"{money(r['cost_all'])} & {money(r['cost_harmful'])} \\\\"
+            )
+    lines.append(r"\midrule")
+    lines.append(r"\multicolumn{7}{l}{\emph{Smallest fixed budget reaching the 80-look detection}} \\")
+    # Random sampling uses its exact curve on a 5-task grid; the other
+    # policies use the budget grid of the replay.
+    exact = facts["seq_matched_random_exact"]["bonferroni"]
+    for key in ("random", "stratified", "cost_weighted", "informative", "delta_corr"):
+        mt = matched[key]
+        budget, det, fa, cost = (mt["fixed_budget"], mt["fixed_detect"],
+                                 mt["fixed_false_accept"], mt["fixed_cost_all"])
+        if key == "random":
+            budget, det, fa, cost = (exact["fixed_budget"], exact["fixed_detect"],
+                                     exact["fixed_false_accept"], exact["fixed_cost"])
         lines.append(
-            f"{POLICY_NAMES[key]} & {row['mean_tasks']:.0f} & {row['median_tasks']:.0f} & "
-            f"{row['detect'] * 100:.0f} & {row['false_accept'] * 100:.0f} & "
-            f"\\${row['cost_usd']:.0f} \\\\"
+            f"{NAMES[key]} ({budget}) & {pct(det)} & {fa * 100:.1f} & {budget} & {budget} & "
+            f"{money(cost)} & {money(cost)} \\\\"
         )
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (PAPER / "tables/sequential.tex").write_text("\n".join(lines) + "\n")
-
-
-def _threeway_table(facts: dict) -> None:
-    """Full verdict distribution by truth class at fifty tasks."""
-    order = ["random", "stratified", "informative", "delta_corr", "strat_inf",
-             "neyman", "cheapest", "priciest", "hardest"]
-    lines = [
-        r"\begin{tabular}{lrrrrr}",
-        r"\toprule",
-        r" & \multicolumn{3}{c}{Harmful changes} & \multicolumn{2}{c}{Useful changes} \\",
-        r"\cmidrule(lr){2-4}\cmidrule(lr){5-6}",
-        r"Policy & Detect & Accept & Hold & Accept & Hold \\",
-        r"\midrule",
-    ]
-    b = "50"
-    for key in order:
-        accept_useful = 1 - facts["false_reject"][key][b] - facts["inconclusive_useful"][key][b]
-        lines.append(
-            f"{POLICY_NAMES[key]} & {facts['detect'][key][b]*100:.0f} & "
-            f"{facts['false_accept'][key][b]*100:.0f} & "
-            f"{facts['harm_inconclusive'][key][b]*100:.0f} & "
-            f"{accept_useful*100:.0f} & "
-            f"{facts['inconclusive_useful'][key][b]*100:.0f} \\\\"
-        )
-    lines += [r"\bottomrule", r"\end{tabular}"]
-    (PAPER / "tables/threeway.tex").write_text("\n".join(lines) + "\n")
+    (TABLES / "sequential.tex").write_text("\n".join(lines) + "\n")
 
 
 def _usd_table(facts: dict) -> None:
-    budgets = [str(int(b)) for b in facts["usd_budgets"]]
+    U = facts["usd"]
+    budgets = [str(b) for b in facts["usd_budgets"]]
     lines = [
         r"\begin{tabular}{l" + "r" * len(budgets) + "}",
         r"\toprule",
         r"Policy & " + " & ".join(r"\$" + b for b in budgets) + r" \\",
         r"\midrule",
     ]
-    for key, name in POLICY_NAMES.items():
-        cells = [f"{facts['detect_usd'][key][b] * 100:.0f}" for b in budgets]
-        lines.append(f"{name} & " + " & ".join(cells) + r" \\")
+    for key in ORDER:
+        cells = [pct(U["detect"][key][b]) for b in budgets]
+        lines.append(f"{NAMES[key]} & " + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
-    (PAPER / "tables/usd-grid.tex").write_text("\n".join(lines) + "\n")
+    (TABLES / "usd-grid.tex").write_text("\n".join(lines) + "\n")
+
+
+def _threeway_table(facts: dict) -> None:
+    T = facts["tasks"]["ci"]
+    lines = [
+        r"\begin{tabular}{lrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{3}{c}{Harmful} & \multicolumn{2}{c}{Useful} \\",
+        r"\cmidrule(lr){2-4}\cmidrule(lr){5-6}",
+        r"Policy & Rej. & Acc. & Hold & Acc. & Hold \\",
+        r"\midrule",
+    ]
+    for key in ORDER:
+        lines.append(
+            f"{NAMES[key]} & {pct(T['detect'][key]['50'])} & {pct(T['false_accept'][key]['50'])} & "
+            f"{pct(T['harm_hold'][key]['50'])} & {pct(T['useful_accept'][key]['50'])} & "
+            f"{pct(T['useful_hold'][key]['50'])} \\\\"
+        )
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (TABLES / "threeway.tex").write_text("\n".join(lines) + "\n")
+
+
+def _lite_table(facts: dict) -> None:
+    L = facts["lite"]
+    lines = [
+        r"\begin{tabular}{lrrrrr}",
+        r"\toprule",
+        r" & \multicolumn{3}{c}{Harmful rejected (\%)} & \multicolumn{2}{c}{Coverage (\%)} \\",
+        r"\cmidrule(lr){2-4}\cmidrule(lr){5-6}",
+        r"Policy & 50 & 100 & 200 & 50 & 200 \\",
+        r"\midrule",
+    ]
+    for key in ("random", "stratified", "cost_weighted", "informative", "delta_corr", "cheapest"):
+        cells = [pct(L["detect"][key][b]) for b in ("50", "100", "200")]
+        cells += [pct(L["coverage"][key][b]) for b in ("50", "200")]
+        lines.append(f"{NAMES[key]} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (TABLES / "lite.tex").write_text("\n".join(lines) + "\n")
 
 
 if __name__ == "__main__":

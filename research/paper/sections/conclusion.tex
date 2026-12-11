@@ -1,34 +1,29 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-A harness audit is a statistical test with a price. We measured that
-price-performance curve on \NumPairs{} historical same-model comparisons from a
-public archive, with the full-suite effect of each comparison as ground truth.
+A harness audit is a statistical decision with a price. We replayed \NumPairs{}
+historical same-model comparisons, with the recorded full-suite effect as ground
+truth, to measure how that decision behaves under nine selection policies and two
+decision rules.
 
-Cheap audits are not only noisy, they are permissive. At a fifth of the suite
-the best policy detects two thirds of harmful changes at 200 tasks, and no
-budget in our grid reaches 90\%. A point-estimate gate turns that uncertainty
-into acceptance at a rate that does not improve with more data: it accepts a
-third to a half of declines just beyond the margin at every budget we test.
-Selection helps, but modestly and unevenly. Ranking by sensitivity is the
-better strategy at large budgets, cost-aware allocation is the most consistent
-across budgets, repository stratification does nothing, and cheapest-first is
-the worst policy under matched rollouts. The suite also sets a floor. Establishing that a decline exceeds the margin
-needs \PowerThreePp{} of the \NumTasks{} tasks for a three-point decline, and a
-decline at the margin cannot be resolved at all, so small regressions are out of
-reach for a cheap audit.
+Three results stand out. First, an audit built on random sampling and a paired
+interval is safe but slow to decide: it accepts at most \RandomFAMax\% of
+harmful changes, and rejects \DetRandomFifty\% of them at 50 tasks and
+\DetRandomTwoHundred\% at 200. Second, a point estimate is not a safe
+substitute: near the margin it accepts harmful changes and rejects changes
+inside the margin, and both errors remain common even at 400 tasks. Third, ranking tasks by sensitivity raises the rejection rate by
+inflating the measured effect; its intervals lose calibration, and once each
+model group counts once, its advantage over random sampling disappears.
 
-The practical recipe is a fixed-budget audit that ranks tasks by sensitivity or
-information per dollar and treats an interval crossing the margin as a hold
-rather than a pass. Stopping early is tempting, and an uncorrected sequential
-rule appears to detect \SeqDetectPct\% of harmful changes at a fifth of the
-suite, but once the threshold is corrected for repeated looks that advantage
-disappears. A gate is a useful filter, not a certificate, and calling it one
-would be the same mistake as trusting a point estimate.
-
-Two follow-ups would extend this work: a corpus of fine-grained edits to a
-single harness, which would cover the one- and two-point regime where harness
-maintenance actually happens, and benchmarks whose resolution matches the
-decisions they support. The corpus builder, simulation, analysis, and figure
-sources are released and require no model access to reproduce every number in
-this paper.
+The design that worked best in our grid is the simplest one to justify: sample at
+random, gate on a paired interval with a finite-population correction, and stop
+sequentially at a Bonferroni-corrected threshold. It rejected
+\SeqBonfRandomDet\% of harmful changes and accepted \SeqBonfRandomFAOne\%. Its
+saving over a fixed audit with the same detection was \MatchExactSavePct\% on
+average but \MatchExactSaveHarmPct\% on harmful changes, so it pays off by
+clearing harmless changes early, not by catching harmful ones sooner. Three
+extensions would test these results where they matter most: a corpus of small
+edits to a single harness with repeated runs, a prospective test of coarser look
+schedules, and sequential procedures built on confidence sequences for sampling
+without replacement. The corpus builder, replay, and analysis regenerate every
+number in this paper without model access.

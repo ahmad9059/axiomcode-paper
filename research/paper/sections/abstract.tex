@@ -1,25 +1,25 @@
-Coding-agent harnesses are changed continuously, and each change needs the same
-question answered: did it make the agent worse? A full audit on SWE-bench
-Verified runs \NumTasks{} tasks twice per change and costs about
-\$\FullSuiteCost{} at measured prices, so teams audit on a subset. This paper
-measures how small that subset can be.
+Coding-agent harnesses change often, and each change raises the same question:
+did it make the agent worse? A full audit on SWE-bench Verified runs
+\NumTasks{} tasks twice and costs about \$\FullSuiteCost{} at reference prices
+and hours of wall-clock time, so teams audit a sample. We replay \NumPairs{}
+historical same-model comparisons from the public SWE-bench archive, using each
+comparison's recorded full-suite effect as ground truth, and compare nine
+task-selection policies and two decision rules at matched budgets.
 
-We replay \NumPairs{} historical same-model system comparisons from
-\NumSystems{} archived systems. Two submissions on the same model but
-different scaffolds form a before/after comparison, and the archive records the
-full-suite outcome that serves as ground truth. Nine selection policies and two
-decision rules are compared at matched budgets. Task statistics are computed
-from updates that share no system with the one being judged, and the analysis
-treats the suite as a finite population.
-
-At \NumFifty{} paired rollouts the best policy detects
-\DetBestFiftyPct\% of the \NumHarmful{} harmful changes and random sampling
-\DetRandomFiftyPct\%. At 200 tasks the best reaches \DetDeltaCorrTwoHundredPct\%,
-and no fixed budget in our grid exceeds \DetBestFourHundredPct\% even at 80\% of
-the suite. A point-estimate gate accepts \JustPointFifty\% of declines just beyond the
-margin at fifty tasks and \JustPointTwoHundred\% at 200, and more data does not
-reduce that rate; an interval gate holds instead. Establishing that a decline exceeds the margin by one point needs
-\PowerThreePp{} of the \NumTasks{} tasks, and a decline exactly at the margin
-cannot be resolved by any sample. A sequential,
-sensitivity-ranked audit reaches \SeqDetectPct\% of harmful changes at a mean of
-\SeqTasks{} tasks and \$\SeqCost.
+Under uniform random sampling, a paired interval with a finite-population
+correction keeps its nominal 95\% coverage and accepts at most \RandomFAMax\%
+of harmful changes. It rejects only \DetRandomFifty\% of them at 50 tasks and
+\DetRandomTwoHundred\% at 200, and holds nearly all the rest. A point-estimate
+gate accepts \PointFARandomFifty\% of harmful changes at 50 tasks and rejects
+\PointNeutralRandomFifty\% of changes whose effect lies within the margin.
+Policies that rank tasks by sensitivity reject more harmful changes at small
+budgets, but they inflate the measured decline by a median
+\RankedRatioMin--\RankedRatioMax$\times$ and their intervals cover the suite
+effect only \RankedCovMin--\RankedCovMax\% of the time; at the level of model
+groups, none beats random sampling after correcting for multiple comparisons. Sequential random sampling with a Bonferroni-corrected interval
+rejects \SeqBonfRandomDet\% of harmful changes and accepts
+\SeqBonfRandomFAOne\%. Averaged over all comparisons it costs
+\MatchExactSavePct\% less than a fixed audit with the same detection, but on
+harmful changes alone the saving is \MatchExactSaveHarmPct\%. Random-sampling
+probabilities are computed exactly. The corpus builder, replay, and analysis are
+released.

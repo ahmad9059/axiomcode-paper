@@ -1,65 +1,55 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{Practice.} Four rules follow. Budget in the unit you pay in:
-expensive tasks cost observations under a task budget and should be weighted by
-information per dollar under a monetary one. Rank tasks by sensitivity or by information per dollar, and read the resulting
-verdict as a heuristic rather than a certificate. Treat a hold as a block and measure how often it fires, since at
-fifty tasks the best policy holds on about two thirds of harmful changes and one in
-three useful ones. And do not promise what the suite cannot deliver: establishing a
-three-point decline needs 97\% of the suite, and a decline at the margin cannot
-be resolved at any sample size.
+\paragraph{What a team should do.} Four practices follow from the results.
+\emph{Sample at random}, or stratified at random, so that the interval means
+what it says; ranked subsets are useful as smoke tests but should not be read as
+estimates of the suite effect. \emph{Use a paired interval and treat a hold as a
+block}, and track the hold rate, since at 50 tasks the gate holds on
+\UsefulHoldRandomFifty\% of useful changes. \emph{Stop sequentially with a
+corrected threshold}, and expect the saving to come from harmless changes: in
+our corpus the sequential audit cost \MatchExactSavePct\% less on average than a
+fixed random audit with the same detection, but only \MatchExactSaveHarmPct\%
+less on harmful changes. A team whose changes are mostly harmless gains the
+most; fewer looks need a smaller correction, and a coarser schedule did better
+in a post-hoc check. \emph{Match the budget to the decline you must catch}:
+under random sampling, the projection for catching a 10\,pp decline with 80\%
+probability is about \PowerTenPp{} tasks, while a decline one point past the
+margin needs most of the suite.
 
-\Cref{tab:recommend} turns the results into a budget guide. Read it as the
-resolution of the instrument. A team that spends on 25 rollouts cannot certify
-a change; a team that needs to catch a five-point decline should budget about
-386 tasks, and one that needs to resolve declines just beyond the margin is
-running the suite.
+\paragraph{Why small audits fail.} The obstacle is the variance of the paired
+difference, not of the resolve rate. With \FlipRatePct\% of tasks flipping, the
+paired difference has a standard deviation of about \PairedSd, so the standard
+error of a 50-task random audit is about \SeFiftyPp\ points, roughly
+\SeFiftyMarginRatio{} times the margin. A selection policy can lower that error
+only by finding tasks that flip, and doing so changes what is being estimated.
 
-\begin{table}[t]
-  \centering
-  \small
-  \input{tables/recommend}
-  \caption{What a given budget can certify. Columns are detection rates for
-  declines beyond the margin, interval gate, averaged over policies.}
-  \Description{Table mapping budget in rollouts and dollars to detection rates
-  by regression size.}
-  \label{tab:recommend}
-\end{table}
-
-\paragraph{Why small audits fail.} The variance that defeats a small audit is
-the variance of the paired difference, not of the resolve rate. With a
-\FlipRatePct\% flip rate the paired difference has a standard deviation near
-0.3, so the standard error at fifty tasks is about four points, twice the
-effect being measured. Selection helps only when it finds tasks with a high
-probability of flipping, which is why sensitivity ranking works and repository
-stratification does not. No selection helps below the resolution of the suite,
-because the limiting factor is the effect size relative to the noise.
-
-\paragraph{Relation to prior work.} Our DeltaSelect-style policy approximates
-\citet{conn2026deltaselect} and is among the strongest selectors at large
-budgets, which is consistent with their claim that a correlated subset tracks
-full-suite performance. \citet{xu2026harnesslens} reach a compatible
-conclusion about behaviour-aware verification; we add the error-rate view and
-show that the gain does not survive a small true effect.
-\citet{zhao2026beyondprompts} report reliability next to average lift, and our
-per-update detection probabilities are the same idea applied to the accept
-decision. The low recall of predicted regressions reported by
-\citet{lin2026ahe} has a simple explanation in \cref{tab:strata}: below the
-margin, prediction is not the bottleneck, measurement is.
+\paragraph{Relation to prior work.} Subset-selection studies report small
+estimation errors for a single system's score: a median below 5\% for a 10\%
+trajectory-aware subset \citep{ayyad2026trajectory}, and 0.8\,pp for one agent
+on 100 SWE-bench Verified tasks \citep{asgari2026blackbox}. A harness audit asks
+a harder question, whether the \emph{difference} between two systems lies beyond
+a 2\,pp margin, with an interval to say how sure it is. Our ranked policies
+estimate that difference with inflation and poor coverage; whether
+trajectory-aware or category-partition subsets avoid this is open, and the
+replay can test it. Our DeltaSelect-style policy keeps only the correlation
+ranking of \citet{conn2026deltaselect}; the published method also calibrates
+per-task scores, and a faithful reproduction may behave differently.
+\citet{xu2026harnesslens} and \citet{zhao2026beyondprompts} evaluate how
+reliable a selected harness is; we evaluate the audit that decides whether to
+ship it. \citet{arviv2026stop} show that stopping rules save evaluation effort;
+our Bonferroni schedule is a conservative version, and a confidence sequence for
+sampling without replacement \citep{waudbysmith2020cs} would likely stop earlier.
 
 \paragraph{Benchmark design.} A 500-task suite with a \FlipRatePct\% flip rate
-resolves a three-point decline only with 97\% of the suite and a five-point
-decline with 77\%. Evaluating harness edits at the granularity at which they are made
-therefore needs more tasks, repeated runs per task, or task sets targeted at
-the behaviour a change touches. Reporting a confidence interval next to every
-harness comparison would make that resolution visible; reporting only a resolve
-rate hides it.
+cannot cheaply resolve declines close to a 2\,pp margin. Evaluating harness
+edits at that granularity needs more tasks, repeated runs per task, or task sets
+aimed at the behaviour a change touches. Reporting an interval next to every
+harness comparison would make the resolution of a benchmark visible.
 
-\paragraph{Cost.} A full audit is about \$\FullSuiteCost. A corrected sequential
-audit costs about \$\SeqStrictCost for \SeqStrictDetectPct\% detection, which is
-not cheaper than a fixed 200-task audit in any way that matters. The gap
-between a cheap audit and a decisive one is tens of dollars per change. Teams sample for
-latency and infrastructure reasons rather than model spend, and the results
-suggest that auditing 5\% of the suite is close to not auditing at all, while
-auditing a fifth to a half buys most of what the suite can give.
+\paragraph{Cost.} At reference prices a full audit costs about
+\$\FullSuiteCost{} and a corrected sequential random audit about
+\$\SeqBonfRandomCostAll{} on average, or \$\SeqBonfRandomCostHarm{} on a harmful
+change. The dollar difference per change is modest; the larger costs are
+wall-clock time, which a sequential audit shortens only when it stops early, and
+the infrastructure to run hundreds of graded rollouts per change.

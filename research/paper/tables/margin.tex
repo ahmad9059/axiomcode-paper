@@ -1,10 +1,12 @@
-\begin{tabular}{lrrrr}
+\begin{tabular}{lr rrr rrr}
 \toprule
-Margin $\delta$ & 25 & 50 & 100 & 200 \\
+ & & \multicolumn{3}{c}{Random} & \multicolumn{3}{c}{DeltaSelect-style} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Margin & Harmful & 50 & 200 & 400 & 50 & 200 & 400 \\
 \midrule
-1\,pp & 12 & 27 & 54 & 77 \\
-2\,pp & 14 & 27 & 50 & 68 \\
-3\,pp & 18 & 29 & 53 & 76 \\
-5\,pp & 15 & 31 & 46 & 69 \\
+1\,pp & 26 & 20 & 46 & 66 & 27 & 77 & 69 \\
+2\,pp & 22 & 19 & 45 & 66 & 27 & 68 & 73 \\
+3\,pp & 17 & 22 & 48 & 75 & 35 & 76 & 82 \\
+5\,pp & 13 & 17 & 41 & 67 & 31 & 69 & 69 \\
 \bottomrule
 \end{tabular}

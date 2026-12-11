@@ -68,3 +68,6 @@ venv/
 
 # local, never-committed files
 .env
+# private planning brief and raw review text (summarised in research/docs/)
+/research/info.md
+/research/feedback.md

@@ -1,239 +1,442 @@
-"""Aggregation and uncertainty for the audit simulation.
+"""Aggregation and uncertainty for the audit replay.
 
-The unit of analysis is the update. A stochastic policy is repeated, and the
-quantity of interest is the probability that a *single* audit with a given
-budget reaches the right verdict, estimated as the mean over repetitions. We do
-not take a majority vote across repetitions: that would describe a twenty-audit
-ensemble, which costs twenty times as much and is not the procedure a team
-runs.
+The unit of analysis is the comparison. Each stochastic policy is repeated, and
+the quantity of interest is the probability that a *single* audit reaches a
+verdict, estimated as the mean over repetitions.
 
-Intervals bootstrap over updates, because updates are the independent-ish case.
+Comparisons share systems and cluster into model groups, so policy contrasts are
+tested at the group level: an exact sign-flip test on group means, in which each
+model group counts once, with Holm adjustment over a declared family of
+contrasts. Leave-one-group-out ranges show whether one group drives a contrast.
 """
 
 from __future__ import annotations
 
+from fractions import Fraction
+from itertools import product
+
 import numpy as np
 import pandas as pd
-from scipy import stats
 
-DECISION_LABELS = ("accept", "reject", "inconclusive")
+from .decision import as_fraction, required_n
+
+BANDS = ("inside", "just", "clearly", "large")
+BAND_LABELS = {
+    "inside": r"$<2$\,pp",
+    "just": r"2--5\,pp",
+    "clearly": r"5--10\,pp",
+    "large": r"$\ge 10$\,pp",
+}
 
 
-def label_updates(pairs: pd.DataFrame, margin: float = 0.02) -> pd.DataFrame:
-    """Classify updates by their audited full-suite effect.
+def label_frame(pairs: pd.DataFrame, margin: float = 0.02) -> pd.DataFrame:
+    """Exact labels and decline bands from integer counts.
 
-    Harmful means the recorded effect is at most minus the margin. We do not add
-    a second significance filter: requiring an interval to exclude zero removes
-    small regressions, which are exactly the cases an audit is most likely to
-    miss. The ``label_strict`` column keeps that stricter population for a
-    sensitivity check.
+    harmful: Delta <= -margin; useful: Delta >= +margin; neutral otherwise.
+    Bands describe declines: inside (0 < decline < margin), just
+    (margin <= decline < 5 pp), clearly (5 to 10 pp), large (>= 10 pp).
     """
-    out = pairs.copy()
-    out["label"] = np.where(
-        out.delta_true <= -margin, "harmful",
-        np.where(out.delta_true >= margin, "useful", "neutral"),
-    )
-    out["label_strict"] = np.where(
-        (out.delta_hi < 0) & (out.delta_true <= -margin), "harmful",
-        np.where((out.delta_lo > 0) & (out.delta_true >= margin), "useful", "neutral"),
-    )
-    return out
-
-
-def attach_labels(runs: pd.DataFrame, pairs: pd.DataFrame, margin: float) -> pd.DataFrame:
-    labels = label_updates(pairs, margin)[["pair_id", "label", "label_strict"]]
-    return runs.merge(labels, on="pair_id", how="left")
-
-
-def summarize(
-    runs: pd.DataFrame,
-    pairs: pd.DataFrame,
-    margin: float = 0.02,
-    n_boot: int = 2000,
-    seed: int = 7,
-) -> pd.DataFrame:
-    """Per (unit, budget, policy, rule): verdict probabilities by truth class."""
-    frame = attach_labels(runs, pairs, margin)
-    keys = ["budget_unit", "budget", "policy", "rule", "pair_id"]
-    for name in DECISION_LABELS:
-        frame[name] = (frame.decision == name).astype(float)
-
-    per_pair = frame.groupby(keys, as_index=False).agg(
-        detect=("reject", "mean"),
-        accept=("accept", "mean"),
-        inconclusive=("inconclusive", "mean"),
-        cost=("cost_usd", "mean"),
-        n_tasks=("n_tasks", "mean"),
-        label=("label", "first"),
-        label_strict=("label_strict", "first"),
-        delta_true=("delta_true", "first"),
-        model=("model", "first"),
-    )
-
-    rng = np.random.default_rng(seed)
+    m = as_fraction(margin)
     rows = []
-    for key, group in per_pair.groupby(["budget_unit", "budget", "policy", "rule"]):
-        unit, budget, policy, rule = key
-        harmful = group[group.label == "harmful"]
-        useful = group[group.label == "useful"]
-        neutral = group[group.label == "neutral"]
-        row = {
-            "budget_unit": unit,
-            "budget": budget,
-            "policy": policy,
-            "rule": rule,
-            "n_harmful": int(len(harmful)),
-            "n_useful": int(len(useful)),
-            "n_neutral": int(len(neutral)),
-            "n_tasks": float(group.n_tasks.mean()),
-            "cost_usd": float(group.cost.mean()),
-            "detect": float(harmful.detect.mean()) if len(harmful) else np.nan,
-            "false_accept": float(harmful.accept.mean()) if len(harmful) else np.nan,
-            "harm_inconclusive": float(harmful.inconclusive.mean()) if len(harmful) else np.nan,
-            "false_reject": float(useful.detect.mean()) if len(useful) else np.nan,
-            "accept_useful": float(useful.accept.mean()) if len(useful) else np.nan,
-            "inconclusive_useful": float(useful.inconclusive.mean()) if len(useful) else np.nan,
-            "false_alarm_neutral": float(neutral.detect.mean()) if len(neutral) else np.nan,
-            "decisive": float((group.detect + group.accept).mean()),
-        }
-        row["detect_lo"], row["detect_hi"] = _boot_mean(
-            harmful.detect.to_numpy(), rng, n_boot
-        )
-        row["false_reject_lo"], row["false_reject_hi"] = _boot_mean(
-            useful.detect.to_numpy(), rng, n_boot
-        )
-        rows.append(row)
+    for r in pairs.itertuples():
+        delta = Fraction(int(r.net), int(r.n_tasks))
+        label = "harmful" if delta <= -m else ("useful" if delta >= m else "neutral")
+        decline = -delta
+        if decline <= 0:
+            band = "none"
+        elif decline < m:
+            band = "inside"
+        elif decline < Fraction(5, 100):
+            band = "just"
+        elif decline < Fraction(10, 100):
+            band = "clearly"
+        else:
+            band = "large"
+        strict = "harmful" if (label == "harmful" and r.delta_hi < 0) else (
+            "useful" if (label == "useful" and r.delta_lo > 0) else "neutral")
+        rows.append({
+            "pair_id": r.pair_id,
+            "model": r.model,
+            "label": label,
+            "label_strict": strict,
+            "band": band,
+            "delta_true": float(delta),
+        })
     return pd.DataFrame(rows)
 
 
-def _boot_mean(values: np.ndarray, rng: np.random.Generator, n_boot: int) -> tuple[float, float]:
-    if len(values) == 0:
-        return (float("nan"), float("nan"))
-    idx = rng.integers(0, len(values), size=(n_boot, len(values)))
-    draws = values[idx].mean(axis=1)
-    return (float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5)))
+def per_pair(runs: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
+    """Verdict probabilities per (unit, budget, policy, rule, comparison)."""
+    work = runs[["budget_unit", "budget", "policy", "rule", "pair_id", "decision",
+                 "cost_usd", "n_tasks", "covers", "gain", "loss"]].copy()
+    work["reject"] = (work.decision == "reject").astype(float)
+    work["accept"] = (work.decision == "accept").astype(float)
+    work["hold"] = (work.decision == "inconclusive").astype(float)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        work["delta_hat"] = (work.gain - work.loss) / work.n_tasks.where(work.n_tasks > 0)
+    keys = ["budget_unit", "budget", "policy", "rule", "pair_id"]
+    out = work.groupby(keys, observed=True, as_index=False).agg(
+        reject=("reject", "mean"),
+        accept=("accept", "mean"),
+        hold=("hold", "mean"),
+        cost=("cost_usd", "mean"),
+        n_tasks=("n_tasks", "mean"),
+        covers=("covers", "mean"),
+        delta_hat=("delta_hat", "mean"),
+    )
+    out = out.merge(labels, on="pair_id", how="left")
+    out["correct"] = np.where(out.label == "harmful", out.reject, out.accept)
+    return out
 
 
-def decision_table(
-    summary: pd.DataFrame, unit: str = "tasks", rule: str = "ci", metric: str = "detect"
-) -> pd.DataFrame:
-    subset = summary[(summary.budget_unit == unit) & (summary.rule == rule)]
-    return subset.pivot(index="policy", columns="budget", values=metric)
+def summarize(pp: pd.DataFrame) -> pd.DataFrame:
+    """Rates by truth class, with explicit denominators."""
+    rows = []
+    for key, g in pp.groupby(["budget_unit", "budget", "policy", "rule"], observed=True):
+        unit, budget, policy, rule = key
+        h = g[g.label == "harmful"]
+        u = g[g.label == "useful"]
+        n = g[g.label == "neutral"]
+        tol = g[g.band == "inside"]
+        rows.append({
+            "budget_unit": unit, "budget": budget, "policy": policy, "rule": rule,
+            "n_harmful": len(h), "n_useful": len(u), "n_neutral": len(n),
+            "detect": h.reject.mean(), "false_accept": h.accept.mean(), "harm_hold": h.hold.mean(),
+            "useful_accept": u.accept.mean(), "false_reject": u.reject.mean(), "useful_hold": u.hold.mean(),
+            "neutral_alarm": n.reject.mean(), "tolerated_alarm": tol.reject.mean(),
+            "correct": g.correct.mean(),
+            "coverage": g.covers.mean(),
+            "cost_all": g.cost.mean(), "cost_harmful": h.cost.mean(),
+            "tasks_all": g.n_tasks.mean(), "tasks_harmful": h.n_tasks.mean(),
+            "bias_harmful": (h.delta_hat - h.delta_true).mean(),
+            "ratio_harmful": (h.delta_hat / h.delta_true).median(),
+        })
+    return pd.DataFrame(rows)
 
 
-def paired_test(
-    runs: pd.DataFrame,
+def strata(pp: pd.DataFrame, policy: str = "random", unit: str = "tasks") -> pd.DataFrame:
+    """Accept/reject/hold by decline band for one policy."""
+    sub = pp[(pp.policy == policy) & (pp.budget_unit == unit) & pp.band.isin(BANDS)]
+    out = sub.groupby(["rule", "band", "budget"], observed=True).agg(
+        accept=("accept", "mean"), reject=("reject", "mean"), hold=("hold", "mean"),
+        n_cases=("pair_id", "nunique"),
+    ).reset_index()
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Exact verdict probabilities under uniform random sampling
+# ---------------------------------------------------------------------------
+
+
+def exact_random(
     pairs: pd.DataFrame,
-    margin: float,
-    policy_a: str,
-    policy_b: str,
-    unit: str,
-    budget: float,
-    rule: str,
-) -> dict:
-    """Paired comparison on the same updates.
+    budgets: list[int],
+    margin: float = 0.02,
+    z: float = 1.96,
+    fpc: bool = True,
+) -> pd.DataFrame:
+    """Exact single-audit probabilities for a uniform random sample of ``k`` tasks.
 
-    For each harmful update we compute the detection probability under each
-    policy over repetitions, then test the paired differences with a Wilcoxon
-    signed-rank test. The reported counts are pairs where A detects and B does
-    not, and vice versa, using the per-pair probabilities (A > B, B > A).
+    With ``G`` gains, ``L`` losses and ``O`` other tasks, the sampled counts
+    follow a multivariate hypergeometric distribution, so verdict probabilities
+    and interval coverage can be summed exactly instead of estimated from
+    repetitions. With ``fpc=False`` the interval omits the finite-population
+    correction, which is the appropriate interval if the target is expected
+    performance over reruns rather than the recorded suite mean.
     """
-    frame = attach_labels(runs, pairs, margin)
-    subset = frame[
-        (frame.budget_unit == unit)
-        & (frame.budget == budget)
-        & (frame.rule == rule)
-        & (frame.policy.isin([policy_a, policy_b]))
-        & (frame.label == "harmful")
-    ]
-    table = (
-        subset.groupby(["pair_id", "policy"]).decision.apply(
-            lambda s: float((s == "reject").mean())
-        ).unstack()
-    ).dropna()
-    if policy_a not in table or policy_b not in table:
-        return {"a": policy_a, "b": policy_b, "a_only": 0, "b_only": 0, "p": 1.0,
-                "mean_a": 0.0, "mean_b": 0.0, "n": 0}
-    a = table[policy_a].to_numpy()
-    b = table[policy_b].to_numpy()
-    diff = a - b
-    if np.allclose(diff, 0):
-        p = 1.0
-    else:
-        p = float(stats.wilcoxon(a, b, zero_method="wilcox", alternative="two-sided").pvalue)
+    from scipy.special import gammaln
+
+    from .decision import decide_arrays, half_width
+
+    def log_choose(n, k):
+        return gammaln(n + 1) - gammaln(k + 1) - gammaln(n - k + 1)
+
+    rows = []
+    for pair in pairs.itertuples():
+        N, G, L = int(pair.n_tasks), int(pair.n_gain), int(pair.n_loss)
+        O = N - G - L
+        g = np.arange(G + 1)[:, None]
+        l = np.arange(L + 1)[None, :]
+        for k in budgets:
+            rest = k - g - l
+            valid = (rest >= 0) & (rest <= O)
+            gg = np.broadcast_to(g, valid.shape)[valid]
+            ll = np.broadcast_to(l, valid.shape)[valid]
+            logp = (log_choose(G, gg) + log_choose(L, ll)
+                    + log_choose(O, k - gg - ll) - log_choose(N, k))
+            p = np.exp(logp)
+            n = np.full(gg.shape, k)
+            population = N if fpc else 10**12
+            hw = half_width(gg, ll, n, population, z)
+            covers = np.where(hw == 0, (gg - ll) * N == pair.net * k,
+                              np.abs((gg - ll) / k - pair.net / N) <= hw)
+            for rule in ("point", "ci"):
+                dec = decide_arrays(gg - ll, n, hw, margin, rule)
+                rows.append({
+                    "budget_unit": "tasks", "budget": float(k), "policy": "random",
+                    "rule": rule, "pair_id": pair.pair_id,
+                    "reject": float(p[dec == "reject"].sum()),
+                    "accept": float(p[dec == "accept"].sum()),
+                    "hold": float(p[dec == "inconclusive"].sum()),
+                    "covers": float(p[covers].sum()),
+                    "delta_hat": float(pair.net / N),
+                    "n_tasks": float(k),
+                })
+    return pd.DataFrame(rows)
+
+
+def exact_random_sequential(
+    outcomes: pd.DataFrame,
+    pairs: pd.DataFrame,
+    task_cost: np.ndarray,
+    looks: np.ndarray,
+    z: float,
+    margin: float = 0.02,
+) -> pd.DataFrame:
+    """Exact verdict probabilities and expected cost of a sequential random audit.
+
+    A prefix of a uniformly random ordering is a sample drawn without
+    replacement, and the stopping rule depends only on the numbers of gains and
+    losses seen so far. A forward recursion over those counts, one draw at a
+    time, therefore gives the probability of each verdict and the expected
+    number of tasks exactly. Within an outcome class every task is equally
+    likely to be drawn, so the expected cost uses class-mean costs.
+    """
+    from .decision import decide_arrays, half_width
+
+    population = len(outcomes)
+    paired_cost = 2.0 * np.asarray(task_cost, dtype=float)
+    rows = []
+    for pair in pairs.itertuples():
+        d = (outcomes[pair.cand_id].to_numpy().astype(np.int64)
+             - outcomes[pair.base_id].to_numpy().astype(np.int64))
+        G, L = int((d == 1).sum()), int((d == -1).sum())
+        O = population - G - L
+        unit = [float(paired_cost[mask].mean()) if mask.any() else 0.0
+                for mask in (d == 1, d == -1, d == 0)]
+        g = np.broadcast_to(np.arange(G + 1)[:, None], (G + 1, L + 1))
+        l = np.broadcast_to(np.arange(L + 1)[None, :], (G + 1, L + 1))
+        live = np.zeros((G + 1, L + 1))
+        live[0, 0] = 1.0
+        out = dict.fromkeys(("reject", "accept", "hold", "n_tasks", "cost_usd"), 0.0)
+        drawn = 0
+        for j, k in enumerate(int(x) for x in looks):
+            while drawn < k:
+                left = population - drawn
+                step = live * np.clip(O - (drawn - g - l), 0, None) / left
+                step[1:, :] += (live * (G - g))[:-1, :] / left
+                step[:, 1:] += (live * (L - l))[:, :-1] / left
+                live, drawn = step, drawn + 1
+            n = np.full(live.shape, k)
+            dec = decide_arrays(g - l, n, half_width(g, l, n, population, z), margin, "ci")
+            stop = (dec != "inconclusive") | (j == len(looks) - 1)
+            mass = np.where(stop, live, 0.0)
+            out["reject"] += float(live[dec == "reject"].sum())
+            out["accept"] += float(live[dec == "accept"].sum())
+            out["hold"] += float(mass[dec == "inconclusive"].sum())
+            out["n_tasks"] += k * float(mass.sum())
+            out["cost_usd"] += float((mass * (g * unit[0] + l * unit[1]
+                                              + (k - g - l) * unit[2])).sum())
+            live = np.where(stop, 0.0, live)
+        rows.append({"pair_id": pair.pair_id, "policy": "random", **out})
+    return pd.DataFrame(rows)
+
+
+def masking_null(
+    outcomes: pd.DataFrame,
+    pairs: pd.DataFrame,
+    tasks: pd.DataFrame,
+    margin: float = 0.02,
+    min_repo_tasks: int = 10,
+    draws: int = 2000,
+    seed: int = 0,
+) -> dict:
+    """Is a repository-level decline behind a non-negative average more than chance?
+
+    For comparisons with a non-negative suite effect, count those where some
+    repository with at least ``min_repo_tasks`` tasks declines by more than the
+    margin, then compare with the count obtained after shuffling task
+    differences across repositories within each comparison.
+    """
+    repo = tasks.set_index("instance_id").loc[outcomes.index, "repo"].to_numpy()
+    _, inv = np.unique(repo, return_inverse=True)
+    sizes = np.bincount(inv)
+    keep = sizes >= min_repo_tasks
+
+    def flagged(d: np.ndarray) -> tuple[bool, float]:
+        sums = np.bincount(inv, weights=d, minlength=len(sizes))
+        means = sums / sizes
+        return bool((means[keep] < -margin).any()), float(sums[keep].min())
+
+    rng = np.random.default_rng(seed)
+    observed, small, null = 0, 0, np.zeros(draws)
+    subset = pairs[pairs.net >= 0]
+    for pair in subset.itertuples():
+        d = (outcomes[pair.cand_id] - outcomes[pair.base_id]).to_numpy().astype(float)
+        hit, worst = flagged(d)
+        observed += hit
+        small += hit and worst >= -2
+        for i in range(draws):
+            null[i] += flagged(rng.permutation(d))[0]
     return {
-        "a": policy_a,
-        "b": policy_b,
-        "a_only": int((diff > 1e-9).sum()),
-        "b_only": int((diff < -1e-9).sum()),
-        "p": p,
-        "mean_a": float(a.mean()),
-        "mean_b": float(b.mean()),
-        "n": int(len(diff)),
+        "n_nonnegative": int(len(subset)),
+        "observed": int(observed),
+        "null_mean": float(null.mean()),
+        "null_lo": float(np.percentile(null, 2.5)),
+        "null_hi": float(np.percentile(null, 97.5)),
+        "p": float(np.mean(null >= observed)),
+        "one_or_two_tasks": int(small),
     }
 
 
-def detection_threshold(
-    summary: pd.DataFrame, rule: str = "ci", unit: str = "tasks", target: float = 0.9
-) -> pd.DataFrame:
-    subset = summary[(summary.rule == rule) & (summary.budget_unit == unit)]
+# ---------------------------------------------------------------------------
+# Group-level inference
+# ---------------------------------------------------------------------------
+
+
+def sign_flip_p(group_means: np.ndarray) -> float:
+    """Exact two-sided sign-flip p-value for the mean of group means."""
+    x = np.asarray(group_means, dtype=float)
+    x = x[np.isfinite(x)]
+    g = len(x)
+    if g == 0 or np.allclose(x, 0):
+        return 1.0
+    observed = abs(x.mean())
+    total = 0
+    extreme = 0
+    chunk = 1 << min(g, 16)
+    signs_low = np.array(list(product((1.0, -1.0), repeat=min(g, 16))))
+    rest = g - min(g, 16)
+    low = x[:min(g, 16)]
+    high = x[min(g, 16):]
+    low_sums = signs_low @ low
+    if rest:
+        for high_signs in product((1.0, -1.0), repeat=rest):
+            sums = (low_sums + np.dot(high_signs, high)) / g
+            extreme += int((np.abs(sums) >= observed - 1e-12).sum())
+            total += chunk
+    else:
+        sums = low_sums / g
+        extreme = int((np.abs(sums) >= observed - 1e-12).sum())
+        total = len(sums)
+    return extreme / total
+
+
+def holm(pvalues: list[float]) -> list[float]:
+    order = np.argsort(pvalues)
+    m = len(pvalues)
+    adjusted = np.empty(m)
+    running = 0.0
+    for rank, idx in enumerate(order):
+        running = max(running, min(1.0, (m - rank) * pvalues[idx]))
+        adjusted[idx] = running
+    return adjusted.tolist()
+
+
+def contrast(
+    pp: pd.DataFrame,
+    policy_a: str,
+    policy_b: str,
+    budget: float,
+    metric: str,
+    population: str,
+    unit: str = "tasks",
+    rule: str = "ci",
+    n_boot: int = 4000,
+    seed: int = 3,
+) -> dict:
+    """Difference in a per-comparison metric between two policies.
+
+    ``population`` is ``"all"`` (every comparison) or ``"harmful"``.
+    """
+    sub = pp[(pp.budget_unit == unit) & (pp.budget == budget) & (pp.rule == rule)
+             & pp.policy.isin([policy_a, policy_b])]
+    if population == "harmful":
+        sub = sub[sub.label == "harmful"]
+    wide = sub.pivot_table(index=["pair_id", "model"], columns="policy", values=metric,
+                           observed=True).dropna().reset_index()
+    diff = wide[policy_a] - wide[policy_b]
+    by_group = pd.DataFrame({"model": wide.model, "diff": diff}).groupby("model", observed=True)["diff"]
+    means = by_group.mean()
+    rng = np.random.default_rng(seed)
+    groups = means.index.to_numpy()
+    boot = []
+    for _ in range(n_boot):
+        pick = rng.choice(groups, size=len(groups), replace=True)
+        boot.append(float(means.loc[pick].mean()))
+    logo = [float(means.drop(g).mean()) for g in groups] if len(groups) > 1 else [float(means.mean())]
+    return {
+        "a": policy_a, "b": policy_b, "budget": float(budget), "metric": metric,
+        "population": population, "n_comparisons": int(len(diff)), "n_groups": int(len(groups)),
+        "mean_a": float(wide[policy_a].mean()), "mean_b": float(wide[policy_b].mean()),
+        "diff": float(diff.mean()),
+        "group_diff": float(means.mean()),
+        "ci_lo": float(np.percentile(boot, 2.5)), "ci_hi": float(np.percentile(boot, 97.5)),
+        "logo_min": float(min(logo)), "logo_max": float(max(logo)),
+        "p": sign_flip_p(means.to_numpy()),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Sequential audits
+# ---------------------------------------------------------------------------
+
+
+def summarize_sequential(seq: pd.DataFrame, labels: pd.DataFrame) -> pd.DataFrame:
+    """Rates and mean cost per policy and threshold. Rows are single audits with
+    a ``decision``, or exact per-comparison probabilities (``reject``,
+    ``accept``, ``hold``) with expected tasks and cost."""
+    work = seq.merge(labels[["pair_id", "label"]], on="pair_id", how="left")
+    if "reject" not in work:
+        work["reject"] = (work.decision == "reject").astype(float)
+        work["accept"] = (work.decision == "accept").astype(float)
+        work["hold"] = (work.decision == "inconclusive").astype(float)
     rows = []
-    for policy, group in subset.groupby("policy"):
-        group = group.sort_values("budget")
-        hit = group[group.detect >= target]
-        rows.append(
-            {
-                "policy": policy,
-                "min_budget": int(hit.budget.min()) if len(hit) else None,
-                "detect_at_max": float(group.detect.iloc[-1]),
-                "cost_at_max": float(group.cost_usd.iloc[-1]),
-            }
-        )
-    return pd.DataFrame(rows).sort_values("min_budget", na_position="last")
+    for (policy, threshold), g in work.groupby(["policy", "threshold"], observed=True):
+        h = g[g.label == "harmful"]
+        u = g[g.label == "useful"]
+        rows.append({
+            "policy": policy, "threshold": threshold,
+            "detect": h.reject.mean(), "false_accept": h.accept.mean(), "harm_hold": h.hold.mean(),
+            "false_reject": u.reject.mean(), "useful_hold": u.hold.mean(),
+            "tasks_all": g.n_tasks.mean(), "tasks_harmful": h.n_tasks.mean(),
+            "cost_all": g.cost_usd.mean(), "cost_harmful": h.cost_usd.mean(),
+        })
+    return pd.DataFrame(rows)
 
 
-def power_curve(
+# ---------------------------------------------------------------------------
+# Projections
+# ---------------------------------------------------------------------------
+
+
+def power_projection(
     pairs: pd.DataFrame,
     declines: list[float],
     margin: float = 0.02,
     population_size: int = 500,
-    target_power: float = 0.8,
 ) -> pd.DataFrame:
-    """Tasks needed to establish that a true decline exceeds the margin.
+    """Projected sample for the interval gate to reject with 80% power.
 
-    The gate rejects only when the upper bound is below ``-margin``, so the
-    relevant separation is the distance between the true decline and the
-    margin, not the distance from zero. A decline exactly at the margin has
-    zero separation and cannot be resolved by any sample.
+    Assumes uniform random sampling without replacement, a normal
+    approximation, and each comparison's observed per-task variance. These are
+    projections for that design, not lower bounds for every audit.
     """
-    from .decision import required_n
-
     rows = []
     for decline in declines:
         distance = decline - margin
-        if distance <= 1e-9:
-            rows.append({
-                "decline": decline, "distance": 0.0,
-                "median_tasks": float(population_size),
-                "p90_tasks": float(population_size),
-                "share_detectable": 0.0,
-            })
-            continue
         needs = []
         for pair in pairs.itertuples():
             n = pair.n_tasks
-            delta = pair.delta_true
             flip = (pair.n_gain + pair.n_loss) / n
-            var = max(flip - delta ** 2, 1e-6)
-            needs.append(
-                required_n(np.sqrt(var), distance, population_size, power=target_power)
-            )
+            var = max(flip - (pair.net / n) ** 2, 1e-6)
+            needs.append(required_n(np.sqrt(var), distance, population_size))
         needs = np.asarray(needs)
         rows.append({
             "decline": decline,
             "distance": distance,
             "median_tasks": float(np.median(needs)),
             "p90_tasks": float(np.percentile(needs, 90)),
-            "share_detectable": float(np.mean(needs < population_size)),
         })
     return pd.DataFrame(rows)

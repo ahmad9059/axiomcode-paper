@@ -1,70 +1,87 @@
-\section{Corpus: \NumPairs{} Historical Comparisons}
+\section{Corpus}
 \label{sec:corpus}
 
-\paragraph{Source.} The SWE-bench project archives every leaderboard
-submission with its model, scaffold, and the instances it resolved on a fixed
-split. We use the Verified split \citep{jimenez2024swebench}: \NumTasks{} tasks
-in \NumRepos{} repositories, with Django accounting for
-\LargestRepoSharePct\% of them. The archive is pinned at commit
-\texttt{40f164d}.
+\paragraph{Source.} The SWE-bench project archives every leaderboard submission
+with its model, scaffold, and the instances it resolved. We use the Verified split
+\citep{jimenez2024swebench}: \NumTasks{} tasks in \NumRepos{} repositories, with
+Django holding \LargestRepoSharePct\% of them. The archive is pinned at commit
+\texttt{\ArchiveCommit}, and the official task list is checked against a
+recorded SHA-256 digest.
 
-The archive supports the comparison we need for two reasons. The split is
-fixed, so two submissions on the same model differ in their harness rather than
-in their task set. And per-instance outcomes are recorded, so the full-suite
-effect is observable and can serve as an independent reference.
+\paragraph{Selection.} \Cref{tab:flow} lists every step. Of \NumDirs{}
+submission directories, \NumLoaded{} contain a usable outcome record with at
+least 25 resolved tasks. Requiring a resolve rate between \NumMinResolvePct\% and
+\NumMaxResolvePct\% leaves \NumEligible{}. Of these, \NumMissingModel{} have no
+model identifier and cannot be paired. The remaining \NumNamed{} systems carry
+\NumModelStrings{} distinct model strings, many of them combinations of several
+models; \NumSingletons{} strings have a single system. The \NumPairableGroups{}
+strings with at least two systems cover \NumPairableSystems{} systems, and every
+pair within a string, ordered by submission date, is one comparison. The largest
+group has \NumLargestGroup{} systems and contributes \NumLargestGroupPairs{} of
+the \NumPairs{} comparisons.
 
-\paragraph{Selection flow.} Of 175 archived submission directories, 169 parse
-into a usable outcome record. Filtering to submissions that resolve between
-\NumMinResolvePct\% and \NumMaxResolvePct\% of the suite leaves 165, which is
-intended to remove truncated runs and broken parsers. Those systems carry 84
-distinct model strings, many of them combinations of several models. Only
-\NumPairableGroups{} strings cover at least two systems, covering \NumPairableSystems{} systems, and every pair within one
-of those groups becomes a comparison: $\binom{12}{2}=66$ for the largest group,
-and \NumPairs{} in total. The remaining systems are singletons and contribute
-no comparison.
+\begin{table}[t]
+  \centering
+  \small
+  \begin{tabular}{lr}
+    \toprule
+    Submission directories & \NumDirs \\
+    \quad no outcome record & $-$\NumNoResults \\
+    \quad fewer than 25 resolved & $-$\NumTooFew \\
+    Loaded systems & \NumLoaded \\
+    \quad resolve rate outside 15--95\% & $-$\NumOutsideWindow \\
+    \quad missing model identifier & $-$\NumMissingModel \\
+    Named systems & \NumNamed \\
+    \quad single-system model strings & $-$\NumSingletons \\
+    Systems in \NumPairableGroups{} repeated model strings & \NumPairableSystems \\
+    \midrule
+    Comparisons (pairs within a string) & \NumPairs \\
+    \quad harmful ($\Delta\le-2$\,pp) & \NumHarmful \\
+    \quad useful ($\Delta\ge+2$\,pp) & \NumUseful \\
+    \quad neutral & \NumNeutral \\
+    \bottomrule
+  \end{tabular}
+  \caption{Corpus construction, SWE-bench Verified. Every count is written by
+  \texttt{00\_build\_corpus.py} into the provenance file.}
+  \Description{Table of the selection flow from 182 submission directories to
+  169 loaded systems, 125 named systems, 60 systems in 19 repeated model
+  strings, and 120 comparisons, of which 22 are harmful.}
+  \label{tab:flow}
+\end{table}
 
-\paragraph{Labels.} A comparison is harmful when the recorded full-suite effect
-is at most $-\delta$ with $\delta=2$\,pp, and useful when it is at least
-$+\delta$; everything else is neutral. This is an effect-based definition: it
-does not add a significance filter, because such a filter would remove small
-regressions, which are the cases a cheap audit is most likely to miss. The
-corpus contains \NumHarmful{} harmful, \NumUseful{} useful, and \NumNeutral{}
-neutral comparisons. Of the harmful ones, \NumHarmfulStrict{} also have a
-bootstrap interval excluding zero; \cref{sec:robust} repeats the main result on
-that stricter population.
+\paragraph{Labels.} Labels depend on the recorded effect only. We do not add a
+significance filter, because it would remove small regressions, which are the
+cases an audit is most likely to miss. The \NumHarmful{} harmful comparisons
+decline by \HarmMinPp\ to \HarmMaxPp\,pp (median \HarmMedianPp); \NumAtMargin{}
+decline by exactly the margin. By size of decline there are \NumBandJust{}
+between 2 and 5\,pp, \NumBandClearly{} between 5 and 10\,pp, and
+\NumBandLarge{} of 10\,pp or more; another \NumBandInside{} comparisons decline
+by less than the margin. \NumHarmfulStrict{} harmful comparisons also have a
+bootstrap interval that excludes zero; \cref{sec:robust} repeats the main result
+on that subset. The harmful comparisons fall in \NumGroupsHarmful{} of the
+\NumPairableGroups{} model groups.
 
-\paragraph{Shape.} The median absolute effect is \MedianAbsDeltaPp\,pp. Harmful
-comparisons run from \HarmMinPp\,pp to \HarmMaxPp\,pp with a median of
-\HarmMedianPp\,pp, so the corpus contains both obvious regressions and changes
-close to the margin. Individual tasks are much noisier: on average
-\FlipRatePct\% of tasks change outcome between the two systems of a comparison,
-so an eight-point aggregate effect is a small difference between two large
-opposing flows.
+\paragraph{Noise.} On average \FlipRatePct\% of tasks change outcome between the
+two systems of a comparison, while the median absolute suite effect is
+\MedianAbsDeltaPp\,pp. An audit estimates a small difference between two large
+opposing flows of task-level change, which is why sample size dominates the
+results.
 
-\paragraph{Cost.} Thirty-nine archived runs record the cost of every task.
-The median task costs \$\TaskCostMedian, the mean \$\TaskCostMean, the
-ninetieth percentile \$\TaskCostPctNinety, and the maximum \$\TaskCostMax. A
-full audit of one comparison costs about \$\FullSuiteCost{} at these prices.
-The price evidence comes from one scaffold family, so the dollar figures are a
-common reference-price scenario rather than a reconstruction of what each
-historical comparison would have cost.
+\paragraph{Cost.} \NumSystemsWithCost{} archived runs, all from one scaffold
+family, record the cost of every task. The median task costs \$\TaskCostMedian,
+the mean \$\TaskCostMean, and the most expensive \$\TaskCostMax. A full audit of
+one comparison costs about \$\FullSuiteCost{} at these prices. We use them as a
+common reference-price scenario, not as the cost each historical comparison
+incurred. Price is a weak proxy for information: across tasks, price and
+sensitivity to change have Spearman $\rho=\CostSensitivityRho$, and the hundred
+cheapest tasks change outcome in \CheapSensitivityPct\% of comparisons against
+\PriceySensitivityPct\% for the hundred most expensive.
 
-Price is a weak proxy for information. Across the \NumTasks{} tasks, price and
-sensitivity to harness changes are weakly related (Spearman
-$\rho=\CostSensitivityRho$). The hundred cheapest tasks change outcome in
-\CheapSensitivityPct\% of comparisons on average; the hundred most expensive
-change in \PriceySensitivityPct\%. Cheap tasks tend to be small fixes that every
-harness solves or every harness fails, which is where a paired difference
-carries no information.
-
-\paragraph{Limits.} Three limitations are structural. The archive records only
-resolved and no-generation instances, so we treat every task of the split as
-evaluated and unresolved unless listed; this matches how leaderboard
-submissions are produced, but a partially evaluated submission would look like
-a catastrophic regression and we cannot verify completeness from the archive.
-The comparisons are different scaffolds written by different teams, not
-successive commits to one harness, so their effects are larger than a routine
-prompt change. And sharing a model identifier does not guarantee that reasoning
-settings, attempt counts, and execution budgets were identical. We therefore
-describe the corpus as historical same-model comparisons used to simulate audit
-decisions, not as a record of maintenance updates.
+\paragraph{Limits.} The archive lists resolved and no-generation instances only.
+We treat every other task of the split as evaluated and unresolved, which is how
+leaderboard submissions are produced but cannot be verified from the archive; a
+partially evaluated submission would look like a large regression. The
+comparisons are different scaffolds, often from different teams, rather than
+successive commits to one harness, and a shared model string does not guarantee
+identical reasoning settings or budgets. We therefore describe the corpus as
+historical same-model comparisons used to simulate audit decisions.

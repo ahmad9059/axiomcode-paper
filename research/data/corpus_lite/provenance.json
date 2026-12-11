@@ -1,12 +1,27 @@
 {
-  "archive": "../data/raw/swe-bench-experiments",
   "split": "lite",
-  "universe": "../data/raw/swebench-lite/test.parquet",
-  "n_systems_loaded": 78,
+  "archive_commit": "40f164d5b8f1d249bf95a6df8b74b577fd8e519d",
+  "universe_file": "test.parquet",
+  "universe_sha256": "7a21f37b8bc179c7db5beeb14e88ac538ba283455c776e6b2535bbfb6e3551b4",
   "n_instances": 300,
-  "n_pairs": 128,
+  "margin": "1/50",
   "min_resolve_rate": 0.15,
   "max_resolve_rate": 0.95,
-  "universe_size": 500,
-  "archive_commit": "40f164d5b8f1d249bf95a6df8b74b577fd8e519d"
+  "min_resolved": 25,
+  "selection_flow": {
+    "directories": 84,
+    "no_results": 0,
+    "too_few_resolved": 6,
+    "loaded": 78,
+    "outside_resolve_window": 1,
+    "eligible": 77,
+    "missing_model": 19,
+    "named": 58,
+    "model_strings": 25,
+    "singletons": 17,
+    "repeated_groups": 8,
+    "systems_in_repeated_groups": 41,
+    "pairs": 175,
+    "largest_group": 15
+  }
 }

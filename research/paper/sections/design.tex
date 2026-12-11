@@ -1,94 +1,118 @@
 \section{Design}
 \label{sec:design}
 
-\paragraph{Protocol.} For each comparison, task statistics are computed from
-comparisons that share no system with it. Splitting pairs into folds is not
-enough: a held-out pair $(A,B)$ can share a system with training pairs $(A,C)$
-and $(C,B)$, and the paired difference vectors then satisfy
-$d_{AB}=d_{AC}+d_{CB}$, so the held-out vector is reconstructible. Excluding
-both endpoints removes that route.
+\paragraph{Information boundary.} For each comparison $(A,B)$, task statistics
+come only from comparisons that involve neither $A$ nor $B$. Splitting
+comparisons into folds would not suffice: $(A,B)$ can share systems with
+$(A,C)$ and $(C,B)$, and $d_{AB}=d_{AC}+d_{CB}$ task by task.
 
-Budgets are five, ten, twenty-five, fifty, one hundred, two hundred, three
-hundred and four hundred paired rollouts, and dollar budgets from \$10 to
-\$400. A dollar budget is spent by walking the policy's priority order until
-the next task would exceed it. Each stochastic policy is run \NumReps{} times
-per comparison and budget. The reported quantity is the probability that a
-single audit reaches a verdict, estimated as the mean over repetitions. We do
-not take a majority across repetitions: that would describe a
-twenty-audit ensemble, which costs twenty times as much.
-
-\paragraph{Policies.} All nine policies use only information available before
-the comparison is judged. \Cref{tab:policies} lists them and the hypothesis
-each one tests.
+\paragraph{Policies.} Each policy produces one ordering of the tasks
+(\cref{tab:policies}). A fixed budget buys the first $k$ tasks, a dollar budget
+buys the longest prefix that fits under the cap, and a sequential audit walks the
+ordering until the gate decides. The three protocols therefore evaluate the same
+algorithm. Stratified orderings interleave repositories so that every prefix is
+proportional to repository size. The cost-weighted ordering sorts tasks by
+$U_t/w_t$ with $U_t$ uniform and $w_t$ the sensitivity per square-root dollar, so
+that a prefix is a weighted random sample; it is a heuristic, not Neyman
+allocation.
 
 \begin{table}[t]
   \centering
   \footnotesize
   \setlength{\tabcolsep}{3pt}
-  \begin{tabular}{@{}p{17mm}p{27mm}p{31mm}@{}}
+  \begin{tabular}{@{}lll@{}}
     \toprule
-    Policy & Buys first & Question it tests \\
+    Policy & Orders tasks by & Tests \\
     \midrule
-    Random & uniform sample & baseline \\
-    Stratified & proportional to repository size & does coverage help \\
-    Cheapest & lowest cost & does money buy information \\
-    Priciest & highest cost & sanity check \\
-    Hardest & lowest resolve rate & are hard tasks informative \\
-    Sensitivity & highest mean $|d_t|$ on other updates & does change-proneness help \\
-    DeltaSelect-style & highest task/score correlation & published selector \\
-    Stratified+ & strata, sensitive within & combine both \\
-    Cost-aware & sensitivity $/\sqrt{\text{cost}}$ & information per dollar \\
+    Random & uniform permutation & baseline \\
+    Stratified & random within repository & coverage \\
+    Cost-weighted & random, weight $s_t/\sqrt{c_t}$ & value per dollar \\
+    Sensitivity & flip rate $s_t$ elsewhere & change-proneness \\
+    DeltaSelect-style & $|$task/score corr.$|$ & published idea \\
+    Strat.\ + sensitive & $s_t$ within repository & both \\
+    Cheapest & lowest cost $c_t$ & price \\
+    Priciest & highest cost $c_t$ & sanity check \\
+    Hardest & lowest resolve rate & difficulty \\
     \bottomrule
   \end{tabular}
-  \caption{Selection policies. Each is defined on comparisons that share no
-  system with the one being judged.}
-  \Description{Table of nine task-selection policies and the hypothesis each
-  one tests.}
+  \caption{Selection policies. Ties are broken at random. The first three
+  orderings are random; the others are deterministic rankings.}
+  \Description{Table of nine task-selection policies, what each orders tasks by,
+  and the question it tests.}
   \label{tab:policies}
 \end{table}
 
-\paragraph{Gates.} Both gates see the same estimate. The point gate accepts
-unless the observed difference is below $-\delta$. The interval gate rejects
-if the upper bound is below $-\delta$, accepts if the lower bound is above it,
-and otherwise holds. The interval is Newcombe's score interval for a paired
-difference, scaled by $\sqrt{1-k/N}$ because the target is the mean over a
-fixed suite of $N$ tasks. At a census the interval collapses to the observed
-difference, which is the correct answer once every task has run.
+\paragraph{Budgets and repetitions.} Fixed budgets are 5, 10, 25, 50, 100, 200,
+300, and 400 tasks; dollar budgets run from \$10 to \$400. We report the
+probability that a \emph{single} audit reaches each verdict. For random sampling
+this probability is exact. At a fixed budget, the numbers of gains and losses in
+the sample follow a multivariate hypergeometric distribution, and we sum over it.
+In a sequential audit the stopping rule depends only on those two counts, so a
+forward recursion over them, one draw at a time, gives the probability of each
+verdict and the expected number of tasks and cost. For the other policies and for
+dollar budgets we average \NumReps{} independently seeded runs per comparison. We
+never take a majority vote, which would describe an ensemble of twenty audits.
 
-The gate is a decision rule, not a guarantee. Policies that select tasks by
-sensitivity or price produce non-representative subsets, so the interval does
-not carry nominal coverage for the suite mean. We therefore treat the gate as a
-heuristic and measure its error rates against the full-suite effect, which is
-the quantity a team can check. The same applies to the sequential audit below.
+\paragraph{Interval.} The gate uses a Wald interval for the paired difference,
+centred at $\hat\Delta=(g-\ell)/n$ for $g$ gains and $\ell$ losses among $n$
+sampled tasks, with the Agresti--Min standard error \citep{agresti2005matched}
+and a finite-population correction:
+\begin{equation}
+  \mathrm{SE} = \frac{\sqrt{g^* + \ell^* - (g^*-\ell^*)^2/n^*}}{n^*}
+  \sqrt{\frac{N-n}{N-1}},
+  \label{eq:se}
+\end{equation}
+with $g^*=g+\tfrac12$, $\ell^*=\ell+\tfrac12$, $n^*=n+2$. The variance term is
+the paired one, and the pseudo-counts keep the interval open when a small
+sample contains no discordant tasks. Centring at $\hat\Delta$ makes the
+interval collapse to the exact effect at a census. On the \NumPairs{}
+comparisons, its coverage under random sampling is
+\RandomCovMin--\RandomCovMax\% at every budget. Ranked orderings do not produce
+random samples, so for them the interval is a heuristic, and we report its
+coverage rather than assume it. The correction targets the recorded suite mean,
+which is what the replay scores; if the target is instead expected performance
+over reruns, the correction should be dropped (\cref{sec:threats}).
 
-We also run a sequential audit. It walks the policy's priority order in batches
-of five and stops at the first decisive verdict, up to \NumMaxBudget{} tasks.
-Sequential evaluation of this kind is known to save examples when a minimum
-effect of interest is specified \citep{arviv2026stop}. Repeated interval checks
-are not an anytime-valid procedure, however, so we report each sequential
-policy twice: with the nominal threshold and with a Bonferroni threshold for
-eighty looks. The gap between the two is the part of the apparent saving that
-comes from repeated testing rather than from stopping early.
+\paragraph{Sequential audits.} The sequential audit looks every five tasks up to
+\NumSeqCap{} (\NumLooks{} looks) and stops at the first decisive verdict. We run
+it with the nominal threshold ($z=1.96$) and with a Bonferroni threshold for
+\NumLooks{} looks ($z=3.42$). For random orderings the corrected version
+controls the error of the whole schedule by a union bound; for ranked orderings
+it is again a heuristic. For the other policies, sequential runs use the same
+orderings and repetitions as the fixed budgets; for random sampling the
+sequential results are exact. After seeing the results we added one schedule as a
+sensitivity check, looking every 50 tasks with a Bonferroni threshold for eight
+looks ($z=2.73$); it is reported as post hoc.
 
-\paragraph{Hypotheses.} We fixed five before running the grid: detection rises
-with budget (H1); sensitivity selection beats random at matched budget (H2); a
-point gate accepts more sub-margin declines than an interval gate (H3);
-declines beyond the margin need most of the suite (H4); and cheapest-first is worse
-than random under matched rollouts (H5). \Cref{tab:hypotheses} reports each
-outcome.
+\paragraph{Inference.} Comparisons share systems and cluster into
+\NumGroupsAll{} model groups, of which \NumGroupsHarmful{} contain harmful
+comparisons. We compare each policy with random sampling on the probability of a
+correct verdict, averaged within each model group so that a group counts once.
+Each contrast uses an exact sign-flip test over groups, with Holm correction
+across \NumContrasts{} contrasts (eight policies at 50, 100, and 200 tasks), and
+we report a bootstrap interval over groups. Because useful changes outnumber
+harmful ones, correct verdicts mostly measure how quickly useful changes are
+accepted, so we also report detection of harmful changes over the
+\NumGroupsHarmful{} groups that contain them. With \NumGroupsHarmful{} groups the
+smallest attainable two-sided $p$ is $2/2^{8}$, which cannot survive Holm
+correction across \NumContrasts{} contrasts, so the detection contrasts are
+descriptive.
 
-Uncertainty is reported over comparisons: bootstrap intervals resample the
-\NumPairs{} comparisons, and a cluster bootstrap resamples model groups.
-Paired policy comparisons use a Wilcoxon signed-rank test on the per-update
-detection probabilities. A replication corpus from the Lite split, with
-\NumLitePairs{} comparisons (\NumLiteHarmful{} harmful) on \NumLiteTasks{}
-tasks, checks whether conclusions depend on one task set. The two corpora share
-systems, so they are not pooled.
+\paragraph{Study hypotheses.} Five hypotheses were set when the study was
+designed: detection rises with budget (H1); sensitivity ranking beats random
+sampling at matched budgets (H2); the point gate accepts more harmful changes
+than the interval gate (H3); declines just beyond the margin need most of the
+suite (H4); and cheapest-first is worse than random under matched task budgets
+(H5). The study plan was committed together with the first results, so the
+repository does not prove that it came first. Several analysis choices changed
+during revision, including the harm label, the interval, and the policy tests;
+\cref{sec:changes} lists every change. Verdicts in \cref{tab:hypotheses} are
+computed from the data by fixed criteria.
 
-\paragraph{What replay cannot measure.} A replay study answers what each policy
-would have concluded given these outcomes. It does not identify run-to-run
-variance, environment flakiness, or the feedback loop in which a gate's verdict
-changes which harnesses get built. \Cref{sec:threats} returns to these points.
-In exchange, every policy sees the same comparisons and the same outcomes, so a
-difference between policies cannot come from the comparison, the model, or the
-day.
+\paragraph{Replication.} The Lite split gives a second corpus with \NumLiteTasks{}
+tasks. With the resolve rate computed against 300 tasks, \NumLiteNamed{} named
+systems qualify and form \NumLitePairs{} comparisons, \NumLiteHarmful{} of them
+harmful, in \NumLiteGroups{} model groups. Harmful comparisons occur in only
+\NumLiteGroupsHarmful{} groups, so Lite supports descriptive checks but little
+group-level inference. Lite shares systems with Verified, so the two are not
+pooled.

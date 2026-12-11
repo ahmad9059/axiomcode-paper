@@ -1,8 +1,12 @@
 #!/usr/bin/env python3
-"""Secondary analyses: margin sensitivity, model-group robustness, cluster
-bootstrap, cost frontier, task-statistic transfer, and hypothesis verdicts.
+"""Robustness analyses and hypothesis verdicts.
 
-These do not change the primary grid; they stress it.
+* margin sweep: re-decide the stored samples at margins from 1 to 5 pp;
+* per-model-group detection, to show whether one group drives the result;
+* sensitivity transfer between model-group-disjoint halves of the corpus
+  (groups are system-disjoint, so no system appears on both sides);
+* verdicts for the study hypotheses, computed from the data with the criteria
+  written in ``notes/pre-registration.md``.
 """
 
 from __future__ import annotations
@@ -18,210 +22,164 @@ from scipy import stats
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from harness_audit.analysis import label_updates  # noqa: E402
+from harness_audit.analysis import exact_random, label_frame  # noqa: E402
+from harness_audit.decision import decide_arrays  # noqa: E402
 from harness_audit.policies import compute_features  # noqa: E402
 
 DATA = ROOT.parent / "data"
 RES = DATA / "results"
-
-POLICIES = [
-    "random", "stratified", "cheapest", "priciest", "hardest",
-    "informative", "delta_corr", "strat_inf", "neyman",
-]
-
-
-def _probabilities(frame: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
-    """Mean reject probability per group, averaging over repetitions."""
-    work = frame.copy()
-    work["reject"] = (work.decision == "reject").astype(float)
-    return work.groupby(keys, as_index=False).agg(reject=("reject", "mean"))
-
-
-def _decide(frame: pd.DataFrame, margin: float, rule: str) -> pd.Series:
-    if rule == "point":
-        return np.where(frame.delta_hat <= -margin, "reject", "accept")
-    return np.where(
-        frame.est_hi < -margin, "reject",
-        np.where(frame.est_lo > -margin, "accept", "inconclusive"),
-    )
+POLICIES = ["random", "stratified", "cheapest", "priciest", "hardest",
+            "informative", "delta_corr", "strat_inf", "cost_weighted"]
 
 
 def margin_sweep(runs: pd.DataFrame, pairs: pd.DataFrame) -> pd.DataFrame:
+    budgets = [25, 50, 100, 200, 400]
+    sub = runs[(runs.rule == "ci") & (runs.budget_unit == "tasks") & (runs.policy != "random")
+               & runs.budget.isin(budgets)].copy()
+    net = (sub.gain - sub.loss).to_numpy()
     rows = []
-    subset = runs[(runs.budget_unit == "tasks") & (runs.budget.isin([25, 50, 100, 200]))].copy()
     for margin in (0.01, 0.02, 0.03, 0.05):
-        labels = label_updates(pairs, margin)[["pair_id", "label"]]
-        for rule in ("ci", "point"):
-            work = subset.copy()
-            work["decision"] = _decide(work, margin, rule)
-            probs = _probabilities(work, ["budget", "policy", "rule", "pair_id"]).merge(
-                labels, on="pair_id"
-            )
-            for (budget, policy), group in probs.groupby(["budget", "policy"]):
-                harmful = group[group.label == "harmful"]
-                rows.append({
-                    "margin": margin,
-                    "rule": rule,
-                    "budget": budget,
-                    "policy": policy,
-                    "n_harmful": len(harmful),
-                    "detect": float(harmful.reject.mean()) if len(harmful) else np.nan,
-                })
-    return pd.DataFrame(rows)
+        labels = label_frame(pairs, margin)[["pair_id", "label"]]
+        decision = decide_arrays(net, sub.n_tasks.to_numpy(), sub.half_width.to_numpy(), margin, "ci")
+        frame = sub[["pair_id", "policy", "budget"]].copy()
+        frame["reject"] = (decision == "reject").astype(float)
+        # Random sampling is exact at every margin, as in the main tables.
+        exact = exact_random(pairs, budgets, margin)
+        exact = exact[exact.rule == "ci"][["pair_id", "policy", "budget", "reject"]]
+        frame = pd.concat([frame.astype({"policy": str}), exact], ignore_index=True)
+        frame = frame.merge(labels, on="pair_id")
+        harmful = frame[frame.label == "harmful"]
+        agg = harmful.groupby(["policy", "budget"], observed=True).reject.mean().reset_index()
+        agg["margin"] = margin
+        agg["n_harmful"] = int(labels.label.eq("harmful").sum())
+        rows.append(agg)
+    return pd.concat(rows, ignore_index=True).rename(columns={"reject": "detect"})
 
 
-def per_model(runs: pd.DataFrame, pairs: pd.DataFrame, margin: float = 0.02) -> pd.DataFrame:
-    labels = label_updates(pairs, margin)[["pair_id", "label"]]
-    subset = runs[(runs.budget_unit == "tasks") & (runs.rule == "ci")]
-    probs = _probabilities(subset, ["budget", "policy", "pair_id"]).merge(labels, on="pair_id")
-    probs = probs.merge(pairs[["pair_id", "model"]], on="pair_id")
-    rows = []
-    for model, group in probs.groupby("model"):
-        harmful = group[group.label == "harmful"]
-        if harmful.pair_id.nunique() < 2:
-            continue
-        for budget in (50, 100, 200):
-            part = harmful[harmful.budget == budget]
-            rows.append({
-                "model": model,
-                "n_updates": int(group.pair_id.nunique()),
-                "n_harmful": int(harmful.pair_id.nunique()),
-                "budget": budget,
-                "detect": float(part.reject.mean()),
-            })
-    return pd.DataFrame(rows)
-
-
-def cluster_bootstrap(runs: pd.DataFrame, pairs: pd.DataFrame, margin: float = 0.02,
-                      n_boot: int = 2000, seed: int = 11) -> pd.DataFrame:
-    labels = label_updates(pairs, margin)[["pair_id", "label"]]
-    subset = runs[(runs.budget_unit == "tasks") & (runs.rule == "ci")]
-    probs = _probabilities(subset, ["budget", "policy", "pair_id"]).merge(labels, on="pair_id")
-    probs = probs.merge(pairs[["pair_id", "model"]], on="pair_id")
-    harmful = probs[probs.label == "harmful"]
-    groups = list(harmful.model.unique())
-    rng = np.random.default_rng(seed)
-    rows = []
-    for policy in ("random", "stratified", "informative", "delta_corr", "cheapest"):
-        for budget in (50, 100, 200):
-            part = harmful[(harmful.policy == policy) & (harmful.budget == budget)]
-            point = float(part.reject.mean())
-            draws = []
-            for _ in range(1500):
-                chosen = rng.choice(groups, size=len(groups), replace=True)
-                sample = pd.concat([part[part.model == g] for g in chosen])
-                if len(sample):
-                    draws.append(float(sample.reject.mean()))
-            rows.append({
-                "policy": policy, "budget": budget, "detect": point,
-                "lo": float(np.percentile(draws, 2.5)),
-                "hi": float(np.percentile(draws, 97.5)),
-                "n_clusters": len(groups),
-            })
-    return pd.DataFrame(rows)
-
-
-def frontier(runs: pd.DataFrame, pairs: pd.DataFrame, margin: float = 0.02) -> pd.DataFrame:
-    labels = label_updates(pairs, margin)[["pair_id", "label"]]
-    subset = runs[(runs.budget_unit == "usd") & (runs.rule == "ci")]
-    probs = _probabilities(subset, ["budget", "policy", "pair_id"]).merge(labels, on="pair_id")
-    rows = []
-    for policy in POLICIES:
-        for budget in sorted(probs.budget.unique()):
-            harmful = probs[(probs.policy == policy) & (probs.budget == budget)
-                            & (probs.label == "harmful")]
-            rows.append({
-                "policy": policy, "budget": budget,
-                "detect": float(harmful.reject.mean()), "n_harmful": int(len(harmful)),
-            })
-    return pd.DataFrame(rows)
+def per_model(pp: pd.DataFrame) -> pd.DataFrame:
+    sub = pp[(pp.rule == "ci") & (pp.budget_unit == "tasks") & (pp.label == "harmful")
+             & pp.policy.isin(["random", "delta_corr"]) & pp.budget.isin([50, 200])]
+    out = sub.groupby(["model", "policy", "budget"], observed=True).agg(
+        detect=("reject", "mean"), n=("pair_id", "nunique")).reset_index()
+    return out
 
 
 def transfer(pairs: pd.DataFrame, outcomes: pd.DataFrame, tasks: pd.DataFrame,
-             folds: int = 5, seed: int = 20261210) -> pd.DataFrame:
-    """Does a task's sensitivity measured on one set of updates predict another?"""
+             draws: int = 200, seed: int = 20261210) -> pd.DataFrame:
+    """Spearman correlation of task sensitivity between group-disjoint halves."""
     rng = np.random.default_rng(seed)
-    fold = np.empty(len(pairs), dtype=int)
-    for pos, i in enumerate(rng.permutation(len(pairs))):
-        fold[i] = pos % folds
-    pairs = pairs.assign(fold=fold)
+    groups = pairs.model.unique()
     rows = []
-    for f in range(folds):
-        dev = pairs[pairs.fold != f]
-        test = pairs[pairs.fold == f]
-        if not len(dev) or not len(test):
+    for d in range(draws):
+        side = rng.random(len(groups)) < 0.5
+        if side.all() or (~side).all():
             continue
-        a = compute_features(outcomes, dev, tasks)
-        b = compute_features(outcomes, test, tasks)
-        rho, _ = stats.spearmanr(a.sensitivity, b.sensitivity)
-        rho_d, _ = stats.spearmanr(a.difficulty, b.difficulty)
-        rows.append({"fold": f, "rho_sensitivity": rho, "rho_difficulty": rho_d})
+        left = pairs[pairs.model.isin(groups[side])]
+        right = pairs[pairs.model.isin(groups[~side])]
+        a = compute_features(outcomes, left, tasks).sensitivity
+        b = compute_features(outcomes, right, tasks).sensitivity
+        rho, _ = stats.spearmanr(a, b)
+        rows.append({"draw": d, "rho": rho, "n_left": len(left), "n_right": len(right)})
+    biggest = pairs.model.value_counts().index[0]
+    a = compute_features(outcomes, pairs[pairs.model == biggest], tasks).sensitivity
+    b = compute_features(outcomes, pairs[pairs.model != biggest], tasks).sensitivity
+    rho, _ = stats.spearmanr(a, b)
+    rows.append({"draw": -1, "rho": rho, "n_left": int((pairs.model == biggest).sum()),
+                 "n_right": int((pairs.model != biggest).sum())})
     return pd.DataFrame(rows)
 
 
-def hypotheses(facts: dict) -> list[dict]:
-    det = facts["detect"]
-    budgets = [int(b) for b in facts["budgets"]]
-    monotone = sum(
-        all(det[p][str(budgets[i])] <= det[p][str(budgets[i + 1])] + 1e-9
-            for i in range(len(budgets) - 1))
-        for p in POLICIES
-    )
-    diff = det["delta_corr"]["50"] - det["random"]["50"]
-    p50 = facts["paired"]["delta_corr_vs_random@50"]["p"]
-    p200 = facts["paired"]["delta_corr_vs_random@200"]["p"]
-    three_pp = next(r["median_tasks"] for r in facts["power"] if abs(r["decline"] - 0.03) < 1e-9)
+def verdicts(facts: dict) -> list[dict]:
+    T = facts["tasks"]["ci"]
+    P = facts["tasks"]["point"]
+    budgets = [str(b) for b in facts["budgets"]]
+
+    drops = {}
+    for p in POLICIES:
+        series = [T["detect"][p][b] for b in budgets]
+        drops[p] = max(0.0, max(series[i] - series[i + 1] for i in range(len(series) - 1)))
+    monotone = sum(1 for d in drops.values() if d <= 1e-9)
+    worst = max(drops.values())
+
+    def contrasts(policy: str, family: str = "contrasts_correct") -> list[dict]:
+        return [c for c in facts[family] if c["a"] == policy]
+
+    # H2 keeps its stated outcome, correct verdicts over all model groups. The
+    # detection contrasts cover only the 8 groups with harmful comparisons; their
+    # smallest attainable p (2/256) cannot survive Holm over 24 contrasts, so
+    # they are reported as description. Direction is read from the group-level
+    # difference, the statistic that is tested.
+    sens = contrasts("informative")
+    sens_sig = [c for c in sens if c["p_holm"] < 0.05 and c["group_diff"] > 0]
+    sens_dir = all(c["group_diff"] > 0 for c in sens)
+
+    cheap = contrasts("cheapest")
+    cheap_sig = [c for c in cheap if c["p_holm"] < 0.05 and c["group_diff"] < 0]
+    cheap_dir = all(c["group_diff"] < 0 for c in cheap)
+
+    point_fa = [P["false_accept"]["random"][b] for b in ("25", "50", "100", "200")]
+    ci_fa = [T["false_accept"]["random"][b] for b in ("25", "50", "100", "200")]
+    h3 = all(p > c for p, c in zip(point_fa, ci_fa))
+
+    three = next(r for r in facts["power"] if abs(r["decline"] - 0.03) < 1e-9)
+    n_tasks = facts["corpus"]["n_tasks"]
+    h4 = three["median_tasks"] > n_tasks / 2
+
+    def diffs(rows: list[dict]) -> str:
+        values = "/".join(f"{int(round(c['group_diff'] * 100)):+d}" for c in rows)
+        return f"{values} pp; min Holm p {min(c['p_holm'] for c in rows):.2f}"
+
     return [
         {"id": "H1", "claim": "Detection rises with budget",
-         "result": "supported" if monotone >= 7 else "partly supported",
-         "evidence": f"{monotone} of 9 policies monotone; the rest move by one case"},
-        {"id": "H2", "claim": "Sensitivity selection beats random",
-         "result": "supported" if p50 < 0.05 else ("partly supported" if p200 < 0.05 else "weakly supported"),
-         "evidence": f"+{diff * 100:.0f} pp at fifty (p={p50:.2f}); significant only at 200 (p={p200:.3f})"},
-        {"id": "H3", "claim": "Point gate accepts more harmful declines",
-         "result": "supported",
-         "evidence": "45% vs 0% for declines just beyond the margin at fifty tasks"},
-        {"id": "H4", "claim": "Small declines beyond the margin need most of the suite",
-         "result": "supported",
-         "evidence": f"a 3 pp decline needs about {three_pp:.0f} of 500 tasks"},
+         "result": "supported" if monotone == len(POLICIES) else "partly supported",
+         "evidence": f"{monotone}/{len(POLICIES)} policies monotone"
+                     + ("" if worst <= 1e-9 else f"; largest drop {worst*100:.0f} pp")},
+        {"id": "H2", "claim": "Sensitivity ranking beats random",
+         "result": "supported" if sens_sig else ("not established" if sens_dir else "not supported"),
+         "evidence": diffs(sens)},
+        {"id": "H3", "claim": "Point gate accepts more harmful changes",
+         "result": "supported" if h3 else "not supported",
+         "evidence": "/".join(f"{p*100:.0f}" for p in point_fa) + "% vs "
+                     + "/".join(f"{c*100:.0f}" for c in ci_fa) + "%"},
+        {"id": "H4", "claim": "Declines near the margin need most of the suite",
+         "result": "supported" if h4 else "not supported",
+         "evidence": f"{three['median_tasks']:.0f} of {n_tasks} tasks for 3 pp"},
         {"id": "H5", "claim": "Cheapest-first is worse than random",
-         "result": "supported",
-         "evidence": "under matched rollouts; see the budget table"},
+         "result": "supported" if cheap_sig else ("direction only" if cheap_dir else "not supported"),
+         "evidence": diffs(cheap)},
     ]
 
 
 def main() -> int:
-    pairs = pd.read_csv(DATA / "corpus" / "pairs.csv")
-    tasks = pd.read_csv(DATA / "corpus" / "tasks.csv")
-    outcomes = pd.read_parquet(DATA / "corpus" / "outcomes.parquet")
+    pairs = pd.read_csv(DATA / "corpus/pairs.csv")
+    tasks = pd.read_csv(DATA / "corpus/tasks.csv")
+    outcomes = pd.read_parquet(DATA / "corpus/outcomes.parquet")
     runs = pd.read_parquet(RES / "runs_verified.parquet")
+    pp = pd.read_parquet(RES / "per_pair_verified.parquet")
     facts = json.loads((RES / "facts.json").read_text())
 
     sweep = margin_sweep(runs, pairs)
     sweep.to_csv(RES / "margin_sweep.csv", index=False)
-    models = per_model(runs, pairs)
+    models = per_model(pp)
     models.to_csv(RES / "per_model.csv", index=False)
-    clusters = cluster_bootstrap(runs, pairs)
-    clusters.to_csv(RES / "cluster_bootstrap.csv", index=False)
-    front = frontier(runs, pairs)
-    front.to_csv(RES / "frontier.csv", index=False)
     trans = transfer(pairs, outcomes, tasks)
     trans.to_csv(RES / "transfer.csv", index=False)
+    random_draws = trans[trans.draw >= 0]
 
-    summary = {
-        "margin_sweep": sweep.round(4).to_dict(orient="records"),
-        "per_model": models.round(4).to_dict(orient="records"),
-        "cluster_bootstrap": clusters.round(4).to_dict(orient="records"),
-        "transfer_mean": float(trans.rho_sensitivity.mean()),
-        "transfer_min": float(trans.rho_sensitivity.min()),
-        "difficulty_transfer_mean": float(trans.rho_difficulty.mean()),
-        "hypotheses": hypotheses(facts),
+    extended = {
+        "margin_sweep": sweep.round(6).to_dict(orient="records"),
+        "per_model": models.round(6).to_dict(orient="records"),
+        "transfer_mean": float(random_draws.rho.mean()),
+        "transfer_min": float(random_draws.rho.min()),
+        "transfer_max": float(random_draws.rho.max()),
+        "transfer_largest_vs_rest": float(trans[trans.draw == -1].rho.iloc[0]),
+        "hypotheses": verdicts(facts),
     }
-    (RES / "extended.json").write_text(json.dumps(summary, indent=2, default=float))
-    print(json.dumps({
-        "transfer": summary["transfer_mean"],
-        "clusters": clusters.round(2).to_dict(orient="records"),
-    }, indent=2, default=float))
+    (RES / "extended.json").write_text(json.dumps(extended, indent=2, default=float))
+    print(json.dumps({k: extended[k] for k in ("transfer_mean", "transfer_min", "transfer_max",
+                                               "transfer_largest_vs_rest")}, indent=2))
+    for h in extended["hypotheses"]:
+        print(h["id"], h["result"], "|", h["evidence"])
     return 0
 
 

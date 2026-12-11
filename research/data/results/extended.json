@@ -1,2572 +1,1526 @@
 {
   "margin_sweep": [
     {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 25.0,
       "policy": "cheapest",
-      "n_harmful": 52,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
       "budget": 25.0,
-      "policy": "delta_corr",
-      "n_harmful": 52,
-      "detect": 0.1154
+      "detect": 0.0,
+      "margin": 0.01,
+      "n_harmful": 26
     },
     {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "hardest",
-      "n_harmful": 52,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "informative",
-      "n_harmful": 52,
-      "detect": 0.2173
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "neyman",
-      "n_harmful": 52,
-      "detect": 0.1096
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "priciest",
-      "n_harmful": 52,
-      "detect": 0.0769
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "random",
-      "n_harmful": 52,
-      "detect": 0.0788
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "strat_inf",
-      "n_harmful": 52,
-      "detect": 0.2788
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "stratified",
-      "n_harmful": 52,
-      "detect": 0.0942
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 50.0,
       "policy": "cheapest",
-      "n_harmful": 52,
-      "detect": 0.0385
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
       "budget": 50.0,
-      "policy": "delta_corr",
-      "n_harmful": 52,
-      "detect": 0.2692
+      "detect": 0.038462,
+      "margin": 0.01,
+      "n_harmful": 26
     },
     {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "hardest",
-      "n_harmful": 52,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "informative",
-      "n_harmful": 52,
-      "detect": 0.3058
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "neyman",
-      "n_harmful": 52,
-      "detect": 0.2558
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "priciest",
-      "n_harmful": 52,
-      "detect": 0.1538
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "random",
-      "n_harmful": 52,
-      "detect": 0.1635
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "strat_inf",
-      "n_harmful": 52,
-      "detect": 0.3404
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "stratified",
-      "n_harmful": 52,
-      "detect": 0.1865
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 100.0,
       "policy": "cheapest",
-      "n_harmful": 52,
-      "detect": 0.2308
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
       "budget": 100.0,
-      "policy": "delta_corr",
-      "n_harmful": 52,
-      "detect": 0.5385
+      "detect": 0.230769,
+      "margin": 0.01,
+      "n_harmful": 26
     },
     {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "hardest",
-      "n_harmful": 52,
-      "detect": 0.0385
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "informative",
-      "n_harmful": 52,
-      "detect": 0.3923
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "neyman",
-      "n_harmful": 52,
-      "detect": 0.3885
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "priciest",
-      "n_harmful": 52,
-      "detect": 0.2692
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "random",
-      "n_harmful": 52,
-      "detect": 0.3
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "strat_inf",
-      "n_harmful": 52,
-      "detect": 0.3904
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "stratified",
-      "n_harmful": 52,
-      "detect": 0.3231
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 200.0,
       "policy": "cheapest",
-      "n_harmful": 52,
-      "detect": 0.3462
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
       "budget": 200.0,
-      "policy": "delta_corr",
-      "n_harmful": 52,
-      "detect": 0.7692
+      "detect": 0.307692,
+      "margin": 0.01,
+      "n_harmful": 26
     },
     {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "hardest",
-      "n_harmful": 52,
-      "detect": 0.4962
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "informative",
-      "n_harmful": 52,
-      "detect": 0.5365
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "neyman",
-      "n_harmful": 52,
-      "detect": 0.5173
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "priciest",
-      "n_harmful": 52,
-      "detect": 0.4615
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "random",
-      "n_harmful": 52,
-      "detect": 0.4519
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "strat_inf",
-      "n_harmful": 52,
-      "detect": 0.6058
-    },
-    {
-      "margin": 0.01,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "stratified",
-      "n_harmful": 52,
-      "detect": 0.4654
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 25.0,
       "policy": "cheapest",
-      "n_harmful": 52,
-      "detect": 0.3077
+      "budget": 400.0,
+      "detect": 0.653846,
+      "margin": 0.01,
+      "n_harmful": 26
     },
     {
-      "margin": 0.01,
-      "rule": "point",
+      "policy": "cost_weighted",
       "budget": 25.0,
-      "policy": "delta_corr",
-      "n_harmful": 52,
-      "detect": 0.8462
+      "detect": 0.184615,
+      "margin": 0.01,
+      "n_harmful": 26
     },
     {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "hardest",
-      "n_harmful": 52,
-      "detect": 0.1885
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "informative",
-      "n_harmful": 52,
-      "detect": 0.7846
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "neyman",
-      "n_harmful": 52,
-      "detect": 0.6846
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "priciest",
-      "n_harmful": 52,
-      "detect": 0.7308
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "random",
-      "n_harmful": 52,
-      "detect": 0.6923
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "strat_inf",
-      "n_harmful": 52,
-      "detect": 0.85
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "stratified",
-      "n_harmful": 52,
-      "detect": 0.6942
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
+      "policy": "cost_weighted",
       "budget": 50.0,
+      "detect": 0.232692,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "cost_weighted",
+      "budget": 100.0,
+      "detect": 0.357692,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "cost_weighted",
+      "budget": 200.0,
+      "detect": 0.490385,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "cost_weighted",
+      "budget": 400.0,
+      "detect": 0.653846,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 25.0,
+      "detect": 0.269231,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 50.0,
+      "detect": 0.269231,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 100.0,
+      "detect": 0.5,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 200.0,
+      "detect": 0.769231,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 400.0,
+      "detect": 0.692308,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "hardest",
+      "budget": 25.0,
+      "detect": 0.0,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "hardest",
+      "budget": 50.0,
+      "detect": 0.0,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "hardest",
+      "budget": 100.0,
+      "detect": 0.038462,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "hardest",
+      "budget": 200.0,
+      "detect": 0.473077,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "hardest",
+      "budget": 400.0,
+      "detect": 0.615385,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "informative",
+      "budget": 25.0,
+      "detect": 0.242308,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "informative",
+      "budget": 50.0,
+      "detect": 0.284615,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "informative",
+      "budget": 100.0,
+      "detect": 0.338462,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "informative",
+      "budget": 200.0,
+      "detect": 0.509615,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "informative",
+      "budget": 400.0,
+      "detect": 0.663462,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "priciest",
+      "budget": 25.0,
+      "detect": 0.153846,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "priciest",
+      "budget": 50.0,
+      "detect": 0.153846,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "priciest",
+      "budget": 100.0,
+      "detect": 0.269231,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "priciest",
+      "budget": 200.0,
+      "detect": 0.423077,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "priciest",
+      "budget": 400.0,
+      "detect": 0.692308,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "random",
+      "budget": 25.0,
+      "detect": 0.143022,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "random",
+      "budget": 50.0,
+      "detect": 0.200499,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "random",
+      "budget": 100.0,
+      "detect": 0.311278,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "random",
+      "budget": 200.0,
+      "detect": 0.458327,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "random",
+      "budget": 400.0,
+      "detect": 0.664207,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 25.0,
+      "detect": 0.178846,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 50.0,
+      "detect": 0.275,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 100.0,
+      "detect": 0.367308,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 200.0,
+      "detect": 0.532692,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 400.0,
+      "detect": 0.665385,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "stratified",
+      "budget": 25.0,
+      "detect": 0.134615,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "stratified",
+      "budget": 50.0,
+      "detect": 0.182692,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "stratified",
+      "budget": 100.0,
+      "detect": 0.303846,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "stratified",
+      "budget": 200.0,
+      "detect": 0.486538,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
+      "policy": "stratified",
+      "budget": 400.0,
+      "detect": 0.663462,
+      "margin": 0.01,
+      "n_harmful": 26
+    },
+    {
       "policy": "cheapest",
-      "n_harmful": 52,
-      "detect": 0.6154
+      "budget": 25.0,
+      "detect": 0.0,
+      "margin": 0.02,
+      "n_harmful": 22
     },
     {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "delta_corr",
-      "n_harmful": 52,
-      "detect": 0.7308
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "hardest",
-      "n_harmful": 52,
-      "detect": 0.2692
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "informative",
-      "n_harmful": 52,
-      "detect": 0.9173
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "neyman",
-      "n_harmful": 52,
-      "detect": 0.7846
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "priciest",
-      "n_harmful": 52,
-      "detect": 0.7692
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "random",
-      "n_harmful": 52,
-      "detect": 0.7365
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "strat_inf",
-      "n_harmful": 52,
-      "detect": 0.8154
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "stratified",
-      "n_harmful": 52,
-      "detect": 0.7769
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 100.0,
       "policy": "cheapest",
-      "n_harmful": 52,
-      "detect": 0.6538
+      "budget": 50.0,
+      "detect": 0.045455,
+      "margin": 0.02,
+      "n_harmful": 22
     },
     {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "delta_corr",
-      "n_harmful": 52,
-      "detect": 0.9231
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "hardest",
-      "n_harmful": 52,
-      "detect": 0.4288
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "informative",
-      "n_harmful": 52,
-      "detect": 0.875
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "neyman",
-      "n_harmful": 52,
-      "detect": 0.7962
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "priciest",
-      "n_harmful": 52,
-      "detect": 0.9231
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "random",
-      "n_harmful": 52,
-      "detect": 0.7827
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "strat_inf",
-      "n_harmful": 52,
-      "detect": 0.8
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "stratified",
-      "n_harmful": 52,
-      "detect": 0.7827
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 200.0,
       "policy": "cheapest",
-      "n_harmful": 52,
-      "detect": 0.7308
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "delta_corr",
-      "n_harmful": 52,
-      "detect": 0.8846
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "hardest",
-      "n_harmful": 52,
-      "detect": 0.7865
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "informative",
-      "n_harmful": 52,
-      "detect": 0.8904
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "neyman",
-      "n_harmful": 52,
-      "detect": 0.8538
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "priciest",
-      "n_harmful": 52,
-      "detect": 0.8846
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "random",
-      "n_harmful": 52,
-      "detect": 0.8365
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "strat_inf",
-      "n_harmful": 52,
-      "detect": 0.8385
-    },
-    {
-      "margin": 0.01,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "stratified",
-      "n_harmful": 52,
-      "detect": 0.8712
-    },
-    {
+      "budget": 100.0,
+      "detect": 0.227273,
       "margin": 0.02,
-      "rule": "ci",
-      "budget": 25.0,
+      "n_harmful": 22
+    },
+    {
       "policy": "cheapest",
-      "n_harmful": 44,
-      "detect": 0.0
+      "budget": 200.0,
+      "detect": 0.318182,
+      "margin": 0.02,
+      "n_harmful": 22
     },
     {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "delta_corr",
-      "n_harmful": 44,
-      "detect": 0.1364
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "hardest",
-      "n_harmful": 44,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "informative",
-      "n_harmful": 44,
-      "detect": 0.2568
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "neyman",
-      "n_harmful": 44,
-      "detect": 0.1273
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "priciest",
-      "n_harmful": 44,
-      "detect": 0.0909
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "random",
-      "n_harmful": 44,
-      "detect": 0.0886
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "strat_inf",
-      "n_harmful": 44,
-      "detect": 0.3295
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "stratified",
-      "n_harmful": 44,
-      "detect": 0.1091
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 50.0,
       "policy": "cheapest",
-      "n_harmful": 44,
-      "detect": 0.0455
+      "budget": 400.0,
+      "detect": 0.545455,
+      "margin": 0.02,
+      "n_harmful": 22
     },
     {
+      "policy": "cost_weighted",
+      "budget": 25.0,
+      "detect": 0.143182,
       "margin": 0.02,
-      "rule": "ci",
+      "n_harmful": 22
+    },
+    {
+      "policy": "cost_weighted",
       "budget": 50.0,
-      "policy": "delta_corr",
-      "n_harmful": 44,
-      "detect": 0.2727
+      "detect": 0.234091,
+      "margin": 0.02,
+      "n_harmful": 22
     },
     {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "hardest",
-      "n_harmful": 44,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "informative",
-      "n_harmful": 44,
-      "detect": 0.3523
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "neyman",
-      "n_harmful": 44,
-      "detect": 0.2591
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "priciest",
-      "n_harmful": 44,
-      "detect": 0.1364
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "random",
-      "n_harmful": 44,
-      "detect": 0.1545
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "strat_inf",
-      "n_harmful": 44,
-      "detect": 0.3568
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "stratified",
-      "n_harmful": 44,
-      "detect": 0.175
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
+      "policy": "cost_weighted",
       "budget": 100.0,
+      "detect": 0.352273,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "cost_weighted",
+      "budget": 200.0,
+      "detect": 0.502273,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "cost_weighted",
+      "budget": 400.0,
+      "detect": 0.704545,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 25.0,
+      "detect": 0.136364,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 50.0,
+      "detect": 0.272727,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 100.0,
+      "detect": 0.5,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 200.0,
+      "detect": 0.681818,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 400.0,
+      "detect": 0.727273,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "hardest",
+      "budget": 25.0,
+      "detect": 0.0,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "hardest",
+      "budget": 50.0,
+      "detect": 0.0,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "hardest",
+      "budget": 100.0,
+      "detect": 0.043182,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "hardest",
+      "budget": 200.0,
+      "detect": 0.5,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "hardest",
+      "budget": 400.0,
+      "detect": 0.590909,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "informative",
+      "budget": 25.0,
+      "detect": 0.218182,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "informative",
+      "budget": 50.0,
+      "detect": 0.297727,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "informative",
+      "budget": 100.0,
+      "detect": 0.336364,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "informative",
+      "budget": 200.0,
+      "detect": 0.545455,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "informative",
+      "budget": 400.0,
+      "detect": 0.7,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "priciest",
+      "budget": 25.0,
+      "detect": 0.090909,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "priciest",
+      "budget": 50.0,
+      "detect": 0.136364,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "priciest",
+      "budget": 100.0,
+      "detect": 0.272727,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "priciest",
+      "budget": 200.0,
+      "detect": 0.409091,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "priciest",
+      "budget": 400.0,
+      "detect": 0.636364,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "random",
+      "budget": 25.0,
+      "detect": 0.09622,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "random",
+      "budget": 50.0,
+      "detect": 0.1907,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "random",
+      "budget": 100.0,
+      "detect": 0.292489,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "random",
+      "budget": 200.0,
+      "detect": 0.449435,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "random",
+      "budget": 400.0,
+      "detect": 0.655651,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 25.0,
+      "detect": 0.195455,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 50.0,
+      "detect": 0.281818,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 100.0,
+      "detect": 0.388636,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 200.0,
+      "detect": 0.538636,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 400.0,
+      "detect": 0.675,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "stratified",
+      "budget": 25.0,
+      "detect": 0.1,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "stratified",
+      "budget": 50.0,
+      "detect": 0.186364,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "stratified",
+      "budget": 100.0,
+      "detect": 0.3,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "stratified",
+      "budget": 200.0,
+      "detect": 0.452273,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
+      "policy": "stratified",
+      "budget": 400.0,
+      "detect": 0.681818,
+      "margin": 0.02,
+      "n_harmful": 22
+    },
+    {
       "policy": "cheapest",
-      "n_harmful": 44,
-      "detect": 0.2273
+      "budget": 25.0,
+      "detect": 0.0,
+      "margin": 0.03,
+      "n_harmful": 17
     },
     {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "delta_corr",
-      "n_harmful": 44,
-      "detect": 0.5
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "hardest",
-      "n_harmful": 44,
-      "detect": 0.0409
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "informative",
-      "n_harmful": 44,
-      "detect": 0.3409
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "neyman",
-      "n_harmful": 44,
-      "detect": 0.3932
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "priciest",
-      "n_harmful": 44,
-      "detect": 0.2727
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "random",
-      "n_harmful": 44,
-      "detect": 0.2909
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "strat_inf",
-      "n_harmful": 44,
-      "detect": 0.3636
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "stratified",
-      "n_harmful": 44,
-      "detect": 0.3136
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 200.0,
       "policy": "cheapest",
-      "n_harmful": 44,
-      "detect": 0.3636
+      "budget": 50.0,
+      "detect": 0.0,
+      "margin": 0.03,
+      "n_harmful": 17
     },
     {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "delta_corr",
-      "n_harmful": 44,
-      "detect": 0.6818
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "hardest",
-      "n_harmful": 44,
-      "detect": 0.5
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "informative",
-      "n_harmful": 44,
-      "detect": 0.5455
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "neyman",
-      "n_harmful": 44,
-      "detect": 0.5455
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "priciest",
-      "n_harmful": 44,
-      "detect": 0.4545
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "random",
-      "n_harmful": 44,
-      "detect": 0.4227
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "strat_inf",
-      "n_harmful": 44,
-      "detect": 0.5455
-    },
-    {
-      "margin": 0.02,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "stratified",
-      "n_harmful": 44,
-      "detect": 0.4591
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 25.0,
       "policy": "cheapest",
-      "n_harmful": 44,
-      "detect": 0.3636
+      "budget": 100.0,
+      "detect": 0.176471,
+      "margin": 0.03,
+      "n_harmful": 17
     },
     {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "delta_corr",
-      "n_harmful": 44,
-      "detect": 0.8636
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "hardest",
-      "n_harmful": 44,
-      "detect": 0.1705
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "informative",
-      "n_harmful": 44,
-      "detect": 0.7614
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "neyman",
-      "n_harmful": 44,
-      "detect": 0.7273
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "priciest",
-      "n_harmful": 44,
-      "detect": 0.7727
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "random",
-      "n_harmful": 44,
-      "detect": 0.7409
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "strat_inf",
-      "n_harmful": 44,
-      "detect": 0.8477
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "stratified",
-      "n_harmful": 44,
-      "detect": 0.7295
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 50.0,
       "policy": "cheapest",
-      "n_harmful": 44,
-      "detect": 0.6364
+      "budget": 200.0,
+      "detect": 0.294118,
+      "margin": 0.03,
+      "n_harmful": 17
     },
     {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "delta_corr",
-      "n_harmful": 44,
-      "detect": 0.7273
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "hardest",
-      "n_harmful": 44,
-      "detect": 0.2273
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "informative",
-      "n_harmful": 44,
-      "detect": 0.9068
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "neyman",
-      "n_harmful": 44,
-      "detect": 0.7932
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "priciest",
-      "n_harmful": 44,
-      "detect": 0.7727
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "random",
-      "n_harmful": 44,
-      "detect": 0.7227
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "strat_inf",
-      "n_harmful": 44,
-      "detect": 0.8
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "stratified",
-      "n_harmful": 44,
-      "detect": 0.7886
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 100.0,
       "policy": "cheapest",
-      "n_harmful": 44,
-      "detect": 0.6364
+      "budget": 400.0,
+      "detect": 0.705882,
+      "margin": 0.03,
+      "n_harmful": 17
     },
     {
-      "margin": 0.02,
-      "rule": "point",
+      "policy": "cost_weighted",
+      "budget": 25.0,
+      "detect": 0.170588,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "cost_weighted",
+      "budget": 50.0,
+      "detect": 0.258824,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "cost_weighted",
       "budget": 100.0,
-      "policy": "delta_corr",
-      "n_harmful": 44,
-      "detect": 0.9091
+      "detect": 0.382353,
+      "margin": 0.03,
+      "n_harmful": 17
     },
     {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "hardest",
-      "n_harmful": 44,
-      "detect": 0.425
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "informative",
-      "n_harmful": 44,
-      "detect": 0.9091
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "neyman",
-      "n_harmful": 44,
-      "detect": 0.8114
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "priciest",
-      "n_harmful": 44,
-      "detect": 0.8182
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "random",
-      "n_harmful": 44,
-      "detect": 0.775
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "strat_inf",
-      "n_harmful": 44,
-      "detect": 0.8409
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "stratified",
-      "n_harmful": 44,
-      "detect": 0.775
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
+      "policy": "cost_weighted",
       "budget": 200.0,
+      "detect": 0.573529,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "cost_weighted",
+      "budget": 400.0,
+      "detect": 0.785294,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 25.0,
+      "detect": 0.176471,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 50.0,
+      "detect": 0.352941,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 100.0,
+      "detect": 0.470588,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 200.0,
+      "detect": 0.764706,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "delta_corr",
+      "budget": 400.0,
+      "detect": 0.823529,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "hardest",
+      "budget": 25.0,
+      "detect": 0.0,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "hardest",
+      "budget": 50.0,
+      "detect": 0.0,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "hardest",
+      "budget": 100.0,
+      "detect": 0.020588,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "hardest",
+      "budget": 200.0,
+      "detect": 0.6,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "hardest",
+      "budget": 400.0,
+      "detect": 0.755882,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "informative",
+      "budget": 25.0,
+      "detect": 0.264706,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "informative",
+      "budget": 50.0,
+      "detect": 0.314706,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "informative",
+      "budget": 100.0,
+      "detect": 0.411765,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "informative",
+      "budget": 200.0,
+      "detect": 0.647059,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "informative",
+      "budget": 400.0,
+      "detect": 0.764706,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "priciest",
+      "budget": 25.0,
+      "detect": 0.117647,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "priciest",
+      "budget": 50.0,
+      "detect": 0.176471,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "priciest",
+      "budget": 100.0,
+      "detect": 0.294118,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "priciest",
+      "budget": 200.0,
+      "detect": 0.529412,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "priciest",
+      "budget": 400.0,
+      "detect": 0.764706,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "random",
+      "budget": 25.0,
+      "detect": 0.118991,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "random",
+      "budget": 50.0,
+      "detect": 0.216699,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "random",
+      "budget": 100.0,
+      "detect": 0.318033,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "random",
+      "budget": 200.0,
+      "detect": 0.480153,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "random",
+      "budget": 400.0,
+      "detect": 0.747272,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 25.0,
+      "detect": 0.25,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 50.0,
+      "detect": 0.329412,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 100.0,
+      "detect": 0.45,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 200.0,
+      "detect": 0.655882,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 400.0,
+      "detect": 0.764706,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "stratified",
+      "budget": 25.0,
+      "detect": 0.120588,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "stratified",
+      "budget": 50.0,
+      "detect": 0.205882,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "stratified",
+      "budget": 100.0,
+      "detect": 0.297059,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "stratified",
+      "budget": 200.0,
+      "detect": 0.479412,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
+      "policy": "stratified",
+      "budget": 400.0,
+      "detect": 0.776471,
+      "margin": 0.03,
+      "n_harmful": 17
+    },
+    {
       "policy": "cheapest",
-      "n_harmful": 44,
-      "detect": 0.7727
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "delta_corr",
-      "n_harmful": 44,
-      "detect": 0.8182
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "hardest",
-      "n_harmful": 44,
-      "detect": 0.6386
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "informative",
-      "n_harmful": 44,
-      "detect": 0.8636
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "neyman",
-      "n_harmful": 44,
-      "detect": 0.8705
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "priciest",
-      "n_harmful": 44,
-      "detect": 0.8182
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "random",
-      "n_harmful": 44,
-      "detect": 0.8591
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "strat_inf",
-      "n_harmful": 44,
-      "detect": 0.8636
-    },
-    {
-      "margin": 0.02,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "stratified",
-      "n_harmful": 44,
-      "detect": 0.8455
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
       "budget": 25.0,
+      "detect": 0.0,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
       "policy": "cheapest",
-      "n_harmful": 34,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "delta_corr",
-      "n_harmful": 34,
-      "detect": 0.1765
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "hardest",
-      "n_harmful": 34,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "informative",
-      "n_harmful": 34,
-      "detect": 0.2441
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "neyman",
-      "n_harmful": 34,
-      "detect": 0.1529
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "priciest",
-      "n_harmful": 34,
-      "detect": 0.1176
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "random",
-      "n_harmful": 34,
-      "detect": 0.1
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "strat_inf",
-      "n_harmful": 34,
-      "detect": 0.3529
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "stratified",
-      "n_harmful": 34,
-      "detect": 0.1294
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
       "budget": 50.0,
+      "detect": 0.0,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
       "policy": "cheapest",
-      "n_harmful": 34,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "delta_corr",
-      "n_harmful": 34,
-      "detect": 0.2941
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "hardest",
-      "n_harmful": 34,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "informative",
-      "n_harmful": 34,
-      "detect": 0.3412
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "neyman",
-      "n_harmful": 34,
-      "detect": 0.2794
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "priciest",
-      "n_harmful": 34,
-      "detect": 0.1765
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "random",
-      "n_harmful": 34,
-      "detect": 0.1529
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "strat_inf",
-      "n_harmful": 34,
-      "detect": 0.3412
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "stratified",
-      "n_harmful": 34,
-      "detect": 0.1735
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
       "budget": 100.0,
+      "detect": 0.076923,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
       "policy": "cheapest",
-      "n_harmful": 34,
-      "detect": 0.1765
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "delta_corr",
-      "n_harmful": 34,
-      "detect": 0.5294
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "hardest",
-      "n_harmful": 34,
-      "detect": 0.0118
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "informative",
-      "n_harmful": 34,
-      "detect": 0.4235
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "neyman",
-      "n_harmful": 34,
-      "detect": 0.4588
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "priciest",
-      "n_harmful": 34,
-      "detect": 0.3529
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "random",
-      "n_harmful": 34,
-      "detect": 0.3088
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "strat_inf",
-      "n_harmful": 34,
-      "detect": 0.4706
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "stratified",
-      "n_harmful": 34,
-      "detect": 0.3382
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
       "budget": 200.0,
+      "detect": 0.307692,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
       "policy": "cheapest",
-      "n_harmful": 34,
-      "detect": 0.2941
+      "budget": 400.0,
+      "detect": 0.538462,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.03,
-      "rule": "ci",
+      "policy": "cost_weighted",
+      "budget": 25.0,
+      "detect": 0.134615,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "cost_weighted",
+      "budget": 50.0,
+      "detect": 0.226923,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "cost_weighted",
+      "budget": 100.0,
+      "detect": 0.373077,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "cost_weighted",
       "budget": 200.0,
+      "detect": 0.553846,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "cost_weighted",
+      "budget": 400.0,
+      "detect": 0.757692,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
       "policy": "delta_corr",
-      "n_harmful": 34,
-      "detect": 0.7647
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "hardest",
-      "n_harmful": 34,
-      "detect": 0.5941
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "informative",
-      "n_harmful": 34,
-      "detect": 0.6471
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "neyman",
-      "n_harmful": 34,
-      "detect": 0.5971
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "priciest",
-      "n_harmful": 34,
-      "detect": 0.5294
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "random",
-      "n_harmful": 34,
-      "detect": 0.4647
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "strat_inf",
-      "n_harmful": 34,
-      "detect": 0.7059
-    },
-    {
-      "margin": 0.03,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "stratified",
-      "n_harmful": 34,
-      "detect": 0.5
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
       "budget": 25.0,
-      "policy": "cheapest",
-      "n_harmful": 34,
-      "detect": 0.3529
+      "detect": 0.153846,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 25.0,
       "policy": "delta_corr",
-      "n_harmful": 34,
-      "detect": 0.8235
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "hardest",
-      "n_harmful": 34,
-      "detect": 0.2147
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "informative",
-      "n_harmful": 34,
-      "detect": 0.8088
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "neyman",
-      "n_harmful": 34,
-      "detect": 0.8029
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "priciest",
-      "n_harmful": 34,
-      "detect": 0.7647
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "random",
-      "n_harmful": 34,
-      "detect": 0.7765
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "strat_inf",
-      "n_harmful": 34,
-      "detect": 0.8676
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "stratified",
-      "n_harmful": 34,
-      "detect": 0.7912
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
       "budget": 50.0,
-      "policy": "cheapest",
-      "n_harmful": 34,
-      "detect": 0.2941
+      "detect": 0.307692,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 50.0,
       "policy": "delta_corr",
-      "n_harmful": 34,
-      "detect": 0.8235
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "hardest",
-      "n_harmful": 34,
-      "detect": 0.1176
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "informative",
-      "n_harmful": 34,
-      "detect": 0.9147
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "neyman",
-      "n_harmful": 34,
-      "detect": 0.8324
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "priciest",
-      "n_harmful": 34,
-      "detect": 0.4706
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "random",
-      "n_harmful": 34,
-      "detect": 0.7529
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "strat_inf",
-      "n_harmful": 34,
-      "detect": 0.8324
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "stratified",
-      "n_harmful": 34,
-      "detect": 0.8176
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
       "budget": 100.0,
-      "policy": "cheapest",
-      "n_harmful": 34,
-      "detect": 0.5294
+      "detect": 0.384615,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 100.0,
       "policy": "delta_corr",
-      "n_harmful": 34,
-      "detect": 0.9412
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "hardest",
-      "n_harmful": 34,
-      "detect": 0.4912
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "informative",
-      "n_harmful": 34,
-      "detect": 1.0
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "neyman",
-      "n_harmful": 34,
-      "detect": 0.8794
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "priciest",
-      "n_harmful": 34,
-      "detect": 0.7059
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "random",
-      "n_harmful": 34,
-      "detect": 0.8
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "strat_inf",
-      "n_harmful": 34,
-      "detect": 0.9588
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "stratified",
-      "n_harmful": 34,
-      "detect": 0.8471
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
       "budget": 200.0,
-      "policy": "cheapest",
-      "n_harmful": 34,
-      "detect": 0.7059
+      "detect": 0.692308,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 200.0,
       "policy": "delta_corr",
-      "n_harmful": 34,
-      "detect": 0.9412
+      "budget": 400.0,
+      "detect": 0.692308,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 200.0,
       "policy": "hardest",
-      "n_harmful": 34,
-      "detect": 0.7118
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "informative",
-      "n_harmful": 34,
-      "detect": 1.0
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "neyman",
-      "n_harmful": 34,
-      "detect": 0.9353
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "priciest",
-      "n_harmful": 34,
-      "detect": 0.8235
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "random",
-      "n_harmful": 34,
-      "detect": 0.8765
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "strat_inf",
-      "n_harmful": 34,
-      "detect": 1.0
-    },
-    {
-      "margin": 0.03,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "stratified",
-      "n_harmful": 34,
-      "detect": 0.9118
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
       "budget": 25.0,
-      "policy": "cheapest",
-      "n_harmful": 26,
-      "detect": 0.0
+      "detect": 0.0,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "delta_corr",
-      "n_harmful": 26,
-      "detect": 0.1538
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 25.0,
       "policy": "hardest",
-      "n_harmful": 26,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "informative",
-      "n_harmful": 26,
-      "detect": 0.2538
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "neyman",
-      "n_harmful": 26,
-      "detect": 0.1423
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "priciest",
-      "n_harmful": 26,
-      "detect": 0.1538
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "random",
-      "n_harmful": 26,
-      "detect": 0.0846
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "strat_inf",
-      "n_harmful": 26,
-      "detect": 0.2769
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 25.0,
-      "policy": "stratified",
-      "n_harmful": 26,
-      "detect": 0.1154
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
       "budget": 50.0,
-      "policy": "cheapest",
-      "n_harmful": 26,
-      "detect": 0.0
+      "detect": 0.0,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "delta_corr",
-      "n_harmful": 26,
-      "detect": 0.3077
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 50.0,
       "policy": "hardest",
-      "n_harmful": 26,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "informative",
-      "n_harmful": 26,
-      "detect": 0.3731
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "neyman",
-      "n_harmful": 26,
-      "detect": 0.2808
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "priciest",
-      "n_harmful": 26,
-      "detect": 0.2308
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "random",
-      "n_harmful": 26,
-      "detect": 0.1346
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "strat_inf",
-      "n_harmful": 26,
-      "detect": 0.3769
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 50.0,
-      "policy": "stratified",
-      "n_harmful": 26,
-      "detect": 0.1308
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
       "budget": 100.0,
-      "policy": "cheapest",
-      "n_harmful": 26,
-      "detect": 0.1538
+      "detect": 0.0,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "delta_corr",
-      "n_harmful": 26,
-      "detect": 0.4615
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 100.0,
       "policy": "hardest",
-      "n_harmful": 26,
-      "detect": 0.0
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "informative",
-      "n_harmful": 26,
-      "detect": 0.5115
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "neyman",
-      "n_harmful": 26,
-      "detect": 0.4115
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "priciest",
-      "n_harmful": 26,
-      "detect": 0.2308
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "random",
-      "n_harmful": 26,
-      "detect": 0.2731
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "strat_inf",
-      "n_harmful": 26,
-      "detect": 0.5423
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 100.0,
-      "policy": "stratified",
-      "n_harmful": 26,
-      "detect": 0.3308
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
       "budget": 200.0,
-      "policy": "cheapest",
-      "n_harmful": 26,
-      "detect": 0.3077
+      "detect": 0.546154,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "delta_corr",
-      "n_harmful": 26,
-      "detect": 0.6923
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 200.0,
       "policy": "hardest",
-      "n_harmful": 26,
-      "detect": 0.55
+      "budget": 400.0,
+      "detect": 0.923077,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 200.0,
       "policy": "informative",
-      "n_harmful": 26,
-      "detect": 0.7346
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "neyman",
-      "n_harmful": 26,
-      "detect": 0.6115
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "priciest",
-      "n_harmful": 26,
-      "detect": 0.4615
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "random",
-      "n_harmful": 26,
-      "detect": 0.4077
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "strat_inf",
-      "n_harmful": 26,
-      "detect": 0.6846
-    },
-    {
-      "margin": 0.05,
-      "rule": "ci",
-      "budget": 200.0,
-      "policy": "stratified",
-      "n_harmful": 26,
-      "detect": 0.4192
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
       "budget": 25.0,
-      "policy": "cheapest",
-      "n_harmful": 26,
-      "detect": 0.2308
+      "detect": 0.265385,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "delta_corr",
-      "n_harmful": 26,
-      "detect": 0.7692
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "hardest",
-      "n_harmful": 26,
-      "detect": 0.0692
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 25.0,
       "policy": "informative",
-      "n_harmful": 26,
-      "detect": 0.8462
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "neyman",
-      "n_harmful": 26,
-      "detect": 0.7231
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "priciest",
-      "n_harmful": 26,
-      "detect": 0.5385
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "random",
-      "n_harmful": 26,
-      "detect": 0.6577
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "strat_inf",
-      "n_harmful": 26,
-      "detect": 0.7962
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 25.0,
-      "policy": "stratified",
-      "n_harmful": 26,
-      "detect": 0.6769
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
       "budget": 50.0,
-      "policy": "cheapest",
-      "n_harmful": 26,
-      "detect": 0.2308
+      "detect": 0.369231,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "delta_corr",
-      "n_harmful": 26,
-      "detect": 0.7692
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "hardest",
-      "n_harmful": 26,
-      "detect": 0.0769
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 50.0,
       "policy": "informative",
-      "n_harmful": 26,
-      "detect": 0.9231
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "neyman",
-      "n_harmful": 26,
-      "detect": 0.8346
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "priciest",
-      "n_harmful": 26,
-      "detect": 0.4615
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "random",
-      "n_harmful": 26,
-      "detect": 0.6769
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "strat_inf",
-      "n_harmful": 26,
-      "detect": 0.8462
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 50.0,
-      "policy": "stratified",
-      "n_harmful": 26,
-      "detect": 0.7654
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
       "budget": 100.0,
-      "policy": "cheapest",
-      "n_harmful": 26,
-      "detect": 0.3846
+      "detect": 0.488462,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "delta_corr",
-      "n_harmful": 26,
-      "detect": 0.9231
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "hardest",
-      "n_harmful": 26,
-      "detect": 0.2308
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 100.0,
       "policy": "informative",
-      "n_harmful": 26,
-      "detect": 0.9231
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "neyman",
-      "n_harmful": 26,
-      "detect": 0.8808
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "priciest",
-      "n_harmful": 26,
-      "detect": 0.6923
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "random",
-      "n_harmful": 26,
-      "detect": 0.7846
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "strat_inf",
-      "n_harmful": 26,
-      "detect": 1.0
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 100.0,
-      "policy": "stratified",
-      "n_harmful": 26,
-      "detect": 0.8
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
       "budget": 200.0,
-      "policy": "cheapest",
-      "n_harmful": 26,
-      "detect": 0.3846
+      "detect": 0.688462,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "delta_corr",
-      "n_harmful": 26,
-      "detect": 1.0
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "hardest",
-      "n_harmful": 26,
-      "detect": 0.8462
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 200.0,
       "policy": "informative",
-      "n_harmful": 26,
-      "detect": 0.8462
+      "budget": 400.0,
+      "detect": 0.769231,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 200.0,
-      "policy": "neyman",
-      "n_harmful": 26,
-      "detect": 0.95
-    },
-    {
-      "margin": 0.05,
-      "rule": "point",
-      "budget": 200.0,
       "policy": "priciest",
-      "n_harmful": 26,
-      "detect": 0.7692
+      "budget": 25.0,
+      "detect": 0.153846,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
+      "policy": "priciest",
+      "budget": 50.0,
+      "detect": 0.230769,
       "margin": 0.05,
-      "rule": "point",
+      "n_harmful": 13
+    },
+    {
+      "policy": "priciest",
+      "budget": 100.0,
+      "detect": 0.230769,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "priciest",
       "budget": 200.0,
+      "detect": 0.461538,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "priciest",
+      "budget": 400.0,
+      "detect": 0.769231,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
       "policy": "random",
-      "n_harmful": 26,
-      "detect": 0.8538
+      "budget": 25.0,
+      "detect": 0.083648,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
+      "policy": "random",
+      "budget": 50.0,
+      "detect": 0.172858,
       "margin": 0.05,
-      "rule": "point",
+      "n_harmful": 13
+    },
+    {
+      "policy": "random",
+      "budget": 100.0,
+      "detect": 0.2858,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "random",
       "budget": 200.0,
+      "detect": 0.414747,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "random",
+      "budget": 400.0,
+      "detect": 0.665755,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
       "policy": "strat_inf",
-      "n_harmful": 26,
-      "detect": 0.9231
+      "budget": 25.0,
+      "detect": 0.211538,
+      "margin": 0.05,
+      "n_harmful": 13
     },
     {
+      "policy": "strat_inf",
+      "budget": 50.0,
+      "detect": 0.35,
       "margin": 0.05,
-      "rule": "point",
+      "n_harmful": 13
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 100.0,
+      "detect": 0.538462,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "strat_inf",
       "budget": 200.0,
+      "detect": 0.711538,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "strat_inf",
+      "budget": 400.0,
+      "detect": 0.769231,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
       "policy": "stratified",
-      "n_harmful": 26,
-      "detect": 0.8654
+      "budget": 25.0,
+      "detect": 0.1,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "stratified",
+      "budget": 50.0,
+      "detect": 0.165385,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "stratified",
+      "budget": 100.0,
+      "detect": 0.261538,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "stratified",
+      "budget": 200.0,
+      "detect": 0.396154,
+      "margin": 0.05,
+      "n_harmful": 13
+    },
+    {
+      "policy": "stratified",
+      "budget": 400.0,
+      "detect": 0.680769,
+      "margin": 0.05,
+      "n_harmful": 13
     }
   ],
   "per_model": [
     {
       "model": "claude-3-5-sonnet-20241022",
-      "n_updates": 66,
-      "n_harmful": 7,
-      "budget": 50,
-      "detect": 0.1437
+      "policy": "delta_corr",
+      "budget": 50.0,
+      "detect": 0.0,
+      "n": 7
     },
     {
       "model": "claude-3-5-sonnet-20241022",
-      "n_updates": 66,
-      "n_harmful": 7,
-      "budget": 100,
-      "detect": 0.196
+      "policy": "delta_corr",
+      "budget": 200.0,
+      "detect": 0.428571,
+      "n": 7
     },
     {
       "model": "claude-3-5-sonnet-20241022",
-      "n_updates": 66,
-      "n_harmful": 7,
-      "budget": 200,
-      "detect": 0.3357
-    },
-    {
-      "model": "claude-4-sonnet-20250514",
-      "n_updates": 21,
-      "n_harmful": 6,
-      "budget": 50,
-      "detect": 0.1972
-    },
-    {
-      "model": "claude-4-sonnet-20250514",
-      "n_updates": 21,
-      "n_harmful": 6,
-      "budget": 100,
-      "detect": 0.3324
-    },
-    {
-      "model": "claude-4-sonnet-20250514",
-      "n_updates": 21,
-      "n_harmful": 6,
-      "budget": 200,
-      "detect": 0.6759
-    },
-    {
-      "model": "claude-sonnet-4-20250514",
-      "n_updates": 3,
-      "n_harmful": 2,
-      "budget": 50,
-      "detect": 0.7139
-    },
-    {
-      "model": "claude-sonnet-4-20250514",
-      "n_updates": 3,
-      "n_harmful": 2,
-      "budget": 100,
-      "detect": 0.8833
-    },
-    {
-      "model": "claude-sonnet-4-20250514",
-      "n_updates": 3,
-      "n_harmful": 2,
-      "budget": 200,
-      "detect": 1.0
-    },
-    {
-      "model": "gpt-4o-2024-05-13",
-      "n_updates": 6,
-      "n_harmful": 2,
-      "budget": 50,
-      "detect": 0.1333
-    },
-    {
-      "model": "gpt-4o-2024-05-13",
-      "n_updates": 6,
-      "n_harmful": 2,
-      "budget": 100,
-      "detect": 0.325
-    },
-    {
-      "model": "gpt-4o-2024-05-13",
-      "n_updates": 6,
-      "n_harmful": 2,
-      "budget": 200,
-      "detect": 0.4583
-    },
-    {
-      "model": "gpt-4o-2024-08-06",
-      "n_updates": 3,
-      "n_harmful": 2,
-      "budget": 50,
-      "detect": 0.0667
-    },
-    {
-      "model": "gpt-4o-2024-08-06",
-      "n_updates": 3,
-      "n_harmful": 2,
-      "budget": 100,
-      "detect": 0.3111
-    },
-    {
-      "model": "gpt-4o-2024-08-06",
-      "n_updates": 3,
-      "n_harmful": 2,
-      "budget": 200,
-      "detect": 0.4778
-    }
-  ],
-  "cluster_bootstrap": [
-    {
       "policy": "random",
-      "budget": 50,
-      "detect": 0.1545,
-      "lo": 0.0698,
-      "hi": 0.3423,
-      "n_clusters": 8
+      "budget": 50.0,
+      "detect": 0.094755,
+      "n": 7
     },
     {
+      "model": "claude-3-5-sonnet-20241022",
       "policy": "random",
-      "budget": 100,
-      "detect": 0.2909,
-      "lo": 0.1756,
-      "hi": 0.5149,
-      "n_clusters": 8
+      "budget": 200.0,
+      "detect": 0.275946,
+      "n": 7
     },
     {
-      "policy": "random",
-      "budget": 200,
-      "detect": 0.4227,
-      "lo": 0.261,
-      "hi": 0.6267,
-      "n_clusters": 8
-    },
-    {
-      "policy": "stratified",
-      "budget": 50,
-      "detect": 0.175,
-      "lo": 0.1031,
-      "hi": 0.3277,
-      "n_clusters": 8
-    },
-    {
-      "policy": "stratified",
-      "budget": 100,
-      "detect": 0.3136,
-      "lo": 0.1636,
-      "hi": 0.5376,
-      "n_clusters": 8
-    },
-    {
-      "policy": "stratified",
-      "budget": 200,
-      "detect": 0.4591,
-      "lo": 0.3193,
-      "hi": 0.65,
-      "n_clusters": 8
-    },
-    {
-      "policy": "informative",
-      "budget": 50,
-      "detect": 0.3523,
-      "lo": 0.1056,
-      "hi": 0.533,
-      "n_clusters": 8
-    },
-    {
-      "policy": "informative",
-      "budget": 100,
-      "detect": 0.3409,
-      "lo": 0.2,
-      "hi": 0.5385,
-      "n_clusters": 8
-    },
-    {
-      "policy": "informative",
-      "budget": 200,
-      "detect": 0.5455,
-      "lo": 0.2857,
-      "hi": 0.7291,
-      "n_clusters": 8
-    },
-    {
+      "model": "claude-3-5-sonnet-20241022|gpt-4o-2024-08-06",
       "policy": "delta_corr",
-      "budget": 50,
-      "detect": 0.2727,
-      "lo": 0.0,
-      "hi": 0.5882,
-      "n_clusters": 8
+      "budget": 50.0,
+      "detect": 0.0,
+      "n": 1
     },
     {
+      "model": "claude-3-5-sonnet-20241022|gpt-4o-2024-08-06",
       "policy": "delta_corr",
-      "budget": 100,
+      "budget": 200.0,
+      "detect": 0.0,
+      "n": 1
+    },
+    {
+      "model": "claude-3-5-sonnet-20241022|gpt-4o-2024-08-06",
+      "policy": "random",
+      "budget": 50.0,
+      "detect": 0.027504,
+      "n": 1
+    },
+    {
+      "model": "claude-3-5-sonnet-20241022|gpt-4o-2024-08-06",
+      "policy": "random",
+      "budget": 200.0,
+      "detect": 0.026381,
+      "n": 1
+    },
+    {
+      "model": "claude-4-opus-20250514",
+      "policy": "delta_corr",
+      "budget": 50.0,
+      "detect": 0.0,
+      "n": 1
+    },
+    {
+      "model": "claude-4-opus-20250514",
+      "policy": "delta_corr",
+      "budget": 200.0,
+      "detect": 1.0,
+      "n": 1
+    },
+    {
+      "model": "claude-4-opus-20250514",
+      "policy": "random",
+      "budget": 50.0,
+      "detect": 0.087627,
+      "n": 1
+    },
+    {
+      "model": "claude-4-opus-20250514",
+      "policy": "random",
+      "budget": 200.0,
+      "detect": 0.369084,
+      "n": 1
+    },
+    {
+      "model": "claude-4-sonnet-20250514",
+      "policy": "delta_corr",
+      "budget": 50.0,
+      "detect": 0.666667,
+      "n": 6
+    },
+    {
+      "model": "claude-4-sonnet-20250514",
+      "policy": "delta_corr",
+      "budget": 200.0,
+      "detect": 0.833333,
+      "n": 6
+    },
+    {
+      "model": "claude-4-sonnet-20250514",
+      "policy": "random",
+      "budget": 50.0,
+      "detect": 0.130888,
+      "n": 6
+    },
+    {
+      "model": "claude-4-sonnet-20250514",
+      "policy": "random",
+      "budget": 200.0,
+      "detect": 0.544225,
+      "n": 6
+    },
+    {
+      "model": "claude-sonnet-4-20250514",
+      "policy": "delta_corr",
+      "budget": 50.0,
+      "detect": 1.0,
+      "n": 2
+    },
+    {
+      "model": "claude-sonnet-4-20250514",
+      "policy": "delta_corr",
+      "budget": 200.0,
+      "detect": 1.0,
+      "n": 2
+    },
+    {
+      "model": "claude-sonnet-4-20250514",
+      "policy": "random",
+      "budget": 50.0,
+      "detect": 0.863055,
+      "n": 2
+    },
+    {
+      "model": "claude-sonnet-4-20250514",
+      "policy": "random",
+      "budget": 200.0,
+      "detect": 1.0,
+      "n": 2
+    },
+    {
+      "model": "gpt-4o-2024-05-13",
+      "policy": "delta_corr",
+      "budget": 50.0,
+      "detect": 0.0,
+      "n": 2
+    },
+    {
+      "model": "gpt-4o-2024-05-13",
+      "policy": "delta_corr",
+      "budget": 200.0,
       "detect": 0.5,
-      "lo": 0.1667,
-      "hi": 0.7419,
-      "n_clusters": 8
+      "n": 2
     },
     {
+      "model": "gpt-4o-2024-05-13",
+      "policy": "random",
+      "budget": 50.0,
+      "detect": 0.28614,
+      "n": 2
+    },
+    {
+      "model": "gpt-4o-2024-05-13",
+      "policy": "random",
+      "budget": 200.0,
+      "detect": 0.529271,
+      "n": 2
+    },
+    {
+      "model": "gpt-4o-2024-08-06",
       "policy": "delta_corr",
-      "budget": 200,
-      "detect": 0.6818,
-      "lo": 0.5,
-      "hi": 0.9048,
-      "n_clusters": 8
+      "budget": 50.0,
+      "detect": 0.0,
+      "n": 2
     },
     {
-      "policy": "cheapest",
-      "budget": 50,
-      "detect": 0.0455,
-      "lo": 0.0,
-      "hi": 0.103,
-      "n_clusters": 8
+      "model": "gpt-4o-2024-08-06",
+      "policy": "delta_corr",
+      "budget": 200.0,
+      "detect": 1.0,
+      "n": 2
     },
     {
-      "policy": "cheapest",
-      "budget": 100,
-      "detect": 0.2273,
-      "lo": 0.0571,
-      "hi": 0.536,
-      "n_clusters": 8
+      "model": "gpt-4o-2024-08-06",
+      "policy": "random",
+      "budget": 50.0,
+      "detect": 0.144914,
+      "n": 2
     },
     {
-      "policy": "cheapest",
-      "budget": 200,
-      "detect": 0.3636,
-      "lo": 0.2,
-      "hi": 0.5714,
-      "n_clusters": 8
+      "model": "gpt-4o-2024-08-06",
+      "policy": "random",
+      "budget": 200.0,
+      "detect": 0.56566,
+      "n": 2
+    },
+    {
+      "model": "gpt-5-mini-2025-08-07",
+      "policy": "delta_corr",
+      "budget": 50.0,
+      "detect": 0.0,
+      "n": 1
+    },
+    {
+      "model": "gpt-5-mini-2025-08-07",
+      "policy": "delta_corr",
+      "budget": 200.0,
+      "detect": 1.0,
+      "n": 1
+    },
+    {
+      "model": "gpt-5-mini-2025-08-07",
+      "policy": "random",
+      "budget": 50.0,
+      "detect": 0.04343,
+      "n": 1
+    },
+    {
+      "model": "gpt-5-mini-2025-08-07",
+      "policy": "random",
+      "budget": 200.0,
+      "detect": 0.10527,
+      "n": 1
     }
   ],
-  "transfer_mean": 0.8779430642269931,
-  "transfer_min": 0.8382604589798985,
-  "difficulty_transfer_mean": 0.9846078005914484,
+  "transfer_mean": 0.5162181974035368,
+  "transfer_min": 0.2515501017683518,
+  "transfer_max": 0.7106505676521256,
+  "transfer_largest_vs_rest": 0.5003215746006823,
   "hypotheses": [
     {
       "id": "H1",
       "claim": "Detection rises with budget",
       "result": "supported",
-      "evidence": "8 of 9 policies monotone; the rest move by one case"
+      "evidence": "9/9 policies monotone"
     },
     {
       "id": "H2",
-      "claim": "Sensitivity selection beats random",
-      "result": "partly supported",
-      "evidence": "+12 pp at fifty (p=0.62); significant only at 200 (p=0.013)"
+      "claim": "Sensitivity ranking beats random",
+      "result": "not supported",
+      "evidence": "+8/-3/+4 pp; min Holm p 1.00"
     },
     {
       "id": "H3",
-      "claim": "Point gate accepts more harmful declines",
+      "claim": "Point gate accepts more harmful changes",
       "result": "supported",
-      "evidence": "45% vs 0% for declines just beyond the margin at fifty tasks"
+      "evidence": "31/21/18/15% vs 2/1/1/1%"
     },
     {
       "id": "H4",
-      "claim": "Small declines beyond the margin need most of the suite",
+      "claim": "Declines near the margin need most of the suite",
       "result": "supported",
-      "evidence": "a 3 pp decline needs about 484 of 500 tasks"
+      "evidence": "484 of 500 tasks for 3 pp"
     },
     {
       "id": "H5",
       "claim": "Cheapest-first is worse than random",
-      "result": "supported",
-      "evidence": "under matched rollouts; see the budget table"
+      "result": "direction only",
+      "evidence": "-16/-12/-12 pp; min Holm p 0.26"
     }
   ]
 }

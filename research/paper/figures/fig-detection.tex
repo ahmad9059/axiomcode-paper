@@ -2,17 +2,15 @@
   \centering
   \begin{tikzpicture}
     \begin{axis}[
-      width=\columnwidth, height=4.3cm,
-      xlabel={Paired rollouts (tasks)},
-      ylabel={Harmful updates detected (\%)},
-      xmin=0, xmax=420, ymin=0, ymax=100,
+      width=\columnwidth, height=4.1cm,
       grid=major, grid style={gray!18},
-      legend style={font=\scriptsize, at={(0.02,0.98)}, anchor=north west,
-                    legend columns=2, draw=gray!30, fill=white,
-                    fill opacity=0.92, text opacity=1,
-                    /tikz/every even column/.append style={column sep=5pt}},
-      tick label style={font=\scriptsize},
-      label style={font=\scriptsize},
+      tick label style={font=\scriptsize}, label style={font=\scriptsize},
+      legend style={font=\scriptsize, legend columns=3, draw=none, fill=none,
+                    at={(0.5,-0.36)}, anchor=north,
+                    /tikz/every even column/.append style={column sep=6pt}},
+      xlabel={Paired rollouts (tasks)},
+      ylabel={Harmful changes rejected (\%)},
+      xmin=0, xmax=420, ymin=0, ymax=100,
     ]
       \addplot+[mark=*, thick, blue!70!black] table[x=budget,y=random]
         {figures/data/detection.csv};
@@ -25,13 +23,12 @@
       \legend{random, cheapest, sensitivity, DeltaSelect}
     \end{axis}
   \end{tikzpicture}
-  \caption{Detection of harmful updates against audit size for four of the
-  nine policies; \cref{tab:policy-grid} reports all of them. Every policy sees
-  the same \NumPairs{} updates, so the curves differ only in which tasks each
-  policy buys. Interval gate, $\delta=2$\,pp.}
+  \caption{Detection of harmful changes against audit size, interval gate,
+  $\delta=2$\,pp, for four of the nine policies (\cref{tab:policy-grid} has
+  all of them). Each point is the mean single-audit probability over the
+  \NumHarmful{} harmful comparisons.}
   \Description{Line chart of detection rate against number of paired rollouts
-  for four selection policies. Sensitivity-ranked and DeltaSelect-style
-  selection rise fastest; cheapest-first stays near zero until most of the
-  suite is sampled.}
+  for four selection policies. Ranked policies rise faster at small budgets;
+  cheapest-first stays lowest.}
   \label{fig:detection}
 \end{figure}

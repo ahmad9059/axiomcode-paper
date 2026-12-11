@@ -1,11 +1,11 @@
-\begin{tabular}{@{}p{5mm}p{35mm}p{40mm}@{}}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4mm}>{\raggedright\arraybackslash}p{27mm}>{\raggedright\arraybackslash}p{17mm}>{\raggedright\arraybackslash}p{27mm}@{}}
 \toprule
- & Hypothesis & Outcome \\
+ & Hypothesis & Verdict & Evidence \\
 \midrule
-H1 & Detection rises with budget & Supported: 8 of 9 policies monotone; the rest move by one case \\
-H2 & Sensitivity selection beats random & Partly supported: +12 pp at fifty (p=0.62); significant only at 200 (p=0.013) \\
-H3 & Point gate accepts more harmful declines & Supported: 45\% vs 0\% for declines just beyond the margin at fifty tasks \\
-H4 & Small declines beyond the margin need most of the suite & Supported: a 3 pp decline needs about 484 of 500 tasks \\
-H5 & Cheapest-first is worse than random & Supported: under matched rollouts; see the budget table \\
+H1 & Detection rises with budget & Supported & 9/9 policies monotone \\
+H2 & Sensitivity ranking beats random & Not supported & +8/-3/+4 pp; min Holm p 1.00 \\
+H3 & Point gate accepts more harmful changes & Supported & 31/21/18/15\% vs 2/1/1/1\% \\
+H4 & Declines near the margin need most of the suite & Supported & 484 of 500 tasks for 3 pp \\
+H5 & Cheapest-first is worse than random & Direction only & -16/-12/-12 pp; min Holm p 0.26 \\
 \bottomrule
 \end{tabular}

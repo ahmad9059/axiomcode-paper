@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Build the replay corpus from a checkout of SWE-bench/experiments.
+"""Build the replay corpora from a checkout of SWE-bench/experiments.
 
 Usage:
-    python scripts/00_build_corpus.py [--archive DIR] [--out DIR]
+    python scripts/00_build_corpus.py
 
-The archive defaults to ``data/raw/swe-bench-experiments`` and the derived
-corpus to ``data/corpus``.
+Expects (see README for download commands):
+    data/raw/swe-bench-experiments/          archive checkout at the pinned commit
+    data/raw/swebench-verified/test.parquet  official Verified task metadata
+    data/raw/swebench-lite/test.parquet      official Lite task metadata
+
+Writes ``data/corpus`` (Verified) and ``data/corpus_lite`` (Lite). Lite borrows
+Verified per-task costs by instance id, because only Verified runs report cost.
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -19,35 +25,33 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from harness_audit.corpus import build_corpus  # noqa: E402
 
+DATA = ROOT.parent / "data"
+
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, default=ROOT.parent / "data/raw/swe-bench-experiments")
-    parser.add_argument("--out", type=Path, default=ROOT.parent / "data/corpus")
-    parser.add_argument("--split", default="verified")
-    parser.add_argument(
-        "--universe",
-        type=Path,
-        default=ROOT.parent / "data/raw/swebench-verified/test.parquet",
-        help="official task metadata parquet for the split",
-    )
-    parser.add_argument(
-        "--cost-source",
-        type=Path,
-        default=None,
-        help="tasks.csv from a corpus that has real per-task costs",
-    )
+    parser.add_argument("--archive", type=Path, default=DATA / "raw/swe-bench-experiments")
+    parser.add_argument("--margin", type=float, default=0.02)
     args = parser.parse_args()
 
-    paths = build_corpus(
+    verified = build_corpus(
         args.archive,
-        args.out,
-        split=args.split,
-        universe_path=args.universe,
-        cost_source=args.cost_source,
+        DATA / "corpus",
+        split="verified",
+        universe_path=DATA / "raw/swebench-verified/test.parquet",
+        margin=args.margin,
     )
-    for name, path in paths.items():
-        print(f"{name:12s} {path}")
+    lite = build_corpus(
+        args.archive,
+        DATA / "corpus_lite",
+        split="lite",
+        universe_path=DATA / "raw/swebench-lite/test.parquet",
+        cost_source=verified["tasks"],
+        margin=args.margin,
+    )
+    for name, paths in (("verified", verified), ("lite", lite)):
+        flow = json.loads(paths["provenance"].read_text())["selection_flow"]
+        print(name, json.dumps(flow))
     return 0
 
 

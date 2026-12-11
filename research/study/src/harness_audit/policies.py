@@ -1,21 +1,19 @@
 """Task-selection policies.
 
-Every policy answers one question: given ``k`` tasks' worth of budget, which
-tasks should the auditor run?
+Every policy is defined as an *ordering* of the task universe. A fixed budget of
+``k`` tasks buys the first ``k`` tasks of the ordering; a dollar budget buys the
+longest prefix whose cost fits under the cap; a sequential audit walks the same
+ordering until the gate decides. Defining policies this way guarantees that the
+three protocols evaluate the same algorithm, which is what makes comparisons
+across budget units meaningful.
 
 Two correctness rules apply to all policies:
 
-* **No test-pair leakage.**  Any statistic a policy uses (task difficulty,
-  sensitivity to changes, correlation with benchmark score) is computed from
-  the *development* folds only.  The policy sees the task universe, the task
-  metadata, and development outcomes; it never sees the update it is judging.
-* **Matched budget.**  Policies are compared at the same number of rollouts
-  (``budget_unit="tasks"``) or the same dollar spend
-  (``budget_unit="usd"``).  A policy cannot buy extra information.
-
-The policy set deliberately includes cheap, dumb baselines.  If a
-sophisticated selector cannot beat stratified random sampling, that is a
-result worth reporting.
+* **No test-pair leakage.** Task statistics (difficulty, sensitivity,
+  task/score correlation) are computed from comparisons that share no system
+  with the comparison being judged.
+* **Matched budget.** Policies are compared at the same number of paired
+  rollouts or the same spend; a dollar budget is never exceeded.
 """
 
 from __future__ import annotations
@@ -29,15 +27,15 @@ import pandas as pd
 
 @dataclass
 class TaskFeatures:
-    """Development-fold statistics about each task."""
+    """Development statistics about each task."""
 
     instance_id: np.ndarray
     repo: np.ndarray          # integer codes
     repo_names: np.ndarray    # code -> repository name
     cost: np.ndarray          # median USD per run
-    difficulty: np.ndarray    # mean resolve rate across dev systems
-    sensitivity: np.ndarray   # mean |y_cand - y_base| across dev pairs
-    corr: np.ndarray          # DeltaSelect-style point-biserial correlation
+    difficulty: np.ndarray    # mean resolve rate across development systems
+    sensitivity: np.ndarray   # mean |y_cand - y_base| across development pairs
+    corr: np.ndarray          # point-biserial task/score correlation
 
     def __len__(self) -> int:
         return len(self.instance_id)
@@ -59,10 +57,8 @@ def compute_features(
     cost = task_meta[cost_column].to_numpy(dtype=float)
     cost = np.where(np.isfinite(cost), cost, np.nanmedian(cost))
 
-    y = outcomes.to_numpy(dtype=np.float32)  # instances x systems
-    system_ids = list(outcomes.columns)
-    position = {s: i for i, s in enumerate(system_ids)}
-
+    y = outcomes.to_numpy(dtype=np.float32)
+    position = {s: i for i, s in enumerate(outcomes.columns)}
     used = [
         (position[r.base_id], position[r.cand_id])
         for r in pairs_dev.itertuples()
@@ -71,18 +67,13 @@ def compute_features(
     if used:
         base_idx = np.array([u[0] for u in used])
         cand_idx = np.array([u[1] for u in used])
-        diffs = np.abs(y[:, cand_idx] - y[:, base_idx])  # instances x pairs
-        sensitivity = diffs.mean(axis=1)
-    else:
-        sensitivity = np.zeros(len(instance_index), dtype=float)
-
-    # Difficulty: mean resolve rate over development systems.
-    dev_systems = sorted({s for pair in used for s in pair})
-    if dev_systems:
+        sensitivity = np.abs(y[:, cand_idx] - y[:, base_idx]).mean(axis=1)
+        dev_systems = sorted({s for pair in used for s in pair})
         difficulty = y[:, dev_systems].mean(axis=1)
         rates = y[:, dev_systems].mean(axis=0)
         corr = _point_biserial(y[:, dev_systems], rates)
     else:
+        sensitivity = np.zeros(len(instance_index))
         difficulty = np.full(len(instance_index), 0.5)
         corr = np.zeros(len(instance_index))
 
@@ -98,12 +89,7 @@ def compute_features(
 
 
 def _point_biserial(x: np.ndarray, rates: np.ndarray) -> np.ndarray:
-    """Correlation between each task's outcome vector and system skill.
-
-    ``x`` is instances x systems (0/1), ``rates`` is the per-system resolve
-    rate.  Tasks that every system resolves (or every system fails) carry no
-    signal and get zero.
-    """
+    """Correlation between each task's outcome vector and system skill."""
     xc = x - x.mean(axis=1, keepdims=True)
     rc = rates - rates.mean()
     num = (xc * rc).sum(axis=1)
@@ -114,148 +100,127 @@ def _point_biserial(x: np.ndarray, rates: np.ndarray) -> np.ndarray:
     return out
 
 
-def _top_k(scores: np.ndarray, k: int, rng: np.random.Generator) -> np.ndarray:
-    """Indices of the k highest scores, ties broken at random."""
-    jitter = rng.random(len(scores))
-    order = np.lexsort((jitter, -scores))
-    return np.sort(order[:k])
-
-
-def _weighted_without_replacement(
-    weights: np.ndarray, k: int, rng: np.random.Generator
-) -> np.ndarray:
-    w = np.clip(weights, 0, None)
-    if w.sum() <= 0:
-        w = np.ones_like(w)
-    p = w / w.sum()
-    k = min(k, int((p > 0).sum()))
-    chosen = rng.choice(len(w), size=k, replace=False, p=p)
-    return np.sort(chosen)
-
-
-def _stratified(
-    features: TaskFeatures, k: int, rng: np.random.Generator, score: np.ndarray | None
-) -> np.ndarray:
-    """Proportional allocation across repositories, then sample within."""
-    repos = features.repo
-    names, counts = np.unique(repos, return_counts=True)
-    total = counts.sum()
-    alloc = np.maximum(1, np.floor(k * counts / total).astype(int))
-    # Correct rounding so the total is exactly k.
-    while alloc.sum() > k:
-        alloc[np.argmax(alloc)] -= 1
-    while alloc.sum() < k:
-        alloc[np.argmin(alloc / counts)] += 1
-    chosen: list[int] = []
-    for repo, n_take in zip(names, alloc):
-        idx = np.flatnonzero(repos == repo)
-        n_take = int(min(n_take, len(idx)))
-        if score is None:
-            picked = rng.choice(idx, size=n_take, replace=False)
-        else:
-            picked = _top_k(score[idx], n_take, rng)
-            picked = idx[picked]
-        chosen.extend(picked.tolist())
-    return np.sort(np.array(chosen, dtype=int))
-
-
 # ---------------------------------------------------------------------------
-# Policy definitions
+# Orderings
 # ---------------------------------------------------------------------------
+
+
+def _descending(score: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Indices sorted by score, highest first, ties broken at random."""
+    jitter = rng.random(len(score))
+    return np.lexsort((jitter, -score))
+
+
+def _stratified_order(
+    strata: np.ndarray, within: np.ndarray, rng: np.random.Generator
+) -> np.ndarray:
+    """Interleave strata so that every prefix is close to proportional.
+
+    ``within`` is an ordering of all tasks; tasks keep that relative order inside
+    their stratum. The r-th task of a stratum with ``m`` tasks gets the key
+    ``(r + u) / m`` with one uniform offset ``u`` per stratum, and tasks are
+    sorted by key. A prefix of length ``k`` then contains about ``k * m / N``
+    tasks from each stratum.
+    """
+    keys = np.empty(len(strata), dtype=float)
+    rank_in_order = np.empty(len(strata), dtype=int)
+    rank_in_order[within] = np.arange(len(strata))
+    for s in np.unique(strata):
+        members = np.flatnonzero(strata == s)
+        members = members[np.argsort(rank_in_order[members])]
+        offset = rng.random()
+        keys[members] = (np.arange(len(members)) + offset) / len(members)
+    tie = rng.random(len(strata)) * 1e-12
+    return np.argsort(keys + tie, kind="stable")
+
+
+def _order_random(f: TaskFeatures, rng: np.random.Generator) -> np.ndarray:
+    return rng.permutation(len(f))
+
+
+def _order_stratified(f: TaskFeatures, rng: np.random.Generator) -> np.ndarray:
+    return _stratified_order(f.repo, rng.permutation(len(f)), rng)
+
+
+def _order_cheapest(f: TaskFeatures, rng: np.random.Generator) -> np.ndarray:
+    return _descending(-f.cost, rng)
+
+
+def _order_priciest(f: TaskFeatures, rng: np.random.Generator) -> np.ndarray:
+    return _descending(f.cost, rng)
+
+
+def _order_hardest(f: TaskFeatures, rng: np.random.Generator) -> np.ndarray:
+    return _descending(-f.difficulty, rng)
+
+
+def _order_sensitivity(f: TaskFeatures, rng: np.random.Generator) -> np.ndarray:
+    return _descending(f.sensitivity, rng)
+
+
+def _order_delta_corr(f: TaskFeatures, rng: np.random.Generator) -> np.ndarray:
+    return _descending(np.abs(f.corr), rng)
+
+
+def _order_strat_sensitive(f: TaskFeatures, rng: np.random.Generator) -> np.ndarray:
+    return _stratified_order(f.repo, _descending(f.sensitivity, rng), rng)
+
+
+def cost_weights(f: TaskFeatures, floor: float = 0.02) -> np.ndarray:
+    """Sampling weight: sensitivity per square-root dollar, floored above zero.
+
+    The floor keeps every task reachable. This is a heuristic inspired by
+    optimal allocation, not classical Neyman allocation.
+    """
+    return (f.sensitivity + floor) / np.sqrt(np.maximum(f.cost, 1e-9))
+
+
+def _order_cost_weighted(f: TaskFeatures, rng: np.random.Generator) -> np.ndarray:
+    """Weighted random ordering (order sampling with keys ``U / w``).
+
+    Taking the first ``k`` tasks is sequential Poisson sampling with
+    inclusion probabilities approximately proportional to the weights.
+    """
+    w = cost_weights(f)
+    keys = rng.random(len(f)) / w
+    return np.argsort(keys, kind="stable")
 
 
 @dataclass(frozen=True)
 class Policy:
     name: str
+    label: str
     description: str
-    select: Callable[[TaskFeatures, int, np.random.Generator], np.ndarray]
-    adaptive: bool = False
-
-
-def _random(f: TaskFeatures, k: int, rng: np.random.Generator) -> np.ndarray:
-    return np.sort(rng.choice(len(f), size=min(k, len(f)), replace=False))
-
-
-def _cheapest(f: TaskFeatures, k: int, rng: np.random.Generator) -> np.ndarray:
-    return _top_k(-f.cost, k, rng)
-
-
-def _most_expensive(f: TaskFeatures, k: int, rng: np.random.Generator) -> np.ndarray:
-    return _top_k(f.cost, k, rng)
-
-
-def _hardest(f: TaskFeatures, k: int, rng: np.random.Generator) -> np.ndarray:
-    return _top_k(-f.difficulty, k, rng)
-
-
-def _informative(f: TaskFeatures, k: int, rng: np.random.Generator) -> np.ndarray:
-    return _top_k(f.sensitivity, k, rng)
-
-
-def _delta_corr(f: TaskFeatures, k: int, rng: np.random.Generator) -> np.ndarray:
-    return _top_k(np.abs(f.corr), k, rng)
-
-
-def _stratified_random(f: TaskFeatures, k: int, rng: np.random.Generator) -> np.ndarray:
-    return _stratified(f, k, rng, score=None)
-
-
-def _stratified_informative(f: TaskFeatures, k: int, rng: np.random.Generator) -> np.ndarray:
-    return _stratified(f, k, rng, score=f.sensitivity)
-
-
-def _neyman(f: TaskFeatures, k: int, rng: np.random.Generator) -> np.ndarray:
-    """Cost-aware optimal allocation: weight by sensitivity / sqrt(cost)."""
-    weights = (f.sensitivity + 1e-6) / np.sqrt(np.maximum(f.cost, 1e-9))
-    return _weighted_without_replacement(weights, k, rng)
+    order: Callable[[TaskFeatures, np.random.Generator], np.ndarray]
 
 
 POLICIES: dict[str, Policy] = {
     p.name: p
     for p in [
-        Policy("random", "Uniform random tasks", _random),
-        Policy("stratified", "Random within proportional-per-repository strata", _stratified_random),
-        Policy("cheapest", "Cheapest tasks first", _cheapest),
-        Policy("priciest", "Most expensive tasks first", _most_expensive),
-        Policy("hardest", "Lowest historical resolve rate first", _hardest),
-        Policy("informative", "Highest historical sensitivity to updates", _informative),
-        Policy("delta_corr", "DeltaSelect-style: highest task/score correlation", _delta_corr),
-        Policy("strat_inf", "Repository strata, most sensitive within stratum", _stratified_informative),
-        Policy("neyman", "Cost-aware optimal allocation", _neyman),
+        Policy("random", "Random", "Uniform random ordering", _order_random),
+        Policy("stratified", "Stratified random",
+               "Random within repositories, interleaved proportionally", _order_stratified),
+        Policy("cheapest", "Cheapest first", "Lowest cost first", _order_cheapest),
+        Policy("priciest", "Priciest first", "Highest cost first", _order_priciest),
+        Policy("hardest", "Hardest first", "Lowest development resolve rate first", _order_hardest),
+        Policy("informative", "Sensitivity-ranked",
+               "Highest development sensitivity first", _order_sensitivity),
+        Policy("delta_corr", "DeltaSelect-style",
+               "Highest |task/score correlation| first", _order_delta_corr),
+        Policy("strat_inf", "Stratified + sensitive",
+               "Sensitivity order inside repositories, interleaved", _order_strat_sensitive),
+        Policy("cost_weighted", "Cost-weighted",
+               "Random ordering weighted by sensitivity / sqrt(cost)", _order_cost_weighted),
     ]
 }
 
 
-def order_by_policy(
-    policy: Policy, features: TaskFeatures, rng: np.random.Generator
-) -> np.ndarray:
-    """Full ordering of tasks, used for sequential and dollar-budget sampling."""
-    n = len(features)
-    order = policy.select(features, n, rng)
-    # ``select`` returns a set, not an order, for stratified policies; recover a
-    # stable order by sorting the selected indices by the policy's intent when
-    # possible, otherwise keep the returned order.
-    return order
+def select(policy: Policy, features: TaskFeatures, k: int, rng: np.random.Generator) -> np.ndarray:
+    """The first ``k`` tasks of the policy's ordering."""
+    return np.sort(policy.order(features, rng)[:k])
 
 
-def priority_order(
-    policy: Policy, features: TaskFeatures, rng: np.random.Generator
-) -> np.ndarray:
-    """A strict ordering of all tasks for a policy.
-
-    Used when a budget is expressed in dollars, or when an adaptive policy
-    needs to know which task to buy next.
-    """
-    key = {
-        "random": rng.random(len(features)),
-        "stratified": rng.random(len(features)),
-        "cheapest": -features.cost,
-        "priciest": features.cost,
-        "hardest": -features.difficulty,
-        "informative": features.sensitivity,
-        "delta_corr": np.abs(features.corr),
-        "strat_inf": features.sensitivity,
-        "neyman": features.sensitivity / np.sqrt(np.maximum(features.cost, 1e-9)),
-    }[policy.name]
-    jitter = rng.random(len(features)) * 1e-9
-    return np.argsort(-(key + jitter))
+def affordable_prefix(order: np.ndarray, cost: np.ndarray, budget_usd: float) -> int:
+    """Length of the longest prefix whose paired cost fits under the cap."""
+    cumulative = np.cumsum(2.0 * cost[order])
+    return int(np.searchsorted(cumulative, budget_usd + 1e-12, side="right"))
