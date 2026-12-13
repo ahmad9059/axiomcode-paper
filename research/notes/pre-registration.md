@@ -100,3 +100,23 @@ Hypotheses:
   the suite.
 - H5: as H2, for cheapest-first worse than random; "direction only" if the
   group-level difference is negative at all three budgets but not significant.
+
+## Amendment 4 (post hoc, v1.2)
+
+The five verdict criteria above were retained. The added analyses are
+exploratory, not preregistered.
+
+- Exclude every evaluated system from the common price pool. Recompute the
+  cost-dependent orderings, dollar caps and costs on both splits.
+- Replace independent repository shuffles with 10,000 joint row permutations
+  and a plus-one p-value. The result moves from 0.014 to 0.058.
+- Check strictly earlier development comparisons and unseen model strings
+  at 50 tasks with 100 tie-breaking seeds; also omit the largest group from
+  scoring, separate exact-margin cases and exclude tied dates.
+- Stress-test Wald thresholds with ten losses and no gains. Add the exact
+  boundary gate, two fixed-look comparators and census completion of holds.
+  The score, grid and example were chosen after examining the original data.
+- Evaluate the projection at its rounded median budget for feasible 3, 5,
+  10 and 15 pp declines with no gains, about 20% flips or about 40% flips.
+- Preserve per-pair sequential probabilities and distinguish decisions at
+  the final look from early stops. Remove obsolete legacy summary files.

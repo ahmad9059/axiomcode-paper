@@ -1,6 +1,7 @@
 {
   "split": "lite",
   "archive_commit": "40f164d5b8f1d249bf95a6df8b74b577fd8e519d",
+  "price_donors": [],
   "universe_file": "test.parquet",
   "universe_sha256": "7a21f37b8bc179c7db5beeb14e88ac538ba283455c776e6b2535bbfb6e3551b4",
   "n_instances": 300,

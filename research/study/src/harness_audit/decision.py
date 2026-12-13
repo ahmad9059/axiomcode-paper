@@ -24,7 +24,7 @@ gate consistent with the ground-truth label when every task has been run.
 ``tests/test_harness_audit.py`` checks coverage under uniform sampling without
 replacement.
 
-The interval is calibrated only when tasks are a uniform random sample. Ranked
+Even for uniform random samples the Wald interval is approximate. Ranked
 selection policies estimate the mean over the tasks they chose, not the suite
 mean; we report their coverage instead of assuming it.
 

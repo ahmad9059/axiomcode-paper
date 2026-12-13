@@ -20,4 +20,4 @@ COPY src ./src
 COPY scripts ./scripts
 COPY tests ./tests
 
-CMD ["sh", "-c", "python -m pytest tests -q && python scripts/01_run.py && python scripts/02_analyze.py && python scripts/05_extended.py && python scripts/03_figures.py && python scripts/06_extended_tables.py && python scripts/04_numbers.py"]
+CMD ["sh", "-c", "python -m pytest tests -q -p no:cacheprovider && python scripts/01_run.py && python scripts/02_analyze.py && python scripts/05_extended.py && python scripts/03_figures.py && python scripts/06_extended_tables.py && python scripts/04_numbers.py && python scripts/07_validate.py"]

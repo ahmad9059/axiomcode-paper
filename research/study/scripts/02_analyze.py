@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from harness_audit.decision import as_fraction  # noqa: E402
+from harness_audit.boundary import critical_values  # noqa: E402
 from harness_audit.runner import RunConfig, sequential_schedules  # noqa: E402
 from harness_audit.analysis import (  # noqa: E402
     contrast,
@@ -59,6 +60,7 @@ def corpus_facts(pairs, tasks, outcomes, labels, provenance) -> dict:
     base_cols = np.array([position[p] for p in pairs.base_id])
     cand_cols = np.array([position[p] for p in pairs.cand_id])
     sensitivity = np.abs(matrix[:, cand_cols] - matrix[:, base_cols]).mean(axis=1)
+    tasks = tasks.set_index("instance_id").loc[outcomes.index]
     order = np.argsort(tasks.cost_median_usd.to_numpy())
     rho, pval = stats.spearmanr(tasks.cost_median_usd, sensitivity)
     groups_harmful = labels[labels.label == "harmful"].model.nunique()
@@ -122,6 +124,8 @@ def main() -> int:
     outcomes = pd.read_parquet(DATA / "corpus/outcomes.parquet")
     provenance = json.loads((DATA / "corpus/provenance.json").read_text())
     run_meta = json.loads((RES / "run_meta.json").read_text())
+    if run_meta["margin"] != MARGIN or provenance["margin"] != str(as_fraction(MARGIN)):
+        raise ValueError("rebuild the paper corpus and replay at the 2 pp margin")
     runs = pd.read_parquet(RES / "runs_verified.parquet")
     seq = pd.read_parquet(RES / "seq_verified.parquet")
     group = pd.read_csv(RES / "group_harm.csv")
@@ -137,7 +141,11 @@ def main() -> int:
 
     facts: dict = {"policies": POLICIES, "run_meta": run_meta}
     facts["corpus"] = corpus_facts(pairs, tasks, outcomes, labels, provenance)
-    facts["corpus"]["n_systems_with_cost"] = int(systems.reported_cost.sum())
+    facts["corpus"]["n_systems_with_cost"] = int(tasks.n_cost_obs.min())
+    facts["corpus"]["reporters"] = int(systems.reported_cost.sum())
+    facts["corpus"]["same_agent"] = int((pairs.base_agent == pairs.cand_agent).sum())
+    facts["corpus"]["same_agent_harm"] = int(((pairs.base_agent == pairs.cand_agent) & pairs.harmful).sum())
+    facts["corpus"]["same_day"] = sum(r.base_id[:8] == r.cand_id[:8] for r in pairs.itertuples())
     facts["budgets"] = sorted(int(b) for b in summary[summary.budget_unit == "tasks"].budget.unique())
     facts["usd_budgets"] = sorted(int(b) for b in summary[summary.budget_unit == "usd"].budget.unique())
 
@@ -149,18 +157,7 @@ def main() -> int:
     facts["usd"] = {m: nested(summary, "ci", "usd", m)
                     for m in ("detect", "correct", "tasks_all", "coverage", "cost_all")}
 
-    # Per-update detection intervals (bootstrap over comparisons) for the text.
-    rng = np.random.default_rng(7)
-    facts["detect_ci"] = {}
-    for policy in POLICIES:
-        for budget in (50, 100, 200):
-            h = pp[(pp.policy == policy) & (pp.budget == budget) & (pp.rule == "ci")
-                   & (pp.budget_unit == "tasks") & (pp.label == "harmful")].reject.to_numpy()
-            draws = rng.choice(h, size=(4000, len(h)), replace=True).mean(axis=1)
-            facts["detect_ci"][f"{policy}@{budget}"] = [
-                float(np.percentile(draws, 2.5)), float(np.percentile(draws, 97.5))]
-
-    # Decline bands under random sampling, the calibrated design.
+    # Decline bands under random sampling.
     facts["strata_random"] = strata(pp, "random").to_dict(orient="records")
 
     # Group-level contrasts against random sampling.
@@ -171,10 +168,39 @@ def main() -> int:
     # Sequential audits with explicit denominators. Random orderings have an
     # exact answer here too, so their Monte Carlo rows are replaced.
     task_cost = tasks.set_index("instance_id").loc[outcomes.index, "cost_median_usd"].to_numpy()
+    schedules = sequential_schedules(RunConfig(), len(outcomes))
+    coarse = schedules[-1][1]
+    bounds = critical_values(len(outcomes), coarse)
+    facts["boundary_cutoffs"] = bounds
+    checks = [(name, looks, z, None) for name, looks, z in schedules]
+    checks.append(("boundary", coarse, None, bounds))
     exact_seq = pd.concat([
-        exact_random_sequential(outcomes, pairs, task_cost, looks, z, MARGIN).assign(threshold=name)
-        for name, looks, z in sequential_schedules(RunConfig(), len(outcomes))
+        exact_random_sequential(outcomes, pairs, task_cost, looks, z, MARGIN, limits).assign(threshold=name)
+        for name, looks, z, limits in checks
     ], ignore_index=True)
+    for k in (200, 400):
+        limits = critical_values(len(outcomes), [k])
+        fixed_bound = exact_random_sequential(outcomes, pairs, task_cost, [k], None,
+                                              MARGIN, limits)
+        exact_seq = pd.concat([exact_seq, fixed_bound.assign(threshold=f"boundary{k}")],
+                              ignore_index=True)
+    complete = exact_seq[exact_seq.threshold == "boundary"].merge(labels, on="pair_id")
+    harm = complete[complete.label == "harmful"]
+    facts["completion"] = {
+        "cost": float(complete.completion_cost.mean()),
+        "harm_cost": float(harm.completion_cost.mean()),
+        "detect": float((harm.reject + harm.hold).mean()),
+        "hold": float(complete.hold.mean()),
+    }
+    exact_seq.to_csv(RES / "exact_sequential.csv", index=False)
+    # Constructed boundary population, not a new archived comparison.
+    sparse = pd.DataFrame({"a": [1]*10 + [0]*490, "b": [0]*500})
+    case = pd.DataFrame([dict(pair_id="sparse", base_id="a", cand_id="b")])
+    facts["sparse_accept"] = {
+        name: float(exact_random_sequential(sparse, case, np.ones(500), looks, z,
+                                            MARGIN, limits).accept.iloc[0])
+        for name, looks, z, limits in checks
+    }
     seq = seq.assign(reject=(seq.decision == "reject").astype(float),
                      accept=(seq.decision == "accept").astype(float),
                      hold=(seq.decision == "inconclusive").astype(float))
@@ -216,12 +242,18 @@ def main() -> int:
     mean_task_cost = float(tasks.cost_median_usd.mean())
     facts["random_curve"] = {str(int(k)): float(v) for k, v in curve.items()}
     exact_match = {}
-    for threshold in ("bonferroni", "bonferroni50"):
+    for threshold in ("bonferroni", "bonferroni50", "boundary"):
         s = seq_summary[(seq_summary.policy == "random")
                         & (seq_summary.threshold == threshold)].iloc[0]
         reach = curve[curve >= s.detect - 1e-9]
         k = int(reach.index.min()) if len(reach) else None
+        match = exact_random(pairs, [k], MARGIN).merge(labels, on="pair_id")
+        match = match[match.rule == "ci"]
         exact_match[threshold] = {
+            "seq_correct": float(s.correct),
+            "fixed_correct": float(np.where(match.label == "harmful", match.reject, match.accept).mean()),
+            "fixed_useful_hold": float(match[match.label == "useful"].hold.mean()),
+            "seq_useful_hold": float(s.useful_hold),
             "seq_detect": float(s.detect),
             "seq_cost_all": float(s.cost_all),
             "seq_cost_harmful": float(s.cost_harmful),
@@ -236,7 +268,7 @@ def main() -> int:
     facts["seq_matched_random_exact"] = exact_match
 
     # Sensitivity: the same random audits without the finite-population
-    # correction, the right interval if the target is performance over reruns.
+    # correction, as a width sensitivity check only.
     nofpc = summarize(
         exact_random(pairs, budgets_k, MARGIN, fpc=False)
         .merge(labels, on="pair_id", how="left")
@@ -249,6 +281,8 @@ def main() -> int:
     }
 
     facts["masking"] = masking_null(outcomes, pairs, tasks, MARGIN)
+    if facts["masking"]["observed"] != int(group.masked.sum()):
+        raise ValueError("repository analyses disagree")
 
     # Projection under uniform random sampling.
     facts["power"] = power_projection(
@@ -278,6 +312,9 @@ def main() -> int:
                              pairs_l, labels_l, pd.read_csv(DATA / "corpus_lite/tasks.csv"))
     summary_l = summarize(pp_l)
     facts["lite"] = {
+        "cost_imputed": int(pd.read_csv(DATA / "corpus_lite/tasks.csv").cost_imputed.sum()),
+        "shared_ids": len((set(pairs.base_id) | set(pairs.cand_id)) &
+                          (set(pairs_l.base_id) | set(pairs_l.cand_id))),
         "flow": prov_l["selection_flow"],
         "n_tasks": int(prov_l["n_instances"]),
         "n_pairs": int(len(pairs_l)),

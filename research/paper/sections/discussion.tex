@@ -1,28 +1,20 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{What a team should do.} Four practices follow from the results.
-\emph{Sample at random}, or stratified at random, so that the interval means
-what it says; ranked subsets are useful as smoke tests but should not be read as
-estimates of the suite effect. \emph{Use a paired interval and treat a hold as a
-block}, and track the hold rate, since at 50 tasks the gate holds on
-\UsefulHoldRandomFifty\% of useful changes. \emph{Stop sequentially with a
-corrected threshold}, and expect the saving to come from harmless changes: in
-our corpus the sequential audit cost \MatchExactSavePct\% less on average than a
-fixed random audit with the same detection, but only \MatchExactSaveHarmPct\%
-less on harmful changes. A team whose changes are mostly harmless gains the
-most; fewer looks need a smaller correction, and a coarser schedule did better
-in a post-hoc check. \emph{Match the budget to the decline you must catch}:
-under random sampling, the projection for catching a 10\,pp decline with 80\%
-probability is about \PowerTenPp{} tasks, while a decline one point past the
-margin needs most of the suite.
+\paragraph{Choosing an audit.} With a hard 50-task cap, use a ranked subset
+to look for failures, not to estimate the suite effect. If a wrong release
+matters more than a delayed one, precommit to uniform sampling and the
+boundary gate. The eight-look design requires capacity for up to 400 tasks,
+or \NumTasks{} if every hold must be resolved. The mean cost depends on how
+often the team encounters changes near the margin. A team making mostly
+small edits should not budget from the pooled mean alone.
 
 \paragraph{Why small audits fail.} The obstacle is the variance of the paired
 difference, not of the resolve rate. With \FlipRatePct\% of tasks flipping, the
 paired difference has a standard deviation of about \PairedSd, so the standard
 error of a 50-task random audit is about \SeFiftyPp\ points, roughly
-\SeFiftyMarginRatio{} times the margin. A selection policy can lower that error
-only by finding tasks that flip, and doing so changes what is being estimated.
+\SeFiftyMarginRatio{} times the margin. Oversampling likely flips without weighting can change the target rather
+than reduce this error.
 
 \paragraph{Relation to prior work.} Subset-selection studies report small
 estimation errors for a single system's score: a median below 5\% for a 10\%
@@ -38,18 +30,12 @@ per-task scores, and a faithful reproduction may behave differently.
 \citet{xu2026harnesslens} and \citet{zhao2026beyondprompts} evaluate how
 reliable a selected harness is; we evaluate the audit that decides whether to
 ship it. \citet{arviv2026stop} show that stopping rules save evaluation effort;
-our Bonferroni schedule is a conservative version, and a confidence sequence for
-sampling without replacement \citep{waudbysmith2020cs} would likely stop earlier.
+our eight-look rule spends a fixed error budget at each look. An anytime-valid
+confidence sequence \citep{waudbysmith2020cs} would permit more flexible
+monitoring. Which procedure spends less at comparable error rates is open.
 
-\paragraph{Benchmark design.} A 500-task suite with a \FlipRatePct\% flip rate
-cannot cheaply resolve declines close to a 2\,pp margin. Evaluating harness
-edits at that granularity needs more tasks, repeated runs per task, or task sets
-aimed at the behaviour a change touches. Reporting an interval next to every
-harness comparison would make the resolution of a benchmark visible.
-
-\paragraph{Cost.} At reference prices a full audit costs about
-\$\FullSuiteCost{} and a corrected sequential random audit about
-\$\SeqBonfRandomCostAll{} on average, or \$\SeqBonfRandomCostHarm{} on a harmful
-change. The dollar difference per change is modest; the larger costs are
-wall-clock time, which a sequential audit shortens only when it stops early, and
-the infrastructure to run hundreds of graded rollouts per change.
+\paragraph{Deployment costs.} Prices represent model spend for both systems.
+A cached baseline halves this reference cost under equal per-system prices.
+We do not price grading, setup, or latency. Sequential evaluation can require
+more rounds of synchronisation than a parallel fixed audit, even when it runs
+fewer tasks.

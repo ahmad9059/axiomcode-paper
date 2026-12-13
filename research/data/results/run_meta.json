@@ -33,7 +33,7 @@
     "strat_inf",
     "cost_weighted"
   ],
-  "seed": 20261210,
+  "seed_scheme": "crc32(repr((pair_id, policy_name, rep)))",
   "versions": {
     "python": "3.14.11",
     "numpy": "2.5.5",

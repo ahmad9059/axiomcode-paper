@@ -11,17 +11,12 @@ several points of solve rate from context management, planning, and the action
 space \citep{fan2026harnessdesign}, and automated harness search lifts pass@1 on
 Terminal-Bench 2 from 69.7\% to 77.0\% \citep{lin2026ahe}.
 
-Harnesses are therefore maintained artifacts, and a maintained artifact needs a
-regression test. For a coding agent that test is slow and expensive: run the
-agent on a benchmark twice per change and grade the patches in containers. On
-SWE-bench Verified \citep{jimenez2024swebench} that is \NumTasks{} tasks, about
-\$\FullSuiteCost{} of model spend, and, depending on parallelism, hours of
-wall-clock time per decision. Money is often not the main constraint. A team
-that changes its harness several
-times a day cannot wait hours for each verdict, and even with cached baseline
-runs, which halve the cost, every candidate still needs its own rollouts. Teams
-therefore sample. This paper asks how much a sample can be trusted, and which
-sampling and decision rules make a small audit safe to act on.
+A team changing a prompt or retry rule needs to know whether the change
+hurt performance. On SWE-bench Verified \citep{jimenez2024swebench},
+evaluating two systems on \NumTasks{} tasks costs about \$\FullSuiteCost{}
+at our reference prices. A sample is cheaper, but what does a passing
+sample tell the team? We study the decision to accept, reject or defer a
+candidate when a decline of two percentage points counts as harmful.
 
 Prior work makes this cheaper in several ways. \citet{ayyad2026trajectory}
 select regression-test subsets for software-engineering agents from trajectory
@@ -33,57 +28,27 @@ candidate harnesses on behaviour-relevant tasks and re-scores two acceptance
 gates on 19 stored comparisons. Most of these studies measure how well a subset
 estimates a score or finds failures. We measure the decision: how often an
 accept/reject/hold audit is right about whether a change is harmful, as a
-function of budget, selection policy, and decision rule, against complete
+function of budget, selection policy, and decision rule, against reconstructed
 reference outcomes for \NumPairs{} comparisons. We report
 $P(\textsc{accept}\mid\text{harmful})$; the risk that an accepted change is
 harmful, $P(\text{harmful}\mid\textsc{accept})$, also depends on how often
 harmful changes occur, which varies between teams.
 
-\paragraph{Approach.} Two archived SWE-bench submissions on the same model but
-different scaffolds form a before/after comparison, and the archive records
-which tasks each resolved, so the full-suite effect is known. We recover
-\NumPairs{} such comparisons; \NumHarmful{} of them decline by at least two
-percentage points. Nine policies order the tasks; fixed, dollar, and sequential
-budgets all walk the same ordering. Task statistics come from comparisons that
-share no system with the one being judged. The gate uses a paired interval with
-a finite-population correction, and we check its coverage rather than assume it.
-For random sampling, verdict probabilities are computed exactly.
+\paragraph{Approach.} We replay \NumPairs{} comparisons between archived
+submissions with matching model identifiers. The recorded suite difference
+is the target. This design isolates task sampling from execution noise, but
+cannot establish the effect of changing a single harness component. Nine
+policies order tasks using metadata and outcomes from disjoint systems. We
+score the resulting decisions under task caps, dollar caps and early stopping.
 
-\paragraph{Findings.}
-\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item Cheap audits rarely reach a verdict on harmful changes. With random
-  sampling and the interval gate, \DetRandomFifty\% are rejected at 50 tasks,
-  \DetRandomTwoHundred\% at 200, and \DetRandomFourHundred\% at 400; at most
-  \RandomFAMax\% are accepted, and the rest are held.
-\item A point-estimate gate turns that uncertainty into errors in both
-  directions: it accepts \PointFARandomFifty\% of harmful changes at 50 tasks
-  and \PointFARandomFourHundred\% at 400, and rejects \PointNeutralRandomFifty\%
-  of changes whose effect lies within the margin at 50 tasks.
-\item Ranking tasks by sensitivity raises the rejection rate by measuring an
-  inflated effect: the median estimate is \RankedRatioMin--\RankedRatioMax$\times$
-  the true decline and the interval covers the suite effect
-  \RankedCovMin--\RankedCovMax\% of the time. At the level of model groups, no
-  ranked policy gives more correct verdicts than random sampling after Holm
-  correction; only hardest-first is reliably worse.
-\item Sequential random sampling with a Bonferroni-corrected interval rejects
-  \SeqBonfRandomDet\% of harmful changes and accepts \SeqBonfRandomFAOne\%. Its
-  saving over a fixed audit with the same detection is \MatchExactSavePct\%
-  averaged over all comparisons but \MatchExactSaveHarmPct\% on harmful ones:
-  it stops early on changes that are not harmful.
-\end{itemize}
-
-\paragraph{Contributions.} (i) A replay methodology and open artifact for scoring
-audit procedures against complete reference outcomes, with system-disjoint task
-statistics, exact boundary handling, a calibrated paired interval, and exact
-verdict probabilities for random sampling. (ii) A matched-budget comparison of
-nine policies and two decision rules on \NumPairs{} historical comparisons, with
-errors split by truth class and costs reported with explicit denominators.
-(iii) Evidence that ranked task subsets trade calibration for apparent
-sensitivity, and that a corrected sequential audit saves cost mainly on changes
-that are not harmful.
-
-\paragraph{Scope.} The comparisons are historical submissions, not maintenance
-commits, and the archive holds one run per system and task. The study measures
-what each audit would have concluded from those recorded outcomes. It does not
-identify run-to-run variance or how a live audit would behave
-(\cref{sec:threats}).
+\paragraph{Contributions.} First, we compute the probabilities of all three
+verdicts under uniform random sampling, including the joint effect of
+repeated looks. At 50 tasks a paired interval rejects \DetRandomFifty\% of
+harmful comparisons and holds \UsefulHoldRandomFifty\% of useful ones.
+Second, we test how well task rankings transfer. Sensitivity ranking raises
+pooled detection to \DetSensFifty\% but overstates the decline, and its
+advantage depends on which historical comparisons inform the ranking.
+Third, we show why a low average error need not protect a particular suite.
+We give an explicit counterexample to the normal stopping rule and a
+finite-population alternative with a bound on each wrong decision. We also
+price a workflow that completes the suite whenever the rule defers.

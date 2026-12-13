@@ -1,40 +1,37 @@
-# Submission checklist
+# Submission checklist, v1.2
 
-Tick every item before sending the PDF to a venue.
+Use `build/main.pdf` for named review. For double-blind submission use
+`build/main-anon.pdf` and, where separate supplements are permitted,
+`build/anonymous-artifact.tar.gz`. Both are produced by `make review` after
+`make release`. Do not send the repository history or the named PDF for
+anonymous review.
 
 ## Content
-- [ ] Title, subtitle, and author block are final (un-anonymise if camera-ready)
-- [ ] Abstract states problem, approach, and a *number*
-- [ ] Every `\todo{}` is resolved (`make lint`)
-- [ ] Contributions are explicit and match what the paper delivers
-- [ ] Related work cites the closest 3–5 papers and explains the difference
-- [ ] All claims of novelty are defensible
+- [x] Abstract gives the target, population, replay result and scope of the bound
+- [x] Contributions distinguish empirical rates from the finite-suite guarantee
+- [x] Related work distinguishes rank-only selection from a DeltaSelect reproduction
+- [ ] Authors approve the revision and any venue-specific declarations
 
 ## Experiments
-- [ ] Benchmark versions and sizes are stated, with the archive commit pinned
-- [ ] Ground-truth label rule (recorded effect at or beyond the margin) is stated
-- [ ] Budget definitions (rollouts and dollars) are stated
-- [ ] Statistical tests are reported where claims are comparative
-- [ ] Power analysis is reported for effects smaller than those observed
-- [ ] Replay limitations (single run per task) are disclosed
+- [x] Archive commit and both metadata hashes verified, both corpora rebuilt
+- [x] Labels use integer counts and include three cases exactly at the margin
+- [x] Prices exclude all evaluated systems; cost caps and census decisions checked
+- [x] Group contrasts state assumptions; repository shuffle preserves shared systems
+- [x] Power projection checked on feasible populations with different flip counts
+- [x] Single-run outcomes, missingness and absence of causal identification disclosed
 
 ## Presentation
-- [ ] No overfull hboxes > 5pt (`grep Overfull build/main.log`)
-- [ ] All figures are vector, legible at 100%, and have descriptive captions
-- [ ] All tables use `booktabs`, no vertical rules, units in the caption
-- [ ] `\cref` used throughout; no hard-coded "Figure 3"
-- [ ] Spell-checked (`cspell` or the VS Code Code Spell Checker)
+- [x] Named and anonymous builds: 10 pages, no overfull boxes or unresolved references
+- [x] Generated figures, captions and table denominators checked
+- [x] BibTeX checks pass without warnings
 
 ## Reproducibility
-- [ ] Harness, prompts, and evaluation scripts are released
-- [ ] README documents how to reproduce every table
-- [ ] Artifact/replication appendix (if the venue has an artifact track)
+- [x] Anonymous archive contains both derived corpora, tests, analysis and generated evidence
+- [x] Offline replay from derived corpus documented; raw rebuild uses pinned downloads
+- [x] `07_validate.py` verifies run counts, budgets, mass conservation and costs
 
 ## Mechanics
-- [ ] `make release` builds cleanly from a fresh clone
-- [ ] Page limit respected (check the venue's rules)
-- [ ] Anonymity rules respected (double-blind: submit `make anon`, which hides
-      authors and the repository URL and adds line numbers)
-- [ ] Bibliography entries are complete and correct
-- [ ] PDF metadata is correct (acmart writes title, authors, and keywords to
-      XMP via hyperxmp; check with `pdfinfo -meta build/main.pdf`)
+- [x] Anonymous PDF text and XMP checked for author and repository identifiers
+- [ ] Confirm venue template, page limit, appendix and artifact rules
+- [ ] Check venue disclosure requirements for assisted writing and analysis
+- [ ] Confirm redistribution terms for the derived data before external upload

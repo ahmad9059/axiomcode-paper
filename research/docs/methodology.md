@@ -40,7 +40,7 @@ satisfy `d_AB = d_AC + d_CB` task by task.
 Each policy is an ordering. Fixed budgets take the first `k` tasks, dollar
 budgets the longest prefix whose paired cost fits under the cap, sequential
 audits walk the ordering in batches of five up to 400 tasks. Stratified
-orderings interleave repositories so every prefix is proportional. The
+orderings interleave repositories so every prefix is approximately proportional. The
 cost-weighted ordering sorts by `U / w` with `w = (sensitivity + 0.02) /
 sqrt(cost)`; it is a heuristic, not Neyman allocation.
 
@@ -66,9 +66,19 @@ The reported quantity is the probability that one audit reaches a verdict.
 The planned schedule looks every five tasks up to 400, with a nominal threshold
 (`z = 1.96`) and a Bonferroni threshold over 80 looks (`z = 3.42`). A post-hoc
 schedule looks every 50 tasks with a Bonferroni threshold over 8 looks
-(`z = 2.73`). With a calibrated fixed-time interval, the Bonferroni schedules
-control error by a union bound for random orderings; for ranked orderings they
-are heuristics. Sequential and fixed audits use the same orderings.
+(`z = 2.73`). These normal thresholds do not guarantee tail control: at ten
+losses and zero gains, false acceptance reaches 5.87% and 8.46%, respectively.
+Sequential and fixed audits use the same orderings.
+
+The post hoc boundary gate uses a monotone signed score. For a uniform prefix,
+`boundary.critical_values` counts subsets exactly at net -10 (upper tail) and
+-9 (lower tail), retaining all feasible discordance totals. Each strict tail
+gets 0.025 divided by the number of looks. For 500 tasks this is 246 populations
+per direction. Tests independently sum all 3,936 look/population tails for
+the eight-look design and check each feasible single-step score increase.
+The wrong-decision bound is for the fixed population, not future runs.
+`completion_cost` charges a full suite on holds and actual cost on early
+decisions. Completing holds does not reverse early errors.
 
 Costs are reported over all comparisons and over harmful ones. The matched fixed
 audit for random sampling is the smallest budget on a 5-task grid whose exact
@@ -92,16 +102,16 @@ Holm across 24 contrasts multiplies it to 0.19, so none can reach 0.05.
 
 The correction targets the recorded suite mean, which is what the replay
 scores. A live audit observes fresh, random outcomes, and a census does not
-remove run-to-run noise, so a live audit targeting expected performance should
-drop the correction. The paper reports detection without it as a sensitivity
-check (`facts.json` key `nofpc`).
+remove run-to-run noise. Omitting the correction is a width sensitivity
+check (`facts.json` key `nofpc`), not an identified execution-noise model.
 
 ## Repository-level declines
 
 For comparisons with a non-negative suite effect, the count with some
 repository (at least 10 tasks) declining by more than the margin is compared
-with a null that shuffles each comparison's task differences across
-repositories, keeping repository sizes (`analysis.masking_null`, 2000 draws).
+with a null that shuffles rows jointly across all systems, preserving
+repository sizes and shared outcomes (`analysis.masking_null`, 10,000 draws).
+The upper-tail Monte Carlo p-value is (1 + exceedances including ties) / 10,001.
 
 ## Projection
 

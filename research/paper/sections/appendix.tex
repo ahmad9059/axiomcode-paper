@@ -5,14 +5,13 @@
 \subsection{Reproduction}
 
 \ifnum\AnonBuild=1
-The artifact is withheld for double-blind review and will be released with the
-paper.
+The anonymous supplement contains the derived corpora, replay code,
+tests and generated tables. Run \texttt{make docker-study} to reproduce them.
 \else
-The repository is \url{https://github.com/ahmad9059/axiomcode-paper}. This
-version of the paper is tagged \texttt{v1.1-artifact}; the version reviewed
-before the corrections in this revision is preserved as \texttt{v1.0-artifact}.
+The private repository is \url{https://github.com/ahmad9059/axiomcode-paper},
+tag \texttt{v1.2-artifact}. The analysis runs offline from the derived corpus.
 \fi
-The pipeline runs seven scripts in five steps:
+The pipeline runs eight scripts in six steps:
 
 \begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
 \item \texttt{00\_build\_corpus.py} reads the archive at the pinned commit and
@@ -27,50 +26,32 @@ The pipeline runs seven scripts in five steps:
 \item Three writers produce the figure data (\texttt{03\_figures.py}), the
   robustness tables (\texttt{06\_extended\_tables.py}), and the core tables and
   every number quoted in the text (\texttt{04\_numbers.py}).
+\item \texttt{07\_validate.py} checks both grids, cost caps, census decisions,
+  probability totals and completion costs.
 \end{enumerate}
 
-All sampling is seeded from the comparison, policy, and repetition, so a re-run
-reproduces every table. No stage calls a language model. Unit tests check that a
-census returns the ground-truth label for all \NumPairs{} comparisons, that the
-interval reaches its coverage on a constructed population, and that the exact
-fixed-budget and sequential calculations agree with each other and with
-simulation.
+Replay seeds depend on comparison, policy and repetition. No stage calls a
+language model. Tests independently sum the error tails for all 3,936
+look and boundary composition combinations, verify score monotonicity
+and compare the stopping recursion with simulation.
 
-\subsection{Changes since the first version}
+\subsection{Analysis history}
 \label{sec:changes}
 
-The analysis changed after three rounds of external review. The repository
-history and \texttt{notes/pre-registration.md} record each change.
-
-\begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item \emph{Harm label}: a decline of at least the margin whose bootstrap
-  interval excludes zero became a decline of at least the margin; the stricter
-  label remains a robustness check.
-\item \emph{Interval}: a Newcombe-style interval, implemented by combining two
-  Wilson intervals as if gains and losses were independent, under-covered on a
-  constructed population (85\%). It was replaced by the Agresti--Min standard
-  error with a finite-population correction.
-\item \emph{Policy tests}: exact McNemar tests on the majority verdicts of
-  harmful comparisons, then Wilcoxon signed-rank tests over comparisons, then
-  exact sign-flip tests over model groups with Holm correction.
-\item \emph{Aggregation}: a majority over repetitions became single-audit
-  probabilities; for random sampling these are now exact.
-\item \emph{Design}: task statistics from system-disjoint development sets
-  instead of pair-level folds; exact arithmetic at the margin; policies as
-  orderings shared by all budget types; Lite rates over 300 tasks, not 500.
-\item \emph{Reporting}: sequential costs over all comparisons and over harmful
-  ones; direction for H2 and H5 read from the group-level difference (no verdict
-  changed).
-\item \emph{Added after the results}: the 50-task look schedule, the interval
-  without the finite-population correction, the detection contrasts, and the
-  shuffled null for repository-level declines.
-\end{itemize}
+These are exploratory analyses. After initial results we removed the
+significance filter, changed interval and group tests, replaced majority
+votes with single-audit probabilities, corrected the Lite denominator,
+and separated development systems and price donors from targets. Later
+checks include the coarser schedule, boundary gate, census fallback,
+transfer restrictions, uncorrected variance, detection contrasts and joint
+repository shuffle. The amendment log records the sequence of decisions.
 
 \subsection{Supplementary tables}
 
 \begin{table}[H]
   \centering
   \footnotesize
+  \setlength{\tabcolsep}{3pt}
   \input{tables/threeway}
   \caption{Verdicts at 50 tasks, interval gate, in percent of harmful and of
   useful comparisons. Rows sum to 100 within each class up to rounding.}

@@ -213,7 +213,7 @@ def task_table(
     """Per-task cost and difficulty.
 
     ``cost_median_usd`` is the median recorded cost of one agent run on the task
-    across every archived run that reported cost. ``difficulty`` is the mean
+    across cost reporters outside the comparison pool. ``difficulty`` is the mean
     resolve rate over all loaded systems.
     """
     costs: dict[str, list[float]] = {}
@@ -388,11 +388,22 @@ def build_corpus(
     systems, load_counts = load_archive(archive_root, split)
     official = load_universe(universe_path)
     universe = sorted(official.instance_id.tolist())
+    if len(set(universe)) != len(universe) or official.instance_id.isna().any():
+        raise ValueError("invalid official task IDs")
+    task_ids = set(universe)
     for system in systems.values():
+        if not system.resolved <= task_ids:
+            raise ValueError(f"resolved IDs outside {split}: {system.system_id}")
+        if system.costs and (set(system.costs) != task_ids or
+                             any(not np.isfinite(c) or c < 0 for c in system.costs.values())):
+            raise ValueError(f"incomplete or invalid price vector: {system.system_id}")
         system.universe_size = len(universe)
 
     outcomes = outcome_frame(systems, universe)
-    tasks = task_table(systems, official, outcomes)
+    pairs = build_pairs(systems, outcomes, margin)
+    targets = set(pairs.base_id) | set(pairs.cand_id)
+    donors = {key: s for key, s in systems.items() if s.costs and key not in targets}
+    tasks = task_table(donors, official, outcomes)
     tasks = _apply_cost_source(tasks, cost_source)
     if tasks["cost_median_usd"].notna().any():
         tasks["cost_imputed"] = tasks["cost_median_usd"].isna()
@@ -401,7 +412,6 @@ def build_corpus(
         )
     else:
         raise ValueError("no per-task cost available; pass cost_source")
-    pairs = build_pairs(systems, outcomes, margin)
 
     system_rows = [
         {
@@ -433,6 +443,7 @@ def build_corpus(
     provenance = {
         "split": split,
         "archive_commit": _git_commit(archive_root),
+        "price_donors": sorted(donors),
         "universe_file": Path(universe_path).name,
         "universe_sha256": _sha256(Path(universe_path)),
         "n_instances": len(universe),

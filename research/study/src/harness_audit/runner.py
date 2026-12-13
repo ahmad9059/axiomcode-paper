@@ -34,7 +34,6 @@ class RunConfig:
     budgets: tuple[int, ...] = (5, 10, 25, 50, 100, 200, 300, 400)
     usd_budgets: tuple[float, ...] = (10.0, 25.0, 50.0, 100.0, 200.0, 400.0)
     reps: int = 20
-    seed: int = 20261210
     margin: float = 0.02
     alpha: float = 0.05
     seq_batch: int = 5
@@ -167,7 +166,7 @@ def run(
                     seq_cols["loss"].append(int(l_l[stop]))
                     seq_cols["cost_usd"].append(float(cum_cost[k]))
                     seq_cols["decision"].append(dec[stop] if len(decisive) else "inconclusive")
-                    seq_cols["stopped_early"].append(bool(len(decisive)))
+                    seq_cols["stopped_early"].append(bool(k < schedule[-1]))
 
     fixed = pd.DataFrame({key: np.concatenate(value) for key, value in fixed_cols.items()})
     seq = pd.DataFrame(seq_cols)

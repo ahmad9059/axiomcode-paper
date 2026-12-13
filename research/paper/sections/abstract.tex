@@ -1,25 +1,20 @@
-Coding-agent harnesses change often, and each change raises the same question:
-did it make the agent worse? A full audit on SWE-bench Verified runs
-\NumTasks{} tasks twice and costs about \$\FullSuiteCost{} at reference prices
-and hours of wall-clock time, so teams audit a sample. We replay \NumPairs{}
-historical same-model comparisons from the public SWE-bench archive, using each
-comparison's recorded full-suite effect as ground truth, and compare nine
-task-selection policies and two decision rules at matched budgets.
-
-Under uniform random sampling, a paired interval with a finite-population
-correction keeps its nominal 95\% coverage and accepts at most \RandomFAMax\%
-of harmful changes. It rejects only \DetRandomFifty\% of them at 50 tasks and
-\DetRandomTwoHundred\% at 200, and holds nearly all the rest. A point-estimate
-gate accepts \PointFARandomFifty\% of harmful changes at 50 tasks and rejects
-\PointNeutralRandomFifty\% of changes whose effect lies within the margin.
-Policies that rank tasks by sensitivity reject more harmful changes at small
-budgets, but they inflate the measured decline by a median
-\RankedRatioMin--\RankedRatioMax$\times$ and their intervals cover the suite
-effect only \RankedCovMin--\RankedCovMax\% of the time; at the level of model
-groups, none beats random sampling after correcting for multiple comparisons. Sequential random sampling with a Bonferroni-corrected interval
-rejects \SeqBonfRandomDet\% of harmful changes and accepts
-\SeqBonfRandomFAOne\%. Averaged over all comparisons it costs
-\MatchExactSavePct\% less than a fixed audit with the same detection, but on
-harmful changes alone the saving is \MatchExactSaveHarmPct\%. Random-sampling
-probabilities are computed exactly. The corpus builder, replay, and analysis are
-released.
+How many benchmark tasks must a team rerun before it can distinguish a
+regression from sampling error? We replay nine sampling policies on
+\NumPairs{} pairs of SWE-bench Verified submissions sharing a model identifier.
+The target is the recorded difference over all \NumTasks{} tasks. Of the
+\NumHarmful{} comparisons with a decline of at least two percentage points,
+a random 50-task audit rejects \DetRandomFifty\%, accepts \FARandomFifty\%
+and defers \HarmHoldRandomFifty\% using a paired Wald interval. A point
+estimate instead accepts \PointFARandomFifty\%. Ranking tasks by historical
+outcome changes raises detection to \DetSensFifty\%, but the advantage
+vanishes when training uses only earlier submissions. Repeated testing
+introduces a separate risk: on a constructed suite with ten losses and no
+gains, even Bonferroni-adjusted normal thresholds accept the regression
+\SparseCoarse\% of the time in eight looks. We derive an exact gate for
+uniform sampling without replacement that bounds each wrong decision by
+2.5\% over the schedule. It detects \BoundDet\% of recorded regressions at
+a mean of \BoundTasks{} tasks across all comparisons. Completing the suite on
+deferrals raises detection to \CompletionDetect\% at a mean reference cost of
+\$\CompletionCost{} versus \$\FullSuiteCost{} for always running all tasks.
+The guarantee concerns
+sampling from a fixed suite; the archive cannot identify run-to-run variation.

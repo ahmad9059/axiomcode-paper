@@ -1,20 +1,24 @@
 \section{Design}
 \label{sec:design}
 
-\paragraph{Information boundary.} For each comparison $(A,B)$, task statistics
+\paragraph{Information boundary.} For each comparison $(A,B)$, outcome statistics
 come only from comparisons that involve neither $A$ nor $B$. Splitting
 comparisons into folds would not suffice: $(A,B)$ can share systems with
-$(A,C)$ and $(C,B)$, and $d_{AB}=d_{AC}+d_{CB}$ task by task.
+$(A,C)$ and $(C,B)$, and $d_{AB}=d_{AC}+d_{CB}$ task by task. This is a
+retrospective split. We also test training only on earlier submissions and
+holding out the entire model string (\cref{sec:robust}).
 
 \paragraph{Policies.} Each policy produces one ordering of the tasks
 (\cref{tab:policies}). A fixed budget buys the first $k$ tasks, a dollar budget
 buys the longest prefix that fits under the cap, and a sequential audit walks the
 ordering until the gate decides. The three protocols therefore evaluate the same
 algorithm. Stratified orderings interleave repositories so that every prefix is
-proportional to repository size. The cost-weighted ordering sorts tasks by
-$U_t/w_t$ with $U_t$ uniform and $w_t$ the sensitivity per square-root dollar, so
-that a prefix is a weighted random sample; it is a heuristic, not Neyman
-allocation.
+approximately proportional to repository size. Sensitivity $s_t$ is the
+fraction of development comparisons that flip on task $t$. Difficulty and
+correlation use each distinct development system once; correlations include
+the task in the suite score and are set to zero for constant inputs. The
+cost-weighted heuristic sorts by $U_t/w_t$ for independent uniform $U_t$
+on $[0,1]$ and $w_t=(s_t+0.02)/\sqrt{c_t}$.
 
 \begin{table}[t]
   \centering
@@ -26,7 +30,7 @@ allocation.
     \midrule
     Random & uniform permutation & baseline \\
     Stratified & random within repository & coverage \\
-    Cost-weighted & random, weight $s_t/\sqrt{c_t}$ & value per dollar \\
+    Cost-weighted & increasing $U_t/w_t$ & value per dollar \\
     Sensitivity & flip rate $s_t$ elsewhere & change-proneness \\
     DeltaSelect-style & $|$task/score corr.$|$ & published idea \\
     Strat.\ + sensitive & $s_t$ within repository & both \\
@@ -36,7 +40,8 @@ allocation.
     \bottomrule
   \end{tabular}
   \caption{Selection policies. Ties are broken at random. The first three
-  orderings are random; the others are deterministic rankings.}
+  orderings randomise selection. Stratified policies also randomise the
+  starting offset in each repository.}
   \Description{Table of nine task-selection policies, what each orders tasks by,
   and the question it tests.}
   \label{tab:policies}
@@ -44,14 +49,19 @@ allocation.
 
 \paragraph{Budgets and repetitions.} Fixed budgets are 5, 10, 25, 50, 100, 200,
 300, and 400 tasks; dollar budgets run from \$10 to \$400. We report the
-probability that a \emph{single} audit reaches each verdict. For random sampling
-this probability is exact. At a fixed budget, the numbers of gains and losses in
+probability that a \emph{single} audit reaches each verdict. Under uniform
+sampling at a fixed task budget, the numbers of gains and losses in
 the sample follow a multivariate hypergeometric distribution, and we sum over it.
 In a sequential audit the stopping rule depends only on those two counts, so a
 forward recursion over them, one draw at a time, gives the probability of each
-verdict and the expected number of tasks and cost. For the other policies and for
+verdict and the expected number of tasks. Within each outcome class all tasks
+are exchangeable, so weighting the expected class counts by class-mean prices
+gives expected cost. For the other policies and for
 dollar budgets we average \NumReps{} independently seeded runs per comparison. We
-never take a majority vote, which would describe an ensemble of twenty audits.
+report averages over comparisons unless explicitly weighting model groups equally.
+For a simulated detection rate averaged over \NumHarmful{} harmful pairs,
+independent randomisations give a worst-case Monte Carlo standard error of
+$1/(2\sqrt{22\cdot20})$, about 2.4\,pp. This excludes corpus uncertainty.
 
 \paragraph{Interval.} The gate uses a Wald interval for the paired difference,
 centred at $\hat\Delta=(g-\ell)/n$ for $g$ gains and $\ell$ losses among $n$
@@ -66,31 +76,58 @@ with $g^*=g+\tfrac12$, $\ell^*=\ell+\tfrac12$, $n^*=n+2$. The variance term is
 the paired one, and the pseudo-counts keep the interval open when a small
 sample contains no discordant tasks. Centring at $\hat\Delta$ makes the
 interval collapse to the exact effect at a census. On the \NumPairs{}
-comparisons, its coverage under random sampling is
-\RandomCovMin--\RandomCovMax\% at every budget. Ranked orderings do not produce
-random samples, so for them the interval is a heuristic, and we report its
-coverage rather than assume it. The correction targets the recorded suite mean,
-which is what the replay scores; if the target is instead expected performance
-over reruns, the correction should be dropped (\cref{sec:threats}).
+comparisons, its mean coverage under uniform sampling ranges from
+\RandomCovMin{} to \RandomCovMax\%. This is an approximate interval even for
+random samples. Ranking changes the sampling distribution further.
 
 \paragraph{Sequential audits.} The sequential audit looks every five tasks up to
 \NumSeqCap{} (\NumLooks{} looks) and stops at the first decisive verdict. We run
 it with the nominal threshold ($z=1.96$) and with a Bonferroni threshold for
-\NumLooks{} looks ($z=3.42$). For random orderings the corrected version
-controls the error of the whole schedule by a union bound; for ranked orderings
-it is again a heuristic. For the other policies, sequential runs use the same
-orderings and repetitions as the fixed budgets; for random sampling the
-sequential results are exact. After seeing the results we added one schedule as a
-sensitivity check, looking every 50 tasks with a Bonferroni threshold for eight
-looks ($z=2.73$); it is reported as post hoc.
+\NumLooks{} looks ($z\approx3.42$). We added a post hoc schedule looking every
+50 tasks ($z\approx2.73$, eight looks). Adjusting normal quantiles cannot
+guarantee that the actual tail probabilities meet these allocations.
+
+\paragraph{An exact boundary gate.}
+\label{sec:boundary}
+As a post hoc alternative for the eight uniform-random looks, we calibrate
+directly against all possible suites at the margin. At look $k$ let
+$a=50(g-\ell)+k$, $b=50(g+\ell)+k$ and use the signed score
+\[
+ R=\operatorname{sign}(a)\left\lfloor 1000a^2/b\right\rfloor .
+\]
+This scales distance from the margin by discordance, with integer ranks to
+keep ties intact. The gate accepts above an upper cutoff and rejects below a
+lower one, holding on ties. Each tail gets $0.05/(2\cdot8)$ per look.
+
+To calibrate acceptance, enumerate all population gain and loss counts
+$(G,L)$ with $G-L=-10$ and $G+L\le500$. For each, the probability of
+$(g,\ell)$ is
+\[
+ \frac{\binom{G}{g}\binom{L}{\ell}\binom{500-G-L}{k-g-\ell}}
+      {\binom{500}{k}} .
+\]
+Choose the smallest nonnegative integer cutoff whose upper tail meets the
+allocation for every such population. For rejection use the largest
+nonpositive cutoff meeting the lower-tail limit at $G-L=-9$.
+
+These two boundaries suffice. Since $|a|\le b$, $a/\sqrt b$ increases with
+$g$ and decreases with $\ell$ by differentiation. Signed squaring and
+truncation preserve this order. Raising any task outcome from loss to tie
+or tie to gain thus cannot lower the score on any fixed prefix. Couple
+populations by using the same permutation: raising a harmful population to
+net $-10$ can only enlarge each upper-tail event. Lowering a non-harmful
+one to $-9$ gives the reverse argument. Summing the eight fixed-look bounds
+limits the probability of a wrong verdict to 2.5\% for either truth class.
+This bound concerns one fixed suite and schedule, not fresh executions.
 
 \paragraph{Inference.} Comparisons share systems and cluster into
 \NumGroupsAll{} model groups, of which \NumGroupsHarmful{} contain harmful
 comparisons. We compare each policy with random sampling on the probability of a
 correct verdict, averaged within each model group so that a group counts once.
-Each contrast uses an exact sign-flip test over groups, with Holm correction
+Each contrast enumerates all sign flips of group differences, with Holm correction
 across \NumContrasts{} contrasts (eight policies at 50, 100, and 200 tasks), and
-we report a bootstrap interval over groups. Because useful changes outnumber
+we report unadjusted 95\% percentile intervals from 4,000 group resamples.
+Because useful changes outnumber
 harmful ones, correct verdicts mostly measure how quickly useful changes are
 accepted, so we also report detection of harmful changes over the
 \NumGroupsHarmful{} groups that contain them. With \NumGroupsHarmful{} groups the
@@ -98,15 +135,15 @@ smallest attainable two-sided $p$ is $2/2^{8}$, which cannot survive Holm
 correction across \NumContrasts{} contrasts, so the detection contrasts are
 descriptive.
 
-\paragraph{Study hypotheses.} Five hypotheses were set when the study was
-designed: detection rises with budget (H1); sensitivity ranking beats random
+\paragraph{Study hypotheses.} We assess five exploratory hypotheses:
+detection rises with budget (H1); sensitivity ranking beats random
 sampling at matched budgets (H2); the point gate accepts more harmful changes
 than the interval gate (H3); declines just beyond the margin need most of the
 suite (H4); and cheapest-first is worse than random under matched task budgets
 (H5). The study plan was committed together with the first results, so the
 repository does not prove that it came first. Several analysis choices changed
 during revision, including the harm label, the interval, and the policy tests;
-\cref{sec:changes} lists every change. Verdicts in \cref{tab:hypotheses} are
+\cref{sec:changes} summarises the amendments. Verdicts in \cref{tab:hypotheses} are
 computed from the data by fixed criteria.
 
 \paragraph{Replication.} The Lite split gives a second corpus with \NumLiteTasks{}
@@ -114,5 +151,6 @@ tasks. With the resolve rate computed against 300 tasks, \NumLiteNamed{} named
 systems qualify and form \NumLitePairs{} comparisons, \NumLiteHarmful{} of them
 harmful, in \NumLiteGroups{} model groups. Harmful comparisons occur in only
 \NumLiteGroupsHarmful{} groups, so Lite supports descriptive checks but little
-group-level inference. Lite shares systems with Verified, so the two are not
-pooled.
+group-level inference. Lite shares \LiteShared{} paired system IDs with
+Verified. We borrow Verified prices for overlapping tasks and impute the
+median borrowed price for the other \LiteImputed{}. We do not pool the splits.

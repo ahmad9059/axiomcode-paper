@@ -1,29 +1,15 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-A harness audit is a statistical decision with a price. We replayed \NumPairs{}
-historical same-model comparisons, with the recorded full-suite effect as ground
-truth, to measure how that decision behaves under nine selection policies and two
-decision rules.
+At 50 tasks, a random paired interval defers \HarmHoldRandomFifty\% of harmful
+comparisons. Removing the option to defer raises false acceptance from
+\FARandomFifty\% to \PointFARandomFifty\%. Selecting tasks by past changes
+can increase detection, but that advantage was absent when only earlier
+comparisons informed sensitivity ranking.
 
-Three results stand out. First, an audit built on random sampling and a paired
-interval is safe but slow to decide: it accepts at most \RandomFAMax\% of
-harmful changes, and rejects \DetRandomFifty\% of them at 50 tasks and
-\DetRandomTwoHundred\% at 200. Second, a point estimate is not a safe
-substitute: near the margin it accepts harmful changes and rejects changes
-inside the margin, and both errors remain common even at 400 tasks. Third, ranking tasks by sensitivity raises the rejection rate by
-inflating the measured effect; its intervals lose calibration, and once each
-model group counts once, its advantage over random sampling disappears.
-
-The design that worked best in our grid is the simplest one to justify: sample at
-random, gate on a paired interval with a finite-population correction, and stop
-sequentially at a Bonferroni-corrected threshold. It rejected
-\SeqBonfRandomDet\% of harmful changes and accepted \SeqBonfRandomFAOne\%. Its
-saving over a fixed audit with the same detection was \MatchExactSavePct\% on
-average but \MatchExactSaveHarmPct\% on harmful changes, so it pays off by
-clearing harmless changes early, not by catching harmful ones sooner. Three
-extensions would test these results where they matter most: a corpus of small
-edits to a single harness with repeated runs, a prospective test of coarser look
-schedules, and sequential procedures built on confidence sequences for sampling
-without replacement. The corpus builder, replay, and analysis regenerate every
-number in this paper without model access.
+The distinction between computing a rule's error exactly and controlling it
+matters. An approximate rule with low average error failed on a suite with
+only ten losses. Calibrating against both boundary net counts instead
+limits errors for every fixed suite under the specified random design.
+The next test is prospective: repeated executions of small edits to the same
+harness, with the margin and stopping schedule set before observing outcomes.

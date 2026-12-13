@@ -1,17 +1,17 @@
-\begin{tabular}{lrrrrr}
+\begin{tabular}{lrrrrrr}
 \toprule
- & \multicolumn{3}{c}{Harmful} & \multicolumn{2}{c}{Useful} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-6}
-Policy & Rej. & Acc. & Hold & Acc. & Hold \\
+ & \multicolumn{3}{c}{Harmful} & \multicolumn{3}{c}{Useful} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Policy & Rej. & Acc. & Hold & Rej. & Acc. & Hold \\
 \midrule
-Random & 19 & 1 & 80 & 51 & 49 \\
-Stratified random & 19 & 1 & 81 & 51 & 49 \\
-Cost-weighted & 23 & 1 & 76 & 57 & 43 \\
-Sensitivity-ranked & 30 & 0 & 70 & 55 & 45 \\
-DeltaSelect-style & 27 & 0 & 73 & 65 & 35 \\
-Stratified + sensitive & 28 & 0 & 72 & 63 & 37 \\
-Cheapest first & 5 & 5 & 91 & 28 & 72 \\
-Priciest first & 14 & 5 & 82 & 21 & 79 \\
-Hardest first & 0 & 0 & 100 & 1 & 99 \\
+Random & 19 & 1 & 80 & 0 & 51 & 49 \\
+Stratified random & 19 & 1 & 81 & 0 & 51 & 49 \\
+Cost-weighted & 24 & 1 & 75 & 0 & 57 & 43 \\
+Sensitivity-ranked & 30 & 0 & 70 & 0 & 55 & 45 \\
+DeltaSelect-style & 27 & 0 & 73 & 0 & 65 & 35 \\
+Stratified + sensitive & 28 & 0 & 72 & 0 & 63 & 37 \\
+Cheapest first & 9 & 5 & 86 & 4 & 38 & 58 \\
+Priciest first & 18 & 5 & 77 & 0 & 22 & 78 \\
+Hardest first & 0 & 0 & 100 & 0 & 1 & 99 \\
 \bottomrule
 \end{tabular}

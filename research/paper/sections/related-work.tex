@@ -46,9 +46,11 @@ from one another, so single-run outcomes such as those we replay carry noise
 that a replay cannot see. \citet{arviv2026stop} stop model evaluation
 once a minimum detectable effect is reached, and \citet{waudbysmith2020cs}
 construct confidence sequences for sampling without replacement that stay valid
-under continuous monitoring. Our sequential audit is simpler: a
-Bonferroni-corrected fixed-time interval at a fixed schedule of looks, valid by a
-union bound when the fixed-time interval is calibrated.
+under continuous monitoring. Risk-limiting election audits likewise test
+thresholds on finite lists of bounded values \citep{stark2020shangrla}.
+We compare normal thresholds with a
+scheduled test that exploits the three possible paired outcomes. It controls
+the two wrong decisions directly, without constructing a confidence sequence.
 
 \paragraph{Benchmarks and practice.} SWE-bench \citep{jimenez2024swebench}
 follows the reproducible-repair tradition of Defects4J \citep{just2014defects4j}
@@ -59,7 +61,7 @@ with its own regression surface is standard in production ML
 \citep{sculley2015hidden} and continuous delivery
 \citep{forsgren2018accelerate,beyer2016sre}.
 
-\paragraph{Statistics.} We use the Agresti--Min adjusted Wald interval for
+\paragraph{Statistics.} We adapt the Agresti--Min standard error for
 paired proportions \citep{agresti2005matched} with a finite-population
 correction, exact probabilities for random sampling without replacement,
 sign-flip randomisation tests at the level of model groups with Holm correction

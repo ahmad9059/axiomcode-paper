@@ -5,29 +5,33 @@
 Policy & Rej. & Acc. & all & harm. & all & harm. \\
 \midrule
 \multicolumn{7}{l}{\emph{Every 5 tasks, nominal ($z=1.96$)}} \\
-Random & 73 & 7.9 & 102 & 173 & 55 & 93 \\
-Stratified random & 76 & 7.7 & 101 & 168 & 54 & 90 \\
-Cost-weighted & 77 & 6.1 & 91 & 152 & 45 & 76 \\
-Sensitivity-ranked & 84 & 4.5 & 85 & 123 & 49 & 69 \\
-DeltaSelect-style & 82 & 9.1 & 69 & 104 & 40 & 60 \\
+Random & 73 & 7.9 & 102 & 173 & 48 & 81 \\
+Stratified random & 76 & 7.7 & 101 & 168 & 47 & 78 \\
+Cost-weighted & 76 & 7.3 & 91 & 148 & 39 & 64 \\
+Sensitivity-ranked & 84 & 4.5 & 85 & 123 & 42 & 59 \\
+DeltaSelect-style & 82 & 9.1 & 69 & 104 & 35 & 53 \\
 \multicolumn{7}{l}{\emph{Every 5 tasks, Bonferroni over 80 looks ($z=3.42$)}} \\
-Random & 57 & 0.2 & 199 & 295 & 107 & 158 \\
-Stratified random & 57 & 0.5 & 200 & 296 & 107 & 159 \\
-Cost-weighted & 58 & 0.0 & 184 & 273 & 92 & 138 \\
-Sensitivity-ranked & 59 & 0.0 & 185 & 261 & 103 & 142 \\
-DeltaSelect-style & 68 & 0.0 & 165 & 230 & 92 & 128 \\
+Random & 57 & 0.2 & 199 & 295 & 93 & 137 \\
+Stratified random & 57 & 0.5 & 200 & 296 & 93 & 138 \\
+Cost-weighted & 57 & 0.0 & 185 & 274 & 80 & 120 \\
+Sensitivity-ranked & 59 & 0.0 & 185 & 261 & 89 & 123 \\
+DeltaSelect-style & 68 & 0.0 & 165 & 230 & 81 & 112 \\
 \multicolumn{7}{l}{\emph{Every 50 tasks, Bonferroni over 8 looks ($z=2.73$), post hoc}} \\
-Random & 61 & 0.5 & 192 & 283 & 103 & 152 \\
-Stratified random & 63 & 1.1 & 190 & 282 & 102 & 152 \\
-Cost-weighted & 64 & 0.0 & 181 & 267 & 90 & 135 \\
-Sensitivity-ranked & 59 & 0.0 & 184 & 258 & 103 & 140 \\
-DeltaSelect-style & 73 & 0.0 & 164 & 220 & 92 & 124 \\
+Random & 61 & 0.5 & 192 & 283 & 89 & 132 \\
+Stratified random & 63 & 1.1 & 190 & 282 & 89 & 132 \\
+Cost-weighted & 64 & 0.0 & 181 & 265 & 78 & 116 \\
+Sensitivity-ranked & 59 & 0.0 & 184 & 258 & 88 & 122 \\
+DeltaSelect-style & 73 & 0.0 & 164 & 220 & 81 & 109 \\
+\multicolumn{7}{l}{\emph{Boundary gate, uniform random, post hoc}} \\
+Fixed 200 & 43 & 0.45 & 200 & 200 & 93 & 93 \\
+Fixed 400 & 65 & 0.34 & 400 & 400 & 186 & 186 \\
+Every 50 tasks & 61 & 0.27 & 201 & 292 & 94 & 136 \\
 \midrule
 \multicolumn{7}{l}{\emph{Smallest fixed budget reaching the 80-look detection}} \\
-Random (305) & 57 & 0.5 & 305 & 305 & 164 & 164 \\
-Stratified random (300) & 58 & 0.2 & 300 & 300 & 161 & 161 \\
-Cost-weighted (300) & 58 & 0.0 & 300 & 300 & 149 & 149 \\
-Sensitivity-ranked (300) & 59 & 0.0 & 300 & 300 & 166 & 166 \\
-DeltaSelect-style (200) & 68 & 4.5 & 200 & 200 & 115 & 115 \\
+Random (305) & 57 & 0.5 & 305 & 305 & 142 & 142 \\
+Stratified random (300) & 58 & 0.2 & 300 & 300 & 140 & 140 \\
+Cost-weighted (300) & 58 & 0.0 & 300 & 300 & 129 & 129 \\
+Sensitivity-ranked (300) & 59 & 0.0 & 300 & 300 & 144 & 144 \\
+DeltaSelect-style (200) & 68 & 4.5 & 200 & 200 & 101 & 101 \\
 \bottomrule
 \end{tabular}

@@ -1,13 +1,13 @@
 # How Cheap Can a Harness Audit Be?
 
-> Budget-Constrained Detection of Harmful Coding-Agent Harness Changes
+> A Finite-Suite Replay of Coding-Agent Regression Decisions
 > Ahmad Hassan and Javeria Jabeen, MNS University of Agriculture, Multan,
 > Pakistan.
 
-Tags: `v1.1-artifact` is the current, corrected study. `v1.0-artifact` is the
-earlier version reviewed externally; it is kept unchanged as a record. What
-changed between them is listed in Appendix A.2 of the paper and in
-`research/docs/audit-response-2.md` and `audit-response-3.md`.
+`v1.2-artifact` adds finite-suite boundary calibration, temporal checks,
+independent prices and a joint permutation analysis. `v1.0-artifact` and
+`v1.1-artifact` preserve earlier analyses. See `research/notes/pre-registration.md`
+for the amendment history.
 
 This repository contains the manuscript, the replay corpus builder, and the
 simulation that produces every number in the paper. The pipeline needs no model
@@ -23,6 +23,7 @@ make open       # build, then open
 make watch      # rebuild on save
 make release    # clean rebuild
 make anon       # double-blind version -> build/main-anon.pdf
+make review     # also produce build/anonymous-artifact.tar.gz (GNU tar)
 make clean      # remove auxiliaries, keep the PDF
 make distclean  # remove build/
 make lint       # unresolved refs, TODOs, overfull boxes
@@ -47,7 +48,7 @@ To rebuild the corpus from the raw sources at the exact revisions used:
 
 ```bash
 make fetch    # archive at commit 40f164d, task lists at pinned revisions, SHA-256 checked
-make corpus   # identical corpus to the committed one
+make corpus PY=.venv/bin/python
 ```
 
 Everything is deterministic: seeds are derived from comparison, policy, and
@@ -75,7 +76,7 @@ research/
     bibliography/references.bib
   study/
     src/harness_audit/        corpus, policies, gates, runner, analysis
-    scripts/                  fetch_raw.sh and pipeline stages 00..06
+    scripts/                  fetch_raw.sh and pipeline stages 00..07
     tests/                    unit tests, including the audit regressions
     requirements.lock         exact package versions
     Dockerfile

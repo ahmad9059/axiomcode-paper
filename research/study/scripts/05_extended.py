@@ -23,8 +23,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from harness_audit.analysis import exact_random, label_frame  # noqa: E402
-from harness_audit.decision import decide_arrays  # noqa: E402
-from harness_audit.policies import compute_features  # noqa: E402
+from harness_audit.decision import decide_arrays, half_width, z_for  # noqa: E402
+from harness_audit.policies import POLICIES as selectors, compute_features  # noqa: E402
+from harness_audit.runner import development_pairs, _stable_seed  # noqa: E402
 
 DATA = ROOT.parent / "data"
 RES = DATA / "results"
@@ -150,6 +151,79 @@ def verdicts(facts: dict) -> list[dict]:
     ]
 
 
+def stress_checks(pairs, outcomes, tasks, pp):
+    """Post hoc checks of timing, model overlap and comparison composition."""
+    base = pp[(pp.rule == "ci") & (pp.budget_unit == "tasks") & (pp.budget == 50)]
+    biggest = pairs.model.value_counts().index[0]
+    random = base[base.policy == "random"]
+    checks = {}
+    for name, subset in (
+        ("outside_largest", pairs[pairs.model != biggest]),
+        ("strictly_beyond", pairs[pairs.net < -10]),
+        ("at_margin", pairs[pairs.net == -10]),
+        ("different_dates", pairs[pairs.base_id.str[:8] != pairs.cand_id.str[:8]]),
+    ):
+        h = base[(base.label == "harmful") & base.pair_id.isin(subset.pair_id)]
+        checks[name] = {"n": int(h.pair_id.nunique()),
+                        "detection": h.groupby("policy", observed=True).reject.mean().to_dict()}
+
+    rows = []
+    for r in pairs.itertuples():
+        dev = development_pairs(pairs, r.base_id, r.cand_id)
+        diff = (outcomes[r.cand_id] - outcomes[r.base_id]).to_numpy()
+        for mode, train in (
+            ("earlier", dev[dev.cand_id.str[:8] < r.cand_id[:8]]),
+            ("outside_model", dev[dev.model != r.model]),
+        ):
+            if train.empty:
+                continue
+            features = compute_features(outcomes, train, tasks)
+            for policy in ("informative", "delta_corr"):
+                samples = []
+                for rep in range(100):
+                    rng = np.random.default_rng(_stable_seed(r.pair_id, policy, rep))
+                    samples.append(diff[selectors[policy].order(features, rng)[:50]])
+                x = np.asarray(samples)
+                g, l = (x == 1).sum(axis=1), (x == -1).sum(axis=1)
+                hw = half_width(g, l, 50, len(tasks), z_for())
+                dec = decide_arrays(g-l, np.full(len(g), 50), hw, 0.02, "ci")
+                rows.append(dict(pair_id=r.pair_id, mode=mode, policy=policy,
+                                 train=len(train), harmful=r.harmful,
+                                 reject=float((dec == "reject").mean()),
+                                 coverage=float((np.abs((g-l)/50-r.delta_true) <= hw).mean())))
+    detail = pd.DataFrame(rows)
+    detail.to_csv(RES / "transfer_replay.csv", index=False)
+    for mode, sub in detail.groupby("mode"):
+        harmful = sub[sub.harmful]
+        matched = random[random.pair_id.isin(harmful.pair_id)]
+        checks[mode] = dict(n=int(sub.pair_id.nunique()), harmful=int(len(matched)),
+                            random=float(matched.reject.mean()),
+                            detection=harmful.groupby("policy").reject.mean().to_dict(),
+                            coverage=sub.groupby("policy").coverage.mean().to_dict())
+    return checks
+
+
+def power_check(facts):
+    """Hold net loss fixed while varying discordance on feasible populations."""
+    rows = []
+    for r in facts["power"]:
+        if r["decline"] not in (0.03, 0.05, 0.10, 0.15):
+            continue
+        net_loss = round(500 * r["decline"])
+        k = round(r["median_tasks"])
+        # Keep parity with net loss; the centre is approximately 20% flips.
+        cases = pd.DataFrame([
+            dict(pair_id=name, n_gain=g, n_loss=g + net_loss, n_tasks=500, net=-net_loss)
+            for name, g in (("one_way", 0), ("typical", (100-net_loss)//2),
+                            ("high", (200-net_loss)//2))
+        ])
+        result = exact_random(cases, [k])
+        for cell in result[result.rule == "ci"].merge(cases, on="pair_id").itertuples():
+            rows.append(dict(decline=r["decline"], tasks=k, scenario=cell.pair_id,
+                             gains=cell.n_gain, losses=cell.n_loss, detection=cell.reject))
+    return rows
+
+
 def main() -> int:
     pairs = pd.read_csv(DATA / "corpus/pairs.csv")
     tasks = pd.read_csv(DATA / "corpus/tasks.csv")
@@ -167,6 +241,8 @@ def main() -> int:
     random_draws = trans[trans.draw >= 0]
 
     extended = {
+        "power_check": power_check(facts),
+        "stress": stress_checks(pairs, outcomes, tasks, pp),
         "margin_sweep": sweep.round(6).to_dict(orient="records"),
         "per_model": models.round(6).to_dict(orient="records"),
         "transfer_mean": float(random_draws.rho.mean()),

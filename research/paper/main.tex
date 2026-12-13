@@ -1,10 +1,10 @@
 %% ============================================================================
 %%  How Cheap Can a Harness Audit Be?
-%%  Budget-Constrained Detection of Harmful Coding-Agent Harness Changes
+%%  A Finite-Suite Replay of Coding-Agent Regression Decisions
 %%
 %%  Main manuscript (ACM sigconf format)
 %%
-%%  Build:  make            -> research/build/main.pdf
+%%  Build:  make            -> build/main.pdf
 %% ============================================================================
 
 %% Configure hyperref *before* the class loads it (acmart loads hyperref).
@@ -13,13 +13,14 @@
   linkcolor=black,
   citecolor=blue!55!black,
   urlcolor=blue!55!black,
-  pdftitle={How Cheap Can a Harness Audit Be? Budget-Constrained Detection of Harmful Coding-Agent Harness Changes},
+  pdftitle={How Cheap Can a Harness Audit Be? A Finite-Suite Replay of Coding-Agent Regression Decisions},
   pdfkeywords={software engineering, LLM agents, harness engineering, evaluation, regression testing, continuous integration},
 }{hyperref}
 
 %% `make anon` sets \AnonBuild to 1: authors are hidden by acmart, line
 %% numbers are added for review, and the artifact URL is withheld.
 \providecommand{\AnonBuild}{0}
+\PassOptionsToClass{balance=false}{acmart}
 \ifnum\AnonBuild=1
   \documentclass[sigconf,nonacm,anonymous,review]{acmart}
 \else
@@ -40,7 +41,7 @@
 %%  Metadata
 %% ---------------------------------------------------------------------------
 \title{How Cheap Can a Harness Audit Be?}
-\subtitle{Budget-Constrained Detection of Harmful Coding-Agent Harness Changes}
+\subtitle{A Finite-Suite Replay of Coding-Agent Regression Decisions}
 
 \author{Ahmad Hassan}
 \affiliation{%

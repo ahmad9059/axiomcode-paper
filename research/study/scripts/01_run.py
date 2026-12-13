@@ -76,7 +76,7 @@ def main() -> int:
         "sequential_batch": config.seq_batch,
         "sequential_cap": config.seq_cap,
         "policies": list(config.policies),
-        "seed": config.seed,
+        "seed_scheme": "crc32(repr((pair_id, policy_name, rep)))",
         "versions": versions(),
     }
     (out / "run_meta.json").write_text(json.dumps(meta, indent=2))

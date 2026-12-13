@@ -25,9 +25,14 @@ FILE="data/test-00000-of-00001.parquet"
 
 # --- archive -----------------------------------------------------------------
 if [[ ! -d "$RAW/swe-bench-experiments/.git" ]]; then
-  git clone --filter=blob:none "$ARCHIVE_URL" "$RAW/swe-bench-experiments"
+  git clone --no-checkout --depth=1 --filter=blob:none "$ARCHIVE_URL" "$RAW/swe-bench-experiments"
+  git -C "$RAW/swe-bench-experiments" sparse-checkout set --no-cone \
+    '/evaluation/*/*/metadata.yaml' '/evaluation/*/*/results/results.json' \
+    '/evaluation/*/*/per_instance_details.json' '/evaluation/*/*/README.md'
 fi
-git -C "$RAW/swe-bench-experiments" fetch --quiet origin "$ARCHIVE_COMMIT" || true
+if ! git -C "$RAW/swe-bench-experiments" cat-file -e "$ARCHIVE_COMMIT^{commit}"; then
+  git -C "$RAW/swe-bench-experiments" fetch --depth=1 --filter=blob:none origin "$ARCHIVE_COMMIT"
+fi
 git -C "$RAW/swe-bench-experiments" checkout --quiet "$ARCHIVE_COMMIT"
 echo "archive at $(git -C "$RAW/swe-bench-experiments" rev-parse HEAD)"
 

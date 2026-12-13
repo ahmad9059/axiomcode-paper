@@ -8,6 +8,8 @@ silently return.
 from __future__ import annotations
 
 from fractions import Fraction
+from math import comb
+import json
 from pathlib import Path
 
 import numpy as np
@@ -20,8 +22,10 @@ from harness_audit.analysis import (
     exact_random_sequential,
     holm,
     label_frame,
+    masking_null,
     sign_flip_p,
 )
+from harness_audit.boundary import critical_values, score
 from harness_audit.corpus import SystemRecord, build_pairs, outcome_frame
 from harness_audit.decision import (
     decide_arrays,
@@ -217,8 +221,7 @@ def test_sign_flip_exact_extremes():
 
 def test_holm_is_monotone_and_bounded():
     adjusted = holm([0.01, 0.04, 0.03, 0.5])
-    assert adjusted == sorted(adjusted) or max(adjusted) <= 1.0
-    assert adjusted[0] == pytest.approx(0.04)
+    assert adjusted == pytest.approx([0.04, 0.09, 0.09, 0.5])
 
 
 # --- exact random sampling ----------------------------------------------------
@@ -240,7 +243,7 @@ def _toy_suite(n: int = 60, gains: int = 9, losses: int = 15):
 def test_exact_sequential_with_one_look_equals_fixed_budget():
     outcomes, pairs = _toy_suite()
     for k in (10, 25, 40):
-        seq = exact_random_sequential(outcomes, pairs, np.ones(60), [k], 1.96).iloc[0]
+        seq = exact_random_sequential(outcomes, pairs, np.ones(60), [k], z_for()).iloc[0]
         fixed = exact_random(pairs, [k]).query("rule == 'ci'").iloc[0]
         for verdict in ("reject", "accept", "hold"):
             assert seq[verdict] == pytest.approx(fixed[verdict], abs=1e-12)
@@ -270,3 +273,91 @@ def test_exact_sequential_matches_simulation():
     assert np.mean(np.array(verdicts) == "reject") == pytest.approx(exact.reject, abs=0.02)
     assert np.mean(tasks) == pytest.approx(exact.n_tasks, rel=0.02)
     assert np.mean(spent) == pytest.approx(exact.cost_usd, rel=0.02)
+
+
+def test_boundary_gate_all_small_populations_and_subset_weights():
+    # Independent enumeration: all ternary populations of size 24, including
+    # every possible nuisance count and both sides of the composite null.
+    N = 24
+    limits = critical_values(N, [8, 16, 20])
+    for k, (lo, hi) in limits.items():
+        decisions = set()
+        for G in range(N + 1):
+            for L in range(N - G + 1):
+                wrong = 0
+                for g in range(min(k, G) + 1):
+                    for l in range(min(k - g, L) + 1):
+                        w = comb(G, g)*comb(L, l)*comb(N-G-L, k-g-l)
+                        if not w:
+                            continue
+                        rank = score(g, l, k)
+                        decisions.add(int(rank > hi) - int(rank < lo))
+                        if (rank > hi if is_harmful(G-L, N, 0.02) else rank < lo):
+                            wrong += w
+                assert wrong * 40 * len(limits) <= comb(N, k)
+        assert decisions == {-1, 0, 1}
+
+
+def test_score_monotone_at_every_verified_look():
+    for k in range(50, 401, 50):
+        for g in range(k):
+            l = np.arange(k-g)
+            assert (score(g, l+1, k) <= score(g, l, k)).all()
+            assert (score(g, l, k) <= score(g+1, l, k)).all()
+
+
+def test_sparse_boundary_exposes_wald_failure():
+    y, pairs = _toy_suite(500, 0, 10)
+    looks = list(range(50, 401, 50))
+    wald = exact_random_sequential(y, pairs, np.ones(500), looks, z_for(looks=8))
+    assert wald.accept.iloc[0] > 0.05
+    limits = critical_values(500, looks)
+    valid = exact_random_sequential(y, pairs, np.ones(500), looks, None, cutoffs=limits)
+    assert valid.accept.iloc[0] <= 0.025
+    assert valid.iloc[0][["hold", "reject", "accept"]].sum() == pytest.approx(1)
+    assert valid.completion_cost.iloc[0] == pytest.approx(
+        valid.cost_usd.iloc[0] + 200 * valid.hold.iloc[0])
+    # Independently sum both tails at all 3,936 look/composition combinations.
+    # This uses the full probability surface rather than the cutoff search.
+    from scipy.special import gammaln
+    logfac = gammaln(np.arange(501) + 1)
+    for k, (lo, hi) in limits.items():
+        g = np.arange(k+1)[:, None]
+        l = np.arange(k+1)[None, :]
+        rank = score(g, l, k)
+        for net, wrong in ((-10, rank > hi), (-9, rank < lo)):
+            a, b = np.where(wrong & (g+l <= k))
+            c = k-a-b
+            for G in range((500+net)//2+1):
+                L = G-net
+                O = 500-G-L
+                ok = (a <= G) & (b <= L) & (c <= O)
+                logp = logfac[k]+logfac[500-k]-logfac[500]
+                for count, sampled in ((G, a[ok]), (L, b[ok]), (O, c[ok])):
+                    logp = logp + logfac[count]-logfac[sampled]-logfac[count-sampled]
+                assert np.exp(logp).sum() <= 0.025/8 + 1e-12
+
+
+def test_joint_shuffle_keeps_duplicate_comparisons_together():
+    y, pairs = _toy_suite(20, 2, 2)
+    tasks = pd.DataFrame({"instance_id": y.index, "repo": [0]*10 + [1]*10})
+    one = masking_null(y, pairs, tasks, draws=100)
+    two = masking_null(y, pd.concat([pairs, pairs]), tasks, draws=100)
+    assert two["null_mean"] == pytest.approx(2 * one["null_mean"])
+    assert two["p"] == one["p"]
+
+
+@pytest.mark.parametrize("folder", ["corpus", "corpus_lite"])
+def test_archived_tallies_and_price_isolation(folder):
+    path = CORPUS.parent / folder
+    y = pd.read_parquet(path / "outcomes.parquet")
+    tasks = pd.read_csv(path / "tasks.csv")
+    assert y.index.is_unique and sorted(tasks.instance_id) == list(y.index)
+    assert np.isfinite(tasks.cost_median_usd).all() and (tasks.cost_median_usd > 0).all()
+    donors = set(json.loads((CORPUS / "provenance.json").read_text())["price_donors"])
+    pairs = pd.read_csv(path / "pairs.csv")
+    assert donors and donors.isdisjoint(set(pairs.base_id) | set(pairs.cand_id))
+    for p in pairs.itertuples():
+        d = y[p.cand_id] - y[p.base_id]
+        assert ((d == 1).sum(), (d == -1).sum(), d.sum()) == (p.n_gain, p.n_loss, p.net)
+        assert p.harmful == (50 * int(d.sum()) <= -len(y))

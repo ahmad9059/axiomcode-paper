@@ -1,0 +1,69 @@
+"""Cross-check the published evidence against both stored replay grids."""
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+
+DATA = Path(__file__).resolve().parents[2] / "data"
+RES = DATA / "results"
+
+
+def validate_grid(split, folder, meta):
+    pairs = pd.read_csv(DATA / folder / "pairs.csv")
+    tasks = pd.read_csv(DATA / folder / "tasks.csv")
+    runs = pd.read_parquet(RES / f"runs_{split}.parquet")
+    seq = pd.read_parquet(RES / f"seq_{split}.parquet")
+    count = len(pairs) * len(meta["policies"]) * meta["reps"]
+    budgets = [k for k in meta["budgets"] if k <= len(tasks)]
+    assert len(runs) == 2 * count * (len(budgets) + len(meta["usd_budgets"]))
+    assert len(seq) == 3 * count
+    keys = ["pair_id", "policy", "rep"]
+    assert not runs.duplicated(keys + ["rule", "budget_unit", "budget"]).any()
+    assert not seq.duplicated(keys + ["threshold"]).any()
+    dollars = runs[runs.budget_unit == "usd"]
+    assert (dollars.cost_usd <= dollars.budget + 1e-10).all()
+    fixed = runs[runs.budget_unit == "tasks"]
+    assert (fixed.n_tasks == fixed.budget).all()
+    full = runs[runs.n_tasks == len(tasks)]
+    assert len(full) >= 2 * count
+    assert full.covers.all() and (full.gain - full.loss == full.net).all()
+    assert (full.decision == np.where(full.net*50 <= -len(tasks), "reject", "accept")).all()
+    assert np.allclose(full.cost_usd, 2 * tasks.cost_median_usd.sum())
+    cap = min(meta["sequential_cap"], int(0.8 * len(tasks)))
+    step = np.where(seq.threshold == "bonferroni50", 50, meta["sequential_batch"])
+    assert (seq.n_tasks % step == 0).all()
+    assert (seq.stopped_early == (seq.n_tasks < cap // step * step)).all()
+    assert not ((seq.decision == "inconclusive") & seq.stopped_early).any()
+    print(f"{split}: {len(runs):,} fixed, {len(seq):,} sequential, "
+          f"{len(full):,} census checks passed")
+
+
+def main():
+    if not __debug__:
+        raise RuntimeError("validation requires assertions enabled")
+    facts = json.loads((RES / "facts.json").read_text())
+    for split, folder in (("verified", "corpus"), ("lite", "corpus_lite")):
+        validate_grid(split, folder, facts["run_meta"])
+    pairs = pd.read_csv(DATA / "corpus/pairs.csv")
+    seq = pd.read_csv(RES / "exact_sequential.csv")
+    assert not seq.duplicated(["pair_id", "threshold"]).any()
+    assert len(seq) == 6 * len(pairs)
+    assert np.allclose(seq.reject + seq.accept + seq.hold, 1, atol=1e-10, rtol=0)
+    bound = seq[seq.threshold == "boundary"].merge(pairs, on="pair_id")
+    harm = bound[bound.net <= -10]
+    assert len(harm) == facts["corpus"]["n_harmful"]
+    assert harm.accept.max() <= 0.025 and bound[bound.net > -10].reject.max() <= 0.025
+    assert np.isclose(1-harm.accept.mean(), facts["completion"]["detect"])
+    assert np.isclose(bound.completion_cost.mean(), facts["completion"]["cost"])
+    assert (seq.completion_cost >= seq.cost_usd - 1e-9).all()
+    assert (seq.completion_cost <= facts["corpus"]["full_suite_cost_usd"] + 1e-9).all()
+    print(f"boundary: {100*harm.reject.mean():.2f}% detect, {100*harm.accept.mean():.2f}% "
+          f"false acceptance, {bound.n_tasks_x.mean():.2f} tasks; "
+          f"with completion: {100*(1-harm.accept.mean()):.2f}% detect, "
+          f"${bound.completion_cost.mean():.2f} mean cost")
+
+
+if __name__ == "__main__":
+    main()

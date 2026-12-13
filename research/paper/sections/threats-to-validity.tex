@@ -12,15 +12,14 @@ expectation, and the reverse. Second, the finite-population correction treats
 the recorded outcomes as fixed, which is right for the replay but not for a live
 audit, where outcomes are random and the target is expected performance. A
 census does not remove run-to-run noise, so a corrected interval would be too
-narrow there. A live audit should drop the correction, which makes the interval
-appropriate for that target but lowers detection near the census
-(\cref{sec:robust}). Run noise could also change the ranking of policies.
+narrow there. Dropping the correction does not identify execution variance.
+A live study would need replicated runs and a model for dependence between
+them. Run noise could also change the ranking of policies.
 
 \paragraph{Historical comparisons.} The comparisons are different scaffolds,
 often from different teams, not successive commits to one harness, and a shared
 model string does not guarantee identical reasoning settings, attempt limits, or
-execution budgets. Their effects are larger than a typical prompt or truncation
-edit. The decline bands in \cref{tab:strata} and the projection in
+execution budgets. The decline bands in \cref{tab:strata} and the projection in
 \cref{fig:power} show how results depend on effect size; a corpus of genuine
 small edits to one harness would be needed to measure that regime directly.
 
@@ -29,18 +28,21 @@ unresolved. The resolve-rate window does not detect partial evaluation: a
 submission that ran 100 tasks and solved 80 would pass it. Completeness cannot
 be verified from the archive for most systems.
 
-\paragraph{Calibration and selection.} The interval is calibrated under random
-sampling, which \cref{fig:coverage} confirms on this corpus. Ranked orderings
-are not probability samples, so their intervals and their sequential stopping
-are heuristics whose error rates we measure but cannot guarantee. Estimating the
-suite effect from a sensitivity-weighted sample would need known inclusion
-probabilities and weighting, which we leave for future work.
+\paragraph{Calibration and selection.} Mean coverage can mask errors on
+individual suites. The boundary guarantee requires uniform sampling and
+the specified looks. It does not extend to ranked subsets or to random
+prefixes stopped by cost. A ranked prefix can exclude tasks with certainty.
+Design-based estimation would require positive, known inclusion probabilities
+and suitable weighting.
 
 \paragraph{Dependence.} The \NumPairs{} comparisons share systems and fall into
 \NumGroupsAll{} model groups; the harmful ones fall into \NumGroupsHarmful, and
 the other groups enter only the correct-verdict contrasts. One group contributes
 \NumLargestGroupPairs{} comparisons. Group-level tests treat groups as
-independent and exchangeable under the null. With \NumGroupsHarmful{} groups,
+independent with sign-symmetric differences under the null. Shared tasks,
+related models under different aliases and overlapping development pools
+may violate these assumptions. The tests enumerate signs exactly but the
+inference is exploratory. With \NumGroupsHarmful{} groups,
 the smallest attainable two-sided $p$ for a detection contrast is $2/2^{8}$,
 which no Holm-adjusted test across \NumContrasts{} contrasts can bring below
 0.05. Even the correct-verdict contrasts, over \NumGroupsAll{} groups, have

@@ -18,7 +18,7 @@ LATEXMK := latexmk
 LATEXMKFLAGS := -pdf -cd -outdir=../../$(OUTDIR) -interaction=nonstopmode -file-line-error
 
 .PHONY: all build clean distclean watch bibcheck lint release open anon help \
-        fetch corpus study test docker-study
+        fetch corpus study test docker-study review
 
 PY     ?= python3
 STUDY  := research/study
@@ -37,6 +37,17 @@ anon:
 	@mkdir -p $(OUTDIR)
 	$(LATEXMK) $(LATEXMKFLAGS) -jobname=main-anon -usepretex='\def\AnonBuild{1}' $(MAIN)
 	@echo "==> PDF: $(OUTDIR)/main-anon.pdf"
+
+# Whitelist only reproduction inputs and evidence. No Git, author metadata,
+# raw checkouts, manuscript source, local caches, or private review history.
+review: anon
+	tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
+	  --exclude=__pycache__ --exclude=.pytest_cache \
+	  -czf $(OUTDIR)/anonymous-artifact.tar.gz Makefile research/README.md \
+	  research/docs/methodology.md research/notes/pre-registration.md \
+	  research/study research/data/corpus research/data/corpus_lite \
+	  research/data/results research/paper/{figures,tables,preamble/numbers.tex}
+	@sha256sum $(OUTDIR)/anonymous-artifact.tar.gz
 
 build:
 	@mkdir -p $(OUTDIR)
@@ -84,6 +95,7 @@ study:
 	$(PY) $(STUDY)/scripts/03_figures.py
 	$(PY) $(STUDY)/scripts/06_extended_tables.py
 	$(PY) $(STUDY)/scripts/04_numbers.py
+	$(PY) $(STUDY)/scripts/07_validate.py
 	@echo "==> tables and numbers regenerated"
 
 test:

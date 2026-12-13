@@ -1,8 +1,8 @@
 \section{Corpus}
 \label{sec:corpus}
 
-\paragraph{Source.} The SWE-bench project archives every leaderboard submission
-with its model, scaffold, and the instances it resolved. We use the Verified split
+\paragraph{Source.} The SWE-bench experiments archive records submissions and
+resolved tasks, with varying metadata. We use the Verified split
 \citep{jimenez2024swebench}: \NumTasks{} tasks in \NumRepos{} repositories, with
 Django holding \LargestRepoSharePct\% of them. The archive is pinned at commit
 \texttt{\ArchiveCommit}, and the official task list is checked against a
@@ -16,7 +16,8 @@ model identifier and cannot be paired. The remaining \NumNamed{} systems carry
 \NumModelStrings{} distinct model strings, many of them combinations of several
 models; \NumSingletons{} strings have a single system. The \NumPairableGroups{}
 strings with at least two systems cover \NumPairableSystems{} systems, and every
-pair within a string, ordered by submission date, is one comparison. The largest
+pair within a string, ordered by directory date, is one comparison. We break \SameDay{} same-day
+ties by system ID. The largest
 group has \NumLargestGroup{} systems and contributes \NumLargestGroupPairs{} of
 the \NumPairs{} comparisons.
 
@@ -57,7 +58,9 @@ decline by exactly the margin. By size of decline there are \NumBandJust{}
 between 2 and 5\,pp, \NumBandClearly{} between 5 and 10\,pp, and
 \NumBandLarge{} of 10\,pp or more; another \NumBandInside{} comparisons decline
 by less than the margin. \NumHarmfulStrict{} harmful comparisons also have a
-bootstrap interval that excludes zero; \cref{sec:robust} repeats the main result
+95\% percentile interval below zero in 2,000 paired task bootstrap resamples;
+this selects comparisons stable to task resampling, not necessarily to reruns.
+\Cref{sec:robust} repeats the main result
 on that subset. The harmful comparisons fall in \NumGroupsHarmful{} of the
 \NumPairableGroups{} model groups.
 
@@ -67,8 +70,10 @@ two systems of a comparison, while the median absolute suite effect is
 opposing flows of task-level change, which is why sample size dominates the
 results.
 
-\paragraph{Cost.} \NumSystemsWithCost{} archived runs, all from one scaffold
-family, record the cost of every task. The median task costs \$\TaskCostMedian,
+\paragraph{Cost.} Of \PriceReporters{} complete price records from one scaffold
+family, we use only the \NumSystemsWithCost{} systems outside the paired pool.
+Each task's reference price is its median across these runs.
+The median task costs \$\TaskCostMedian,
 the mean \$\TaskCostMean, and the most expensive \$\TaskCostMax. A full audit of
 one comparison costs about \$\FullSuiteCost{} at these prices. We use them as a
 common reference-price scenario, not as the cost each historical comparison
@@ -77,11 +82,10 @@ sensitivity to change have Spearman $\rho=\CostSensitivityRho$, and the hundred
 cheapest tasks change outcome in \CheapSensitivityPct\% of comparisons against
 \PriceySensitivityPct\% for the hundred most expensive.
 
-\paragraph{Limits.} The archive lists resolved and no-generation instances only.
-We treat every other task of the split as evaluated and unresolved, which is how
-leaderboard submissions are produced but cannot be verified from the archive; a
-partially evaluated submission would look like a large regression. The
-comparisons are different scaffolds, often from different teams, rather than
-successive commits to one harness, and a shared model string does not guarantee
-identical reasoning settings or budgets. We therefore describe the corpus as
-historical same-model comparisons used to simulate audit decisions.
+\paragraph{Limits.} Where only resolution lists are available, we score unlisted
+tasks as unresolved. Missing evaluations could therefore mimic a regression.
+Only \SameAgent{} pairs share an agent tag, with \SameAgentHarm{} harmful
+case. Even these need not be successive versions of one harness. Matching
+model strings does not establish identical weights, reasoning settings or
+budgets. The comparisons supply outcome patterns for replay, not causal
+estimates of harness edits.

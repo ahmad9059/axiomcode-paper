@@ -5,7 +5,7 @@
 
 Let $\mathcal{T}$ be a suite of $N$ tasks. Running harness $H$ on task $t$ yields
 $y_H(t)\in\{0,1\}$: the patch passes the task's tests or it does not. A
-comparison is a pair $(A,B)$ of harnesses on the same model, with paired
+comparison is a pair $(A,B)$ of systems sharing a model identifier, with paired
 differences and suite effect
 \begin{equation}
   d_t = y_B(t) - y_A(t) \in \{-1,0,+1\},
@@ -16,8 +16,9 @@ differences and suite effect
 The team tolerates declines smaller than a margin $\delta$. A comparison is
 \emph{harmful} when $\Delta\le-\delta$, \emph{useful} when $\Delta\ge\delta$,
 and \emph{neutral} otherwise. We use $\delta=2$\,pp, ten tasks of a 500-task
-suite. All labels and gate comparisons are evaluated in integer arithmetic, so a
-decline of exactly the margin is classified the same way everywhere.
+suite. This is a decision threshold, not an estimate of what teams tolerate.
+We compare the net count with the margin using integers; interval widths
+use floating-point arithmetic.
 
 \subsection{The audit as a decision procedure}
 
@@ -38,7 +39,7 @@ width, so both gates return the label: a full audit is always correct.
 Two constraints make comparisons fair. A policy may use task metadata and
 outcomes of other comparisons, but no outcome of a system in the comparison
 being judged. Policies are compared at the same number of tasks $k$ or the same
-spend $C$, and a dollar budget is never exceeded.
+spending cap, which may leave different unspent balances.
 
 \subsection{Errors}
 
