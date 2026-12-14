@@ -205,7 +205,7 @@ POLICIES: dict[str, Policy] = {
         Policy("hardest", "Hardest first", "Lowest development resolve rate first", _order_hardest),
         Policy("informative", "Sensitivity-ranked",
                "Highest development sensitivity first", _order_sensitivity),
-        Policy("delta_corr", "DeltaSelect-style",
+        Policy("delta_corr", "Abs. correlation",
                "Highest |task/score correlation| first", _order_delta_corr),
         Policy("strat_inf", "Stratified + sensitive",
                "Sensitivity order inside repositories, interleaved", _order_strat_sensitive),

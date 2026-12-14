@@ -4,6 +4,9 @@
 > Ahmad Hassan and Javeria Jabeen, MNS University of Agriculture, Multan,
 > Pakistan.
 
+`v1.5-artifact` compares two scores under identical exact calibration.
+On harmful pairs calibrated Wald detects 61.50% versus 60.62% for the
+discordance score, but on neutral pairs it defers 84% versus 57%.
 `v1.4-artifact` clarifies the missed regressions, date ordering and matched
 savings and adds a dependency-free price check (`python3 research/study/scripts/check_costs.py`).
 `v1.3-artifact` adds matched fixed audits, class-specific budgets, a flip-rate
@@ -80,7 +83,7 @@ research/
     bibliography/references.bib
   study/
     src/harness_audit/        corpus, policies, gates, runner, analysis
-    scripts/                  fetch_raw.sh and pipeline stages 00..09
+    scripts/                  fetch_raw.sh and pipeline stages 00..10
     tests/                    unit tests, including the audit regressions
     requirements.lock         exact package versions
     Dockerfile

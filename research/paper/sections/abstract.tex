@@ -1,12 +1,13 @@
 How much of a benchmark must a team run before it can rule out a
-coding-agent regression? We derive a stopping rule that bounds the risk
-of either wrong verdict for every fixed suite sampled in random order.
-On a suite with ten losses and no gains, an adjusted Wald rule accepts
+coding-agent regression? We derive a stopping rule for uniformly shuffled
+tasks that limits each wrong decision to 2.5\% on any fixed suite.
+With ten losses and no gains on 500 tasks, an adjusted Wald rule accepts
 the regression \SparseCoarse\% of the time, compared with \SparseBound\%
-for the exact rule. In a replay of SWE-bench Verified submissions sharing
-a model identifier, the exact rule detects \BoundExact\% of harmful
-comparisons using \BoundHarm{} tasks on average. Nearly two in five
-remain undetected at the 400-task cap, mostly because the rule defers.
-It also defers \BoundNeutralHold\% of neutral comparisons. The guarantee
-covers sampling from recorded outcomes; the archive cannot tell us how
-often a fresh execution would change the verdict.
+for our rule. We replay pairs of SWE-bench Verified submissions sharing a
+model identifier. Across all \NumHarmful{} pairs with a decline of at least
+two percentage points, our rule averages \BoundHarm{} tasks before fallback.
+It detects \BoundExact\%, accepts \BoundAccept\% and defers the rest at the
+400-task cap. Among neutral pairs it defers \BoundNeutralHold\%.
+Calibrating Wald to the same error limit reduces false acceptance but
+increases neutral deferrals to \ExactWaldHold\%. These results concern
+recorded outcomes; the archive cannot identify run-to-run variation.

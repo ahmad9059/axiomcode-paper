@@ -3,7 +3,7 @@
 
 \paragraph{Source.} The SWE-bench experiments archive records submissions and
 resolved tasks, with varying metadata. We use the Verified split
-\citep{jimenez2024swebench}: \NumTasks{} tasks in \NumRepos{} repositories, with
+\citep{swebenchdatasets}: \NumTasks{} tasks in \NumRepos{} repositories, with
 Django holding \LargestRepoSharePct\% of them. The archive is pinned at commit
 \texttt{\ArchiveCommit}, and the official task list is checked against a
 recorded SHA-256 digest.
@@ -60,7 +60,7 @@ between 2 and 5\,pp, \NumBandClearly{} between 5 and 10\,pp, and
 by less than the margin. \NumHarmfulStrict{} harmful comparisons also have a
 95\% percentile interval below zero in 2,000 paired task bootstrap resamples;
 this selects comparisons stable to task resampling, not necessarily to reruns.
-\Cref{sec:robust} repeats the main result
+\Cref{sec:robust} compares the correlation proxy with random sampling
 on that subset. The harmful comparisons fall in \NumGroupsHarmful{} of the
 \NumPairableGroups{} model groups.
 

@@ -1,4 +1,4 @@
-# Submission checklist, v1.4
+# Submission checklist, v1.5
 
 Use `build/main.pdf` for named review. For double-blind submission use
 `build/main-anon.pdf` and, where separate supplements are permitted,
@@ -11,7 +11,7 @@ artifact policy before relying on the anonymous files for double-blind review.
 ## Content
 - [x] Abstract gives the target, population, replay result and scope of the bound
 - [x] Contributions distinguish empirical rates from the finite-suite guarantee
-- [x] Related work distinguishes rank-only selection from a DeltaSelect reproduction
+- [x] Related work distinguishes the absolute-correlation proxy from DeltaSelect
 - [ ] Authors approve the revision and any venue-specific declarations
 
 ## Experiments

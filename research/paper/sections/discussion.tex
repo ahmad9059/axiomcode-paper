@@ -1,15 +1,16 @@
 \section{Discussion}
 \label{sec:discussion}
 
-\paragraph{Choosing an audit.} With a hard 50-task cap, use a ranked subset
-to look for failures, not to estimate the suite effect. If a wrong release
-matters more than a delayed one, first specify the target. For a fixed
-suite of recorded outcomes, use the boundary gate with uniform sampling.
-The independent-draw sensitivity analysis does not validate a live audit.
-The finite-suite design requires capacity for up to 400 tasks,
-or \NumTasks{} if every hold must be resolved. The mean cost depends on how
-often the team encounters changes near the margin. A team making mostly
-small edits should not budget from the pooled mean alone.
+\paragraph{Choosing an audit.} If both outcome lists already exist,
+compute the full difference. Sampling can save work only before outcomes
+are collected. Consider a team comparing two builds with fixed seeds and
+isolated tasks whose outcomes do not depend on execution order. If the
+team needs a per-suite error ceiling for that particular run, it can
+shuffle the tasks, use the scheduled rule and block release on a hold.
+This requires capacity for 400 tasks, or \NumTasks{} to resolve every hold.
+It does not certify performance on fresh runs or on a critical repository,
+which needs its own check. With only 50 tasks, a ranked prefix is useful
+for exploratory triage at most.
 
 \paragraph{Why small audits fail.} The obstacle is the variance of the paired
 difference, not of the resolve rate. With \FlipRatePct\% of tasks flipping, the
@@ -18,25 +19,19 @@ error of a 50-task random audit is about \SeFiftyPp\ points, roughly
 \SeFiftyMarginRatio{} times the margin. Oversampling likely flips without weighting can change the target rather
 than reduce this error.
 
-\paragraph{Relation to prior work.} Subset-selection studies report small
-estimation errors for a single system's score: a median below 5\% for a 10\%
-trajectory-aware subset \citep{ayyad2026trajectory}, and 0.8\,pp for one agent
-on 100 SWE-bench Verified tasks \citep{asgari2026blackbox}. A harness audit asks
-a harder question, whether the \emph{difference} between two systems lies beyond
-a 2\,pp margin, with an interval to say how sure it is. Our ranked policies
-estimate that difference with inflation and poor coverage; whether
-trajectory-aware or category-partition subsets avoid this is open, and the
-replay can test it. Our DeltaSelect-style policy keeps only the correlation
-ranking of \citet{conn2026deltaselect}; the published method also calibrates
-per-task scores, and a faithful reproduction may behave differently.
-\citet{xu2026harnesslens} and \citet{zhao2026beyondprompts} evaluate how
-reliable a selected harness is; we evaluate the audit that decides whether to
-ship it. \citet{arviv2026stop} show that stopping rules save evaluation effort;
-our eight-look rule spends a fixed error budget at each look. An anytime-valid
-confidence sequence \citep{waudbysmith2020cs} would permit more flexible
-monitoring. Which procedure spends less at comparable error rates is open.
+\paragraph{Relation to prior work.} Small errors on a single system's
+score \citep{ayyad2026trajectory,asgari2026blackbox} need not preserve a
+decision about a paired difference near a margin. The coverage loss
+here concerns our correlation proxy and unweighted interval, not the
+calibrated estimates of \citet{conn2026deltaselect}. HarnessLens
+\citep{xu2026harnesslens} compares decisions on the same verification
+batches. We instead count wrong verdicts and holds against a fixed
+suite label as the budget changes. Our eight scheduled checks trade
+flexibility for direct enumeration. Comparing their cost with an
+anytime-valid confidence sequence \citep{waudbysmith2020cs} at the same
+error limit remains open.
 
-\paragraph{Deployment costs.} Prices represent model spend for both systems.
+\paragraph{Deployment costs.} Prices simulate model spend for both systems.
 A cached baseline halves this reference cost under equal per-system prices.
 We do not price grading, setup, or latency. Sequential evaluation can require
 more rounds of synchronisation than a parallel fixed audit, even when it runs

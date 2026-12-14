@@ -202,6 +202,7 @@ def exact_random_sequential(
     z: float | None,
     margin: float = 0.02,
     cutoffs: dict | None = None,
+    rank_grids: dict | None = None,
 ) -> pd.DataFrame:
     """Exact verdict probabilities and expected cost of a sequential random audit.
 
@@ -248,7 +249,8 @@ def exact_random_sequential(
                 dec = decide_arrays(g - l, n, half_width(g, l, n, population, z), margin, "ci")
             else:
                 lower, upper = cutoffs[k]
-                rank = score(g, l, k)
+                rank = (score(g, l, k) if rank_grids is None else
+                        rank_grids[k][np.minimum(g, k), np.minimum(l, k)])
                 dec = np.where(rank < lower, "reject",
                                np.where(rank > upper, "accept", "inconclusive"))
             stop = (dec != "inconclusive") | (j == len(looks) - 1)

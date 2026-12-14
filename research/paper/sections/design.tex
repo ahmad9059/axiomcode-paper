@@ -32,7 +32,7 @@ on $[0,1]$ and $w_t=(s_t+0.02)/\sqrt{c_t}$.
     Stratified & random within repository & coverage \\
     Cost-weighted & increasing $U_t/w_t$ & value per dollar \\
     Sensitivity & flip rate $s_t$ elsewhere & change-proneness \\
-    DeltaSelect-style & $|$task/score corr.$|$ & published idea \\
+    Abs. correlation & $|$task/score corr.$|$ & proxy \\
     Strat.\ + sensitive & $s_t$ within repository & both \\
     Cheapest & lowest cost $c_t$ & price \\
     Priciest & highest cost $c_t$ & sanity check \\
@@ -109,6 +109,8 @@ $(g,\ell)$ is
 Choose the smallest nonnegative integer cutoff whose upper tail meets the
 allocation for every such population. For rejection use the largest
 nonpositive cutoff meeting the lower-tail limit at $G-L=-9$.
+We compare 320 times the summed integer weights in each strict tail
+with $\binom{500}{k}$, without a floating-point tolerance.
 
 These two boundaries suffice. Since $|a|\le b$, $a/\sqrt b$ increases with
 $g$ and decreases with $\ell$ by differentiation. Signed squaring and
@@ -140,6 +142,9 @@ correct verdict, averaged within each model group so that a group counts once.
 Each contrast enumerates all sign flips of group differences, with Holm correction
 across \NumContrasts{} contrasts (eight policies at 50, 100, and 200 tasks), and
 we report unadjusted 95\% percentile intervals from 4,000 group resamples.
+Resampling uses the computed group differences; it holds the development
+pools, rankings and replay seeds fixed. Enumeration gives a valid test
+under independent sign symmetry, which shared training data can violate.
 Because useful changes outnumber
 harmful ones, correct verdicts mostly measure how quickly useful changes are
 accepted, so we also report detection of harmful changes over the

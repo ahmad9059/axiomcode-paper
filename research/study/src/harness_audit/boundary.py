@@ -17,7 +17,29 @@ def score(g, l, k):
     return np.sign(gap) * ((1000 * gap**2) // (50 * (g + l) + k))
 
 
-def critical_values(population, looks, alpha=Fraction(1, 20)):
+def wald_ranks(k):
+    """Dense signed ranks of the paired Wald statistic at a fixed look.
+
+    Omit positive factors constant at k. Order by signed squared distance
+    divided by the adjusted variance numerator, preserving rational ties.
+    """
+    values = {}
+    for g in range(k+1):
+        for l in range(k-g+1):
+            d = g-l
+            gap = 50*d+k
+            values[g, l] = Fraction(gap*abs(gap), (k+2)*(g+l+1)-d*d)
+    levels = sorted(set(values.values()) | {Fraction(0)})
+    zero = levels.index(0)
+    order = {v: i-zero for i, v in enumerate(levels)}
+    ranks = np.zeros((k+1, k+1), dtype=int)
+    for cell, v in values.items():
+        ranks[cell] = order[v]
+    return ranks
+
+
+def critical_values(population, looks, alpha=Fraction(1, 20), *, rank_grids=None,
+                    witnesses=None):
     """Return strict (reject-below, accept-above) cutoffs indexed by look.
 
     Use integer combinatorial weights, including whole ties. Each direction
@@ -32,7 +54,8 @@ def critical_values(population, looks, alpha=Fraction(1, 20)):
     result = {}
     for k in looks:
         limit = choose[population][k] * tail
-        ranks = score(np.arange(k + 1)[:, None], np.arange(k + 1)[None, :], k).tolist()
+        ranks = (rank_grids[k] if rank_grids is not None else
+                 score(np.arange(k + 1)[:, None], np.arange(k + 1)[None, :], k)).tolist()
         cutoffs = []
         for direction, net in ((-1, last_harmful + 1), (1, last_harmful)):
             cutoff = 0
@@ -53,5 +76,25 @@ def critical_values(population, looks, alpha=Fraction(1, 20)):
                         cutoff = rank
                         break
             cutoffs.append(direction * cutoff)
+            if witnesses is not None:
+                # Revisit every composition at the final cutoff, including
+                # those skipped by the running cutoff during calibration.
+                best = -1
+                for G in range((population + net) // 2 + 1):
+                    L = G - net
+                    O = population - G - L
+                    weight = sum(
+                        choose[G][g]*choose[L][l]*choose[O][k-g-l]
+                        for g in range(max(0, k-L-O), min(G, k)+1)
+                        for l in range(max(0, k-g-O), min(L, k-g)+1)
+                        if direction*ranks[g][l] > cutoff
+                    )
+                    if weight > best:
+                        best, gains, losses = weight, G, L
+                assert best <= limit
+                witnesses.append(dict(look=k, tail="accept" if direction > 0 else "reject",
+                                      cutoff=direction*cutoff, gains=gains, losses=losses,
+                                      numerator=best, denominator=choose[population][k],
+                                      attained=best/choose[population][k]))
         result[k] = tuple(cutoffs)
     return result

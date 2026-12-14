@@ -25,7 +25,7 @@ NAMES = {
     "priciest": "Priciest first",
     "hardest": "Hardest first",
     "informative": "Sensitivity-ranked",
-    "delta_corr": "DeltaSelect-style",
+    "delta_corr": "Abs. correlation",
     "strat_inf": "Stratified + sensitive",
     "cost_weighted": "Cost-weighted",
 }
@@ -334,6 +334,23 @@ def main() -> int:
 
     valid = seq[("random", "boundary")]
     gate = json.loads((DATA / "gate.json").read_text())
+    calibrated = json.loads((DATA / "calibration.json").read_text())["exact_wald"]
+    curve = pd.read_csv(DATA / "boundary_fixed.csv")
+    earlier = curve[curve.budget < gate["fixed"]["tasks"]]
+    best = earlier.loc[earlier.reject.idxmax()]
+    m.update({
+        "SmallerBudget": int(best.budget),
+        "SmallerDetection": f"{100*best.reject:.2f}",
+        "LiteSensCovSmall": pct(lite["coverage"]["informative"]["50"]),
+        "LiteSensCovLarge": pct(lite["coverage"]["informative"]["200"]),
+        "ExactWaldDet": f"{100*calibrated['harmful']['reject']:.2f}",
+        "ExactWaldFA": f"{100*calibrated['harmful']['accept']:.2f}",
+        "ExactWaldHold": pct(calibrated["neutral"]["hold"]),
+        "ExactWaldNeutral": money(calibrated["neutral"]["completed_tasks"]),
+        "ExactWaldUseful": money(calibrated["useful"]["n_tasks"]),
+        "ExactWaldHarm": money(calibrated["harmful"]["n_tasks"]),
+        "ExactWaldCompleted": money(calibrated["harmful"]["completed_tasks"]),
+    })
     iid = json.loads((DATA / "iid.json").read_text())
     wald = seq[("random", "bonferroni50")]
     delta = next(r for r in det_rows if r["a"] == "delta_corr" and r["budget"] == 200)
@@ -415,7 +432,7 @@ def main() -> int:
 
     _policy_grid(facts)
     _strata_table(strata)
-    _sequential_table(facts)
+    _sequential_table(facts, gate["fixed"], calibrated)
     _usd_table(facts)
     _threeway_table(facts)
     _lite_table(facts)
@@ -475,7 +492,7 @@ def _strata_table(strata: pd.DataFrame) -> None:
     (TABLES / "strata.tex").write_text("\n".join(lines) + "\n")
 
 
-def _sequential_table(facts: dict) -> None:
+def _sequential_table(facts: dict, fixed: dict, calibrated: dict) -> None:
     seq = {(r["policy"], r["threshold"]): r for r in facts["sequential"]}
     matched_all = {(r["policy"], r["threshold"]): r for r in facts["seq_matched"]}
     matched = {p: r for (p, t), r in matched_all.items() if t == "bonferroni"}
@@ -498,15 +515,23 @@ def _sequential_table(facts: dict) -> None:
                 f"{money(r['tasks_all'])} & {money(r['tasks_harmful'])} & "
                 f"{money(r['cost_all'])} & {money(r['cost_harmful'])} \\\\"
             )
-    lines.append(r"\multicolumn{7}{l}{\emph{Boundary gate, uniform random, post hoc}} \\")
+    lines.append(r"\multicolumn{7}{l}{\emph{Exact calibration, uniform random, post hoc}} \\")
     for name, title in (("boundary200", "Fixed 200"), ("boundary400", "Fixed 400"),
-                        ("boundary", "Every 50 tasks")):
+                        ("boundary", "Score $R$, 8 looks")):
+        if name == "boundary400":
+            k, price = fixed["tasks"], money(fixed["cost"])
+            lines.append(f"Fixed {k} & {100*fixed['detection']:.2f} & {100*fixed['fa']:.2f} & "
+                         f"{k} & {k} & {price} & {price} \\\\")
         r = seq[("random", name)]
         lines.append(
-            f"{title} & {pct(r['detect'])} & {r['false_accept'] * 100:.2f} & "
+            f"{title} & {100*r['detect']:.2f} & {r['false_accept'] * 100:.2f} & "
             f"{money(r['tasks_all'])} & {money(r['tasks_harmful'])} & "
             f"{money(r['cost_all'])} & {money(r['cost_harmful'])} \\\\"
         )
+    a, h = calibrated["all"], calibrated["harmful"]
+    lines.append(f"Wald, 8 looks & {100*h['reject']:.2f} & {100*h['accept']:.2f} & "
+                 f"{a['n_tasks']:.0f} & {h['n_tasks']:.0f} & "
+                 f"{a['cost_usd']:.0f} & {h['cost_usd']:.0f} \\\\")
     lines.append(r"\midrule")
     lines.append(r"\multicolumn{7}{l}{\emph{Smallest fixed budget reaching the 80-look detection}} \\")
     # Random sampling uses its exact curve on a 5-task grid; the other

@@ -74,7 +74,7 @@ def _detection_tex() -> None:
         {figures/data/detection.csv};
       \addplot+[mark=pentagon*, thick, green!45!black] table[x=budget,y=delta_corr]
         {figures/data/detection.csv};
-      \legend{random, cheapest, sensitivity, DeltaSelect}
+      \legend{random, cheapest, sensitivity, abs. correlation}
     \end{axis}
   \end{tikzpicture}
   \caption{Detection of harmful changes against audit size, interval gate,
@@ -112,7 +112,7 @@ def _coverage_tex() -> None:
       \addplot+[mark=o, thick, purple!70!black, dashed] table[x=budget,y=cost_weighted]
         {figures/data/coverage.csv};
       \addplot[gray, dashed, domain=0:420] {95};
-      \legend{random, stratified, sensitivity, DeltaSelect, cost-weighted}
+      \legend{random, stratified, sensitivity, abs. correlation, cost-weighted}
     \end{axis}
   \end{tikzpicture}
   \caption{How often the 95\% interval contains the full-suite effect, over all
@@ -121,7 +121,7 @@ def _coverage_tex() -> None:
   they chose rather than on the suite.}
   \Description{Line chart of interval coverage against sample size. Random and
   stratified sampling stay near 95 percent; sensitivity-ranked and
-  DeltaSelect-style selection fall to between 50 and 75 percent.}
+  absolute-correlation selection fall to between 50 and 75 percent.}
   \label{fig:coverage}
 \end{figure}
 """

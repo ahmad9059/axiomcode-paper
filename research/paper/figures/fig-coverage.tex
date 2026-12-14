@@ -23,7 +23,7 @@
       \addplot+[mark=o, thick, purple!70!black, dashed] table[x=budget,y=cost_weighted]
         {figures/data/coverage.csv};
       \addplot[gray, dashed, domain=0:420] {95};
-      \legend{random, stratified, sensitivity, DeltaSelect, cost-weighted}
+      \legend{random, stratified, sensitivity, abs. correlation, cost-weighted}
     \end{axis}
   \end{tikzpicture}
   \caption{How often the 95\% interval contains the full-suite effect, over all
@@ -32,6 +32,6 @@
   they chose rather than on the suite.}
   \Description{Line chart of interval coverage against sample size. Random and
   stratified sampling stay near 95 percent; sensitivity-ranked and
-  DeltaSelect-style selection fall to between 50 and 75 percent.}
+  absolute-correlation selection fall to between 50 and 75 percent.}
   \label{fig:coverage}
 \end{figure}

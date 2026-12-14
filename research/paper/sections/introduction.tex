@@ -18,7 +18,7 @@ space \citep{fan2026harnessdesign}, and automated harness search lifts pass@1 on
 Terminal-Bench 2 from 69.7\% to 77.0\% \citep{lin2026ahe}.
 
 A team changing a prompt or retry rule needs to know whether the change
-hurt performance. On SWE-bench Verified \citep{jimenez2024swebench},
+hurt performance. On SWE-bench Verified \citep{swebenchdatasets},
 evaluating two systems on \NumTasks{} tasks costs about \$\FullSuiteCost{}
 at our reference prices. A sample is cheaper, but what does a passing
 sample tell the team? We study the decision to accept, reject or defer a
@@ -49,7 +49,7 @@ score the resulting decisions under task caps, dollar caps and early stopping.
 
 \paragraph{Contributions.} We calibrate a stopping rule against the two
 net task counts on opposite sides of the harm threshold. This gives a
-per-suite error bound even when few tasks change. We then compute exact
-stopping probabilities and compare costs at matched detection. We also
-measure how well rankings learned from prior submissions transfer to new
-comparisons.
+per-suite error bound even when few tasks change. With that bound held
+fixed, we show why one score accepts after a single gain while another
+defers. We compute exact stopping probabilities, compare costs at matched
+detection and test how well task rankings transfer to new comparisons.

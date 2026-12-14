@@ -1,13 +1,18 @@
 % ============================================================================
 %  references.bib -- bibliography for the harness-audit paper
 %
-%  Every entry below was checked against the publisher or arXiv record on
-%  2026-12-10.  Preprint-only entries carry an explicit eprint field; they are
-%  not peer-reviewed publications, and the paper says so where it relies on
-%  them.
+%  Preprint entries carry an explicit eprint field.
 % ============================================================================
 
 % --- Benchmarks and agents -------------------------------------------------
+
+@misc{swebenchdatasets,
+  author = {{SWE-bench}},
+  title = {Datasets},
+  year = {n.d.},
+  url = {https://www.swebench.com/SWE-bench/guides/datasets/},
+  urldate = {2026-12-14}
+}
 
 @misc{jimenez2024swebench,
   author    = {Jimenez, Carlos E. and Yang, John and Wettig, Alexander and Yao, Shunyu and Pei, Kexin and Press, Ofir and Narasimhan, Karthik},
@@ -23,7 +28,7 @@
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
   publisher = {Curran Associates},
   address   = {Red Hook, NY},
-  numpages  = {125},
+  pages     = {50528--50652},
   year      = {2024},
   doi       = {10.52202/079017-1601}
 }
@@ -73,7 +78,7 @@
   pages     = {319--336},
   publisher = {Springer},
   address   = {Cham, Switzerland},
-  url       = {https://arxiv.org/abs/1911.10035}
+  doi       = {10.1007/978-3-030-54455-3_23}
 }
 
 @inproceedings{just2014defects4j,
@@ -83,7 +88,8 @@
   publisher = {ACM},
   address   = {New York, NY},
   year    = {2014},
-  pages   = {437--440}
+  pages   = {437--440},
+  doi     = {10.1145/2610384.2628055}
 }
 
 @article{le2012genprog,
@@ -93,6 +99,7 @@
   volume  = {38},
   number  = {1},
   pages   = {54--72},
+  doi     = {10.1109/TSE.2011.104},
   year    = {2012}
 }
 
@@ -104,7 +111,7 @@
   year         = {2026},
   eprint       = {2609.20804},
   archivePrefix= {arXiv},
-  primaryClass = {cs.SE},
+  primaryClass = {cs.AI},
   note         = {arXiv preprint}
 }
 
@@ -114,7 +121,7 @@
   year         = {2026},
   eprint       = {2604.25850},
   archivePrefix= {arXiv},
-  primaryClass = {cs.SE},
+  primaryClass = {cs.CL},
   note         = {arXiv preprint}
 }
 
@@ -124,7 +131,7 @@
   year         = {2026},
   eprint       = {2608.27311},
   archivePrefix= {arXiv},
-  primaryClass = {cs.SE},
+  primaryClass = {cs.AI},
   note         = {arXiv preprint}
 }
 
@@ -155,7 +162,7 @@
   year         = {2026},
   eprint       = {2610.00917},
   archivePrefix= {arXiv},
-  primaryClass = {cs.SE},
+  primaryClass = {cs.AI},
   note         = {arXiv preprint}
 }
 
@@ -175,7 +182,7 @@
   year         = {2026},
   eprint       = {2603.25723},
   archivePrefix= {arXiv},
-  primaryClass = {cs.SE},
+  primaryClass = {cs.CL},
   note         = {arXiv preprint}
 }
 
@@ -185,7 +192,7 @@
   year         = {2026},
   eprint       = {2606.02875},
   archivePrefix= {arXiv},
-  primaryClass = {cs.SE},
+  primaryClass = {cs.AI},
   note         = {arXiv preprint}
 }
 
@@ -263,14 +270,14 @@
 
 @book{forsgren2018accelerate,
   author    = {Forsgren, Nicole and Humble, Jez and Kim, Gene},
-  title     = {Accelerate: The Science of Lean Software and {DevOps}},
+  title     = {Accelerate: The Science of Lean Software and {DevOps}: Building and Scaling High Performing Technology Organizations},
   publisher = {IT Revolution Press},
   address   = {Portland, OR},
   year      = {2018}
 }
 
 @book{beyer2016sre,
-  author    = {Beyer, Betsy and Jones, Chris and Petoff, Jennifer and Murphy, Niall Richard},
+  editor    = {Beyer, Betsy and Jones, Chris and Petoff, Jennifer and Murphy, Niall Richard},
   title     = {Site Reliability Engineering: How {Google} Runs Production Systems},
   publisher = {O'Reilly Media},
   address   = {Sebastopol, CA},

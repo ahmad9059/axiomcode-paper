@@ -140,3 +140,13 @@ Moved date reversal into the primary results, reported the fraction of
 harmful comparisons undetected at the cap and the matched saving on that
 class, and described independent draws as a sensitivity analysis. Added
 an offline price cross-check. No labels, schedules or estimates changed.
+
+## Amendment 7 (post hoc, v1.5)
+
+AI-assisted review raised the question of whether the score or the calibration
+accounted for observed differences. We compared the existing score with the
+paired Wald ordering at identical strict tail allocations and scheduled looks.
+The comparator and sparse-prefix illustration are exploratory. We kept the
+original hypotheses and underlying calculations. Table 7 now describes H4
+as a projection, not observed power. The policy ID `delta_corr` still denotes
+the same absolute-correlation proxy, distinct from published DeltaSelect.

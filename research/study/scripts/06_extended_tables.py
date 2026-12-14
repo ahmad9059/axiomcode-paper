@@ -16,7 +16,7 @@ TABLES = ROOT.parent / "paper/tables"
 NAMES = {
     "random": "Random", "stratified": "Stratified", "cheapest": "Cheapest first",
     "priciest": "Priciest first", "hardest": "Hardest first", "informative": "Sensitivity",
-    "delta_corr": "DeltaSelect-style", "strat_inf": "Strat.\\ + sensitive",
+    "delta_corr": "Abs. correlation", "strat_inf": "Strat.\\ + sensitive",
     "cost_weighted": "Cost-weighted",
 }
 
@@ -75,7 +75,7 @@ def _margin_table(sweep: pd.DataFrame) -> None:
     lines = [
         r"\begin{tabular}{lr rrr rrr}",
         r"\toprule",
-        r" & & \multicolumn{3}{c}{Random} & \multicolumn{3}{c}{DeltaSelect-style} \\",
+        r" & & \multicolumn{3}{c}{Random} & \multicolumn{3}{c}{Abs. correlation} \\",
         r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}",
         r"Margin & Harmful & 50 & 200 & 400 & 50 & 200 & 400 \\",
         r"\midrule",
@@ -104,6 +104,10 @@ def _hypothesis_table(hypotheses: list[dict]) -> None:
         r"\midrule",
     ]
     for row in hypotheses:
+        if row["id"] == "H4":
+            lines.append(r"H4 & Small declines need most tasks & Projection only & "
+                         r"Median Wald: \PowerThreePp/500 at 3\,pp; see \cref{sec:floor} \\")
+            continue
         lines.append(
             f"{row['id']} & {tex(row['claim'])} & {tex(row['result'].capitalize())} & "
             f"{tex(row['evidence'])} \\\\"

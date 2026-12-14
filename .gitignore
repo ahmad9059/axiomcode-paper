@@ -71,3 +71,5 @@ venv/
 # private planning brief and raw review text (summarised in research/docs/)
 /research/info.md
 /research/feedback.md
+/research/reviews/
+/research/revisions/

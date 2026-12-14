@@ -25,7 +25,7 @@ from harness_audit.analysis import (
     masking_null,
     sign_flip_p,
 )
-from harness_audit.boundary import critical_values, score
+from harness_audit.boundary import critical_values, score, wald_ranks
 from harness_audit.iid import iid_critical_values, iid_verdict
 from harness_audit.corpus import SystemRecord, build_pairs, outcome_frame
 from harness_audit.decision import (
@@ -297,11 +297,13 @@ def test_exact_sequential_matches_simulation():
     assert np.mean(spent) == pytest.approx(exact.cost_usd, rel=0.02)
 
 
-def test_boundary_gate_all_small_populations_and_subset_weights():
+@pytest.mark.parametrize("wald", [False, True])
+def test_boundary_gate_all_small_populations_and_subset_weights(wald):
     # Independent enumeration: all ternary populations of size 24, including
     # every possible nuisance count and both sides of the composite null.
     N = 24
-    limits = critical_values(N, [8, 16, 20])
+    grids = {k: wald_ranks(k) for k in (8, 16, 20)} if wald else None
+    limits = critical_values(N, [8, 16, 20], rank_grids=grids)
     for k, (lo, hi) in limits.items():
         decisions = set()
         for G in range(N + 1):
@@ -312,7 +314,7 @@ def test_boundary_gate_all_small_populations_and_subset_weights():
                         w = comb(G, g)*comb(L, l)*comb(N-G-L, k-g-l)
                         if not w:
                             continue
-                        rank = score(g, l, k)
+                        rank = grids[k][g, l] if wald else score(g, l, k)
                         decisions.add(int(rank > hi) - int(rank < lo))
                         if (rank > hi if is_harmful(G-L, N, 0.02) else rank < lo):
                             wrong += w
@@ -328,6 +330,24 @@ def test_score_monotone_at_every_verified_look():
             assert (score(g, l, k) <= score(g+1, l, k)).all()
 
 
+def test_wald_order_and_boundary_coupling():
+    for k in range(50, 401, 50):
+        ranks = wald_ranks(k)
+        g, l = np.tril_indices(k+1)
+        g = k-g
+        z = ((g-l)/k + .02) / half_width(g, l, k, 500, 1.)
+        order = np.argsort(ranks[g, l])
+        assert np.all(np.diff(z[order]) >= -1e-10)
+        assert np.array_equal(np.diff(ranks[g, l][order]) == 0,
+                              abs(np.diff(z[order])) < 1e-10)
+        losses = l > 0
+        assert np.all(ranks[g[losses], l[losses]-1] >= ranks[g[losses], l[losses]])
+        gains = (g > 0) & (ranks[g, l] < 0)
+        assert np.all(ranks[g[gains]-1, l[gains]] <= ranks[g[gains], l[gains]])
+    r = wald_ranks(200)
+    assert r[1, 0] < r[0, 0] and comb(300, 10)*320 > comb(500, 10)
+
+
 def test_sparse_boundary_exposes_wald_failure():
     y, pairs = _toy_suite(500, 0, 10)
     looks = list(range(50, 401, 50))
@@ -339,6 +359,13 @@ def test_sparse_boundary_exposes_wald_failure():
     assert valid.iloc[0][["hold", "reject", "accept"]].sum() == pytest.approx(1)
     assert valid.completion_cost.iloc[0] == pytest.approx(
         valid.cost_usd.iloc[0] + 200 * valid.hold.iloc[0])
+
+
+@pytest.mark.parametrize("wald", [False, True])
+def test_all_verified_calibration_tails(wald):
+    looks = list(range(50, 401, 50))
+    grids = {k: wald_ranks(k) for k in looks} if wald else None
+    limits = critical_values(500, looks, rank_grids=grids)
     # Independently sum both tails at all 3,936 look/composition combinations.
     # This uses the full probability surface rather than the cutoff search.
     from scipy.special import gammaln
@@ -346,7 +373,7 @@ def test_sparse_boundary_exposes_wald_failure():
     for k, (lo, hi) in limits.items():
         g = np.arange(k+1)[:, None]
         l = np.arange(k+1)[None, :]
-        rank = score(g, l, k)
+        rank = grids[k] if wald else score(g, l, k)
         for net, wrong in ((-10, rank > hi), (-9, rank < lo)):
             a, b = np.where(wrong & (g+l <= k))
             c = k-a-b

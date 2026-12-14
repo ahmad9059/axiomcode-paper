@@ -8,19 +8,19 @@
 The anonymous supplement contains the derived corpora, replay code,
 tests and generated tables. Run \texttt{make docker-study} to reproduce them.
 \else
-The replication supplement corresponds to \texttt{v1.4-artifact}.
+The replication supplement corresponds to \texttt{v1.5-artifact}.
 Run \texttt{make docker-study} from its root. After environment setup,
 the analysis runs offline from the derived corpus.
 \fi
-The supplement maps scripts to outputs. In particular,
-\texttt{08\_gate.py} checks fixed budgets, flips and date ties;
-\texttt{09\_iid.py} computes the independent-draw scenarios.
-The validation stage checks both grids, cost caps, census decisions,
-probability totals and completion costs.
+The file \texttt{calibration\_tails.csv} gives each cutoff, a maximizing
+population and the exact tail numerator and denominator for both orderings.
+The supplement also reports pair-level probabilities and class means before and
+after completion. \texttt{check\_costs.py} reproduces the price aggregates
+with the Python standard library.
 
 Replay seeds depend on comparison, policy and repetition. No stage calls a
 language model. Tests independently sum the error tails for all 3,936
-look and boundary composition combinations, verify score monotonicity
+look and boundary composition combinations per ordering, check rank properties
 and compare the stopping recursion with simulation.
 
 \subsection{Analysis history}
@@ -32,7 +32,8 @@ votes with single-audit probabilities, corrected the Lite denominator,
 and separated development systems and price donors from targets. Later
 checks include the coarser schedule, boundary gate, census fallback,
 transfer restrictions, uncorrected variance, detection contrasts and joint
-repository shuffle. The amendment log records the sequence of decisions.
+repository shuffle. We added the exactly calibrated Wald comparison
+after review. The amendment log records the sequence of decisions.
 
 \subsection{Supplementary tables}
 
@@ -55,7 +56,7 @@ repository shuffle. The amendment log records the sequence of decisions.
   \caption{Harmful changes rejected (\%) when harm is defined by different
   margins. The second column is the number of harmful comparisons under each
   margin.}
-  \Description{Table of detection for random and DeltaSelect-style selection at
+  \Description{Table of detection for random and absolute-correlation selection at
   four margins.}
   \label{tab:margin}
 \end{table}

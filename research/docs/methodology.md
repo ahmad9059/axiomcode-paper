@@ -151,3 +151,33 @@ with denominator 100^k. Both tails must pass for every possible component
 count, so mixing cannot violate the bound. The recursion propagates surviving
 mass using the same probabilities at every draw. Frequencies in `iid_pairs.csv`
 describe scenarios based on recorded pairs, not estimates of live error rates.
+
+## Score comparison with fixed calibration
+
+`10_calibration.py` applies the same uniform permutations in distribution,
+eight looks and 1/320 per-look tail limit to two orderings. `boundary` uses
+the integer discordance score R. `exact_wald` orders by the paired Wald
+statistic, replacing the normal critical values with calibrated cutoffs.
+At each look the finite-population correction is a positive constant.
+Sort the distinct rational values of
+`a*abs(a) / ((k+2)*(g+l+1) - (g-l)^2)`, where `a=50*(g-l)+k`.
+Include zero and number ranks consecutively, with zero assigned rank zero.
+This preserves Wald ordering exactly, including ties. For the upper tail
+change losses to ties until net -10. For the lower tail change gains to
+ties until net -9 or gains run out, then ties to losses as needed. On
+the negative tail decreasing gains can only decrease the statistic.
+
+`calibration_tails.csv` gives the cutoff and a worst-case composition
+(gains and losses in the full suite) for each ordering, look and direction.
+The reported fraction is a fixed-look strict tail ignoring earlier stops.
+Its numerator times 320 must not exceed its denominator. If several
+compositions attain the maximum the file gives the one with fewest gains.
+`calibration_pairs.csv` gives stopping probabilities and expected tasks and
+reference costs with and without completion. `calibration.json` averages
+them within class. The full-suite fallback leaves the early errors intact.
+These are not repeated live executions.
+
+Group bootstrap intervals in the ranking analysis resample already computed
+model-group contrasts. They condition on rankings and replay seeds. The
+`delta_corr` identifier means absolute task/score correlation, not the
+fifth percentile of signed correlations over resampled trials.

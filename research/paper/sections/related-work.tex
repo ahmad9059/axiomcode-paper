@@ -27,13 +27,14 @@ exposes failures. We judge the accept/reject/hold decision about a change:
 whether a harmful change is caught, whether a useful one is blocked, and whether
 the interval behind the verdict is calibrated.
 
-\paragraph{Cheap evaluation of harness changes.} \citet{conn2026deltaselect}
-selects tasks whose single-run results track full-benchmark performance, maps
-verifier scores to a common scale, and fits the set inside a dollar budget. Our
-DeltaSelect-style policy keeps only the correlation ranking and is a simplified
-baseline, not a reproduction. HarnessLens \citep{xu2026harnesslens} verifies
-candidates on behaviour-relevant tasks and, in an appendix, re-scores a
-metric-only rule and its evidence gate on 19 stored comparisons.
+\paragraph{Cheap evaluation of harness changes.} DeltaSelect
+\citep{conn2026deltaselect} ranks tasks by the fifth percentile of signed
+Pearson correlations across repeated-trial resamples. Our proxy uses the
+absolute correlation from one recorded outcome per task and system.
+It can select a negatively correlated task and cannot assess stability
+across trials. We call it the absolute-correlation proxy throughout.
+HarnessLens \citep{xu2026harnesslens} reports that a metric-only rule
+and an evidence gate disagree on 7 of 19 stored verification comparisons.
 \citet{lin2026ahe} pair each harness edit with a predicted effect that the next
 round checks, \citet{zhao2026beyondprompts} report the reliability of a selected
 harness next to its average lift, and \citet{li2026findingfit} show that model

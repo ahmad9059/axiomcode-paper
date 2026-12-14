@@ -64,6 +64,18 @@ def main():
                           curve.loc[curve.budget == k, "reject"].iloc[0])
     assert gate["reverse"]["harmful"]["n"] == len(harm) + len(gate["tied_nets"])
     assert np.isclose(gate["primary"]["all"]["tasks"], bound.n_tasks_x.mean())
+    tails = pd.read_csv(RES / "calibration_tails.csv")
+    assert len(tails) == 32 and not tails.duplicated(["ordering", "look", "tail"]).any()
+    for r in tails.itertuples():
+        assert int(r.numerator)*320 <= int(r.denominator)
+        assert r.gains-r.losses == (-10 if r.tail == "accept" else -9)
+    paths = pd.read_csv(RES / "calibration_pairs.csv")
+    assert len(paths) == 2*len(pairs) and not paths.duplicated(["pair_id", "ordering"]).any()
+    original = paths[paths.ordering == "boundary"].set_index("pair_id")
+    fields = ["accept", "reject", "hold", "n_tasks", "cost_usd", "completion_cost"]
+    assert np.allclose(original[fields], seq[seq.threshold == "boundary"].set_index(
+        "pair_id").loc[original.index, fields], rtol=0, atol=1e-10)
+    assert paths.error.max() <= .025 and (paths.completed_tasks <= 500+1e-9).all()
     iid = pd.read_csv(RES / "iid_pairs.csv").merge(pairs, on="pair_id", validate="1:1")
     assert len(iid) == len(pairs) and iid.tasks.between(50-1e-8, 400+1e-8).all()
     assert np.allclose(iid.reject + iid.accept + iid.hold, 1, atol=1e-10, rtol=0)
