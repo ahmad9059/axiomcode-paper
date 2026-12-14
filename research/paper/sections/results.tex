@@ -21,13 +21,19 @@ Wald uses fewer tasks (\SeqFiftyRandomTasksAll{} versus \BoundTasks{}
 overall). The benefit of calibration is the bound for any suite.
 The largest individual boundary errors observed are \WorstAccept\% for
 accepting a harmful pair and \WorstReject\% for rejecting a non-harmful one.
+The harmful set depends on how we order submissions from the same day.
+All \SameDay{} ties favour the candidate under identifier ordering;
+reversing them raises the harmful count from \NumHarmful{} to \ReverseHarm{},
+with \ReverseDet\% detection and \ReverseAccept\% false acceptance.
+Dropping them leaves harmful detection unchanged.
 
 \paragraph{Matched detection.} Giving the full tail allocation to a single
 look detects \BoundFixedSmall\% at 200 tasks and \BoundFixedLarge\% at 400.
 On a five-task grid the first fixed boundary audit to reach the sequential
 rate uses \FixedMatch{} tasks (\FixedMatchDet\% detection, \$\FixedMatchCost{}).
-The sequential gate averages \BoundHarm{} tasks on harmful pairs, but can
-use 400. This retrospective match excludes the cost of resolving holds.
+The sequential gate averages \BoundHarm{} tasks on harmful pairs,
+a \BoundarySaving\% saving against that fixed audit, but can use 400.
+This retrospective match excludes the cost of resolving holds.
 
 \paragraph{Who pays for holds?} The \NumUseful{} useful comparisons need
 only \UsefulTasks{} tasks on average and defer \BoundUsefulHold\%.
@@ -38,7 +44,7 @@ with \HarmfulComplete{} (\$\HarmfulPrice{}) for harmful and
 \UsefulComplete{} (\$\UsefulPrice{}) for useful pairs.
 A census resolves holds correctly by definition. It cannot undo an early error.
 
-\paragraph{Independent draws.} We use each pair's empirical gain and loss
+\paragraph{Sensitivity to independent draws.} We use each pair's empirical gain and loss
 frequencies as a hypothetical iid law and propagate the probabilities of
 all surviving paths with constant transition probabilities. The multinomial
 gate detects \IidDetect\% across harmful scenarios in \IidTasks{} tasks
@@ -175,11 +181,9 @@ Under random sampling the nominal rule checks the interval up to
 accepts \SeqNomRandomFAOne\% (\cref{tab:sequential}). Bonferroni-adjusted
 normal thresholds reduce these rates to \SeqBonfRandomDet\% and
 \SeqBonfRandomFAOne\%. A fixed Wald audit needs \MatchExactBudget{} tasks on
-our five-task grid to match or exceed that detection rate. The sequential
-and fixed rules both give about \SeqCorrect\% correct verdicts,
-but the sequential rule saves \MatchExactSavePct\% on average
-and only \MatchExactSaveHarmPct\% on harmful comparisons. These savings
-depend on the archive's mix of changes and exclude the cost of resolving holds.
+our five-task grid to match or exceed that detection rate. On harmful
+pairs the 80-look Wald rule saves only \MatchExactSaveHarmPct\% relative
+to fixed Wald, excluding the cost of resolving holds.
 
 \begin{table}[t]
   \centering
@@ -243,11 +247,6 @@ can help on a new one.
 
 \subsection{Robustness}
 \label{sec:robust}
-
-\emph{Date ties.} All \SameDay{} same-day pairs are useful under identifier
-ordering, so dropping them leaves harmful detection unchanged. Reversing
-them gives \ReverseHarm{} harmful pairs. The boundary gate then detects
-\ReverseDet\% and falsely accepts \ReverseAccept\%.
 
 \emph{Training restrictions.} In a post hoc check we repeat the 50-task
 rankings with 100 tie-breaking seeds per pair. Requiring both development

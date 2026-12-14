@@ -4,6 +4,8 @@
 > Ahmad Hassan and Javeria Jabeen, MNS University of Agriculture, Multan,
 > Pakistan.
 
+`v1.4-artifact` clarifies the missed regressions, date ordering and matched
+savings and adds a dependency-free price check (`python3 research/study/scripts/check_costs.py`).
 `v1.3-artifact` adds matched fixed audits, class-specific budgets, a flip-rate
 sweep, reversed date ties and a separate iid calibration. `v1.2-artifact`
 introduced finite-suite boundary calibration, temporal checks,

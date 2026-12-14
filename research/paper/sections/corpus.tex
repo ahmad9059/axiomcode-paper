@@ -70,8 +70,10 @@ two systems of a comparison, while the median absolute suite effect is
 opposing flows of task-level change, which is why sample size dominates the
 results.
 
-\paragraph{Cost.} Of \PriceReporters{} complete price records from one scaffold
-family, we use only the \NumSystemsWithCost{} systems outside the paired pool.
+\paragraph{Cost.} Among \PriceReporters{} loaded systems with complete prices,
+we exclude the \ExcludedPrices{} that appear as a baseline or candidate
+in any Verified pair so that evaluated systems cannot influence task selection
+through their own costs. The remaining \NumSystemsWithCost{} come from one scaffold family.
 Each task's reference price is its median across these runs.
 The median task costs \$\TaskCostMedian,
 the mean \$\TaskCostMean, and the most expensive \$\TaskCostMax. A full audit of

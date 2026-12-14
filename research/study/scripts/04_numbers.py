@@ -346,6 +346,8 @@ def main() -> int:
         "WorstAccept": f"{100*gate['worst_accept']:.2f}",
         "WorstReject": f"{100*gate['worst_reject']:.2f}",
         "FixedMatch": gate["fixed"]["tasks"],
+        "BoundarySaving": pct(1 - gate["primary"]["harmful"]["tasks"] / gate["fixed"]["tasks"]),
+        "ExcludedPrices": c["reporters"] - int(m["NumSystemsWithCost"]),
         "FixedMatchDet": f"{100*gate['fixed']['detection']:.2f}",
         "FixedMatchCost": money(gate["fixed"]["cost"]),
         "ReverseHarm": gate["reverse"]["harmful"]["n"],

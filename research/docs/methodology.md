@@ -80,11 +80,18 @@ The wrong-decision bound is for the fixed population, not future runs.
 `completion_cost` charges a full suite on holds and actual cost on early
 decisions. Completing holds does not reverse early errors.
 
-Costs are reported over all comparisons and over harmful ones. The matched fixed
-audit for random sampling is the smallest budget on a 5-task grid whose exact
-detection reaches the sequential detection: the sequential audit saves 35% on
-average but 3% on harmful changes, because the saving comes from accepting
-non-harmful changes early.
+The eight-look boundary gate averages 292.30 tasks on harmful comparisons.
+The first matching fixed boundary budget on the five-task grid is 345,
+a saving of 15.28% before completion. The 80-look Wald design has a
+different fixed Wald comparator and saves about 3% on harmful comparisons.
+
+For Verified, exclude every reporter used as either side of a comparison
+before taking task medians (39 loaded price reporters minus 10 targets).
+The full price is twice the sum of the 500 medians. Uniform sampling of
+345 tasks costs 345/500 of that in expectation. For class means with
+completion, average `completion_cost` for `threshold=boundary` in
+`exact_sequential.csv`, grouping by the integer net from `pairs.csv`.
+This accounts for the prices of actual outcomes along stopping paths.
 
 ## Inference
 

@@ -1,15 +1,12 @@
-Can a team stop a coding-agent audit early and still limit the risk of
-accepting a regression? We derive an exact rule for eight scheduled looks
-at a uniformly shuffled suite. For any fixed set of \NumTasks{} paired
-outcomes it bounds both false acceptance and false rejection by 2.5\%
-each, counting a decline of at least two percentage points as harmful.
-With ten losses and no gains, an adjusted Wald rule accepts the regression
-\SparseCoarse\% of the time, compared with \SparseBound\% for the exact rule.
-We replay \NumPairs{} pairs of SWE-bench Verified submissions sharing a
-model identifier. On the \NumHarmful{} harmful pairs the exact rule detects
-\BoundExact\% and falsely accepts \BoundAccept\%, using \BoundHarm{} tasks
-on average. On the \NumNeutral{} neutral pairs it uses \NeutralTasks{}
-tasks and still defers \BoundNeutralHold\% at the 400-task cap.
-A separate rule for independent draws detects \IidDetect\% in scenarios
-based on the same harmful pairs. The archive records only one execution
-per system and task, so these scenarios cannot establish live performance.
+How much of a benchmark must a team run before it can rule out a
+coding-agent regression? We derive a stopping rule that bounds the risk
+of either wrong verdict for every fixed suite sampled in random order.
+On a suite with ten losses and no gains, an adjusted Wald rule accepts
+the regression \SparseCoarse\% of the time, compared with \SparseBound\%
+for the exact rule. In a replay of SWE-bench Verified submissions sharing
+a model identifier, the exact rule detects \BoundExact\% of harmful
+comparisons using \BoundHarm{} tasks on average. Nearly two in five
+remain undetected at the 400-task cap, mostly because the rule defers.
+It also defers \BoundNeutralHold\% of neutral comparisons. The guarantee
+covers sampling from recorded outcomes; the archive cannot tell us how
+often a fresh execution would change the verdict.

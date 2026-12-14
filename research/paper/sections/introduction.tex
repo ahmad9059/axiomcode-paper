@@ -50,7 +50,6 @@ score the resulting decisions under task caps, dollar caps and early stopping.
 \paragraph{Contributions.} We calibrate a stopping rule against the two
 net task counts on opposite sides of the harm threshold. This gives a
 per-suite error bound even when few tasks change. We then compute exact
-stopping probabilities and compare costs at matched detection. Finally,
-we examine what changes if tasks are drawn independently from a common
-distribution or selected by historical rankings. Only the first of these
-alternatives admits our second, multinomial calibration.
+stopping probabilities and compare costs at matched detection. We also
+measure how well rankings learned from prior submissions transfer to new
+comparisons.

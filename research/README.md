@@ -4,6 +4,12 @@
 
 Run from the directory containing `Makefile`. The anonymous supplement includes
 the analysis and generated evidence; the manuscript is supplied separately.
+For a dependency-free price check, run `python3 research/study/scripts/check_costs.py`.
+It lists the excluded reporters, checks donor IDs and counts, and recomputes
+the fixed price and class means from stored task prices and pair costs.
+To rebuild the underlying medians from raw records use `make fetch` and
+`make corpus` with the study environment.
+
 `make docker-study` builds the locked environment, runs the tests and
 regenerates the results. For a local Python 3.14 environment:
 

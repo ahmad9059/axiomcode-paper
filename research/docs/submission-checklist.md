@@ -1,10 +1,12 @@
-# Submission checklist, v1.3
+# Submission checklist, v1.4
 
 Use `build/main.pdf` for named review. For double-blind submission use
 `build/main-anon.pdf` and, where separate supplements are permitted,
 `build/anonymous-artifact.tar.gz`. Both are produced by `make review` after
 `make release`. Do not send the repository history or the named PDF for
 anonymous review.
+The public repository is discoverable by title. Check the venue's public
+artifact policy before relying on the anonymous files for double-blind review.
 
 ## Content
 - [x] Abstract gives the target, population, replay result and scope of the bound

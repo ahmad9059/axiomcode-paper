@@ -1,22 +1,15 @@
 \section{Threats to Validity}
 \label{sec:threats}
 
-\paragraph{Replay instead of execution.} The archive holds one run per system and
-task, so the study measures what each audit would conclude from those recorded
-outcomes, and the reference effect is itself a single run of each system.
-Run-to-run variance and environment flakiness are not identified; in a related
-setting, identical runs of a coding agent varied more than different agent--model
-pairings \citep{arino2026identical}. Two consequences follow. First, the labels
-carry run noise: a comparison labelled harmful may not be harmful in
-expectation, and the reverse. Second, the finite-population correction treats
-the recorded outcomes as fixed, which is right for the replay but not for a live
-audit, where outcomes are random and the target is expected performance. A
-census does not remove run-to-run noise, so a corrected interval would be too
-narrow there. Dropping the correction does not identify execution variance.
-The iid gate allows fresh random outcomes if pairs are independent draws
-from one stable law. Shared environments or adaptive task choice can
-break that assumption. Replicated runs would help separate execution
-variance from task differences.
+\paragraph{Execution noise.} The main threat to external validity is that
+the archive records one run per system and task. We cannot separate task
+differences from run-to-run variation or environment failures. Repeated
+runs of the same agent can vary substantially \citep{arino2026identical}.
+A recorded regression may therefore disappear or reverse on rerun.
+A census resolves sampling uncertainty about the recorded suite only.
+Neither dropping the finite-population correction nor resampling archived
+frequencies identifies execution variance. Estimating it requires fresh
+replicated runs, with shared environments and task selection accounted for.
 
 \paragraph{Historical comparisons.} The comparisons are different scaffolds,
 often from different teams, not successive commits to one harness, and a shared

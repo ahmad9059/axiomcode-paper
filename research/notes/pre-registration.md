@@ -133,3 +133,10 @@ class and matched detection retrospectively on an 80-point single-look
 boundary grid. We added a separate iid multinomial gate and scenarios with
 the archived frequencies as inputs. These are model calculations, not new
 executions or validation against a deployment population.
+
+## Amendment 6 (reporting only, v1.4)
+
+Moved date reversal into the primary results, reported the fraction of
+harmful comparisons undetected at the cap and the matched saving on that
+class, and described independent draws as a sensitivity analysis. Added
+an offline price cross-check. No labels, schedules or estimates changed.
