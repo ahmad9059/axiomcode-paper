@@ -124,3 +124,23 @@ decline and the margin. It is a projection for that design, not a lower bound.
 
 Per-task sensitivity is compared between halves of the corpus split by model
 group. Groups are system-disjoint, so no system appears on both sides.
+
+## Post-review gate comparisons
+
+`08_gate.py` calibrates 80 separate one-look rules (5 through 400 by 5)
+with 2.5% per tail and compares mean rejection on the 22 harmful cases
+to the eight-look boundary rule. `gate.json` → `fixed` is this match.
+`facts.json` → `seq_matched_random_exact` always uses a fixed **Wald**
+comparator, even for a sequential boundary row. Each hold at the 400-task
+cap costs 100 additional tasks under completion. The date check exchanges
+candidate and baseline for every tied date, recomputing paths and labels.
+The flip curve holds losses minus gains at ten and varies their sum.
+
+`09_iid.py` uses the eight scheduled looks but samples independently with
+replacement. At mean -0.02 the gain/loss/tie law is a mixture of
+(0,.02,.98) and (.49,.51,0). Conditional on the number of draws from
+the second component, the two binomial counts have integer joint weights
+with denominator 100^k. Both tails must pass for every possible component
+count, so mixing cannot violate the bound. The recursion propagates surviving
+mass using the same probabilities at every draw. Frequencies in `iid_pairs.csv`
+describe scenarios based on recorded pairs, not estimates of live error rates.

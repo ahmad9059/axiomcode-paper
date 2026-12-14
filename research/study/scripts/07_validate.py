@@ -53,6 +53,21 @@ def main():
     assert np.allclose(seq.reject + seq.accept + seq.hold, 1, atol=1e-10, rtol=0)
     bound = seq[seq.threshold == "boundary"].merge(pairs, on="pair_id")
     harm = bound[bound.net <= -10]
+    gate = json.loads((RES / "gate.json").read_text())
+    curve = pd.read_csv(RES / "boundary_fixed.csv")
+    assert list(curve.budget) == list(range(5, 401, 5))
+    assert np.allclose(curve.reject + curve.accept + curve.hold, 1)
+    assert curve[curve.reject >= harm.reject.mean()].budget.min() == gate["fixed"]["tasks"]
+    for k in (200, 400):
+        fixed = seq[seq.threshold == f"boundary{k}"]
+        assert np.isclose(fixed[fixed.pair_id.isin(harm.pair_id)].reject.mean(),
+                          curve.loc[curve.budget == k, "reject"].iloc[0])
+    assert gate["reverse"]["harmful"]["n"] == len(harm) + len(gate["tied_nets"])
+    assert np.isclose(gate["primary"]["all"]["tasks"], bound.n_tasks_x.mean())
+    iid = pd.read_csv(RES / "iid_pairs.csv").merge(pairs, on="pair_id", validate="1:1")
+    assert len(iid) == len(pairs) and iid.tasks.between(50-1e-8, 400+1e-8).all()
+    assert np.allclose(iid.reject + iid.accept + iid.hold, 1, atol=1e-10, rtol=0)
+    assert iid[iid.net <= -10].accept.max() <= .025 and iid[iid.net > -10].reject.max() <= .025
     assert len(harm) == facts["corpus"]["n_harmful"]
     assert harm.accept.max() <= 0.025 and bound[bound.net > -10].reject.max() <= 0.025
     assert np.isclose(1-harm.accept.mean(), facts["completion"]["detect"])

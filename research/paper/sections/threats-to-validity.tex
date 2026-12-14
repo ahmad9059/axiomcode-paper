@@ -13,8 +13,10 @@ the recorded outcomes as fixed, which is right for the replay but not for a live
 audit, where outcomes are random and the target is expected performance. A
 census does not remove run-to-run noise, so a corrected interval would be too
 narrow there. Dropping the correction does not identify execution variance.
-A live study would need replicated runs and a model for dependence between
-them. Run noise could also change the ranking of policies.
+The iid gate allows fresh random outcomes if pairs are independent draws
+from one stable law. Shared environments or adaptive task choice can
+break that assumption. Replicated runs would help separate execution
+variance from task differences.
 
 \paragraph{Historical comparisons.} The comparisons are different scaffolds,
 often from different teams, not successive commits to one harness, and a shared

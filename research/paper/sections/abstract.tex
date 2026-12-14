@@ -1,20 +1,15 @@
-How many benchmark tasks must a team rerun before it can distinguish a
-regression from sampling error? We replay nine sampling policies on
-\NumPairs{} pairs of SWE-bench Verified submissions sharing a model identifier.
-The target is the recorded difference over all \NumTasks{} tasks. Of the
-\NumHarmful{} comparisons with a decline of at least two percentage points,
-a random 50-task audit rejects \DetRandomFifty\%, accepts \FARandomFifty\%
-and defers \HarmHoldRandomFifty\% using a paired Wald interval. A point
-estimate instead accepts \PointFARandomFifty\%. Ranking tasks by historical
-outcome changes raises detection to \DetSensFifty\%, but the advantage
-vanishes when training uses only earlier submissions. Repeated testing
-introduces a separate risk: on a constructed suite with ten losses and no
-gains, even Bonferroni-adjusted normal thresholds accept the regression
-\SparseCoarse\% of the time in eight looks. We derive an exact gate for
-uniform sampling without replacement that bounds each wrong decision by
-2.5\% over the schedule. It detects \BoundDet\% of recorded regressions at
-a mean of \BoundTasks{} tasks across all comparisons. Completing the suite on
-deferrals raises detection to \CompletionDetect\% at a mean reference cost of
-\$\CompletionCost{} versus \$\FullSuiteCost{} for always running all tasks.
-The guarantee concerns
-sampling from a fixed suite; the archive cannot identify run-to-run variation.
+Can a team stop a coding-agent audit early and still limit the risk of
+accepting a regression? We derive an exact rule for eight scheduled looks
+at a uniformly shuffled suite. For any fixed set of \NumTasks{} paired
+outcomes it bounds both false acceptance and false rejection by 2.5\%
+each, counting a decline of at least two percentage points as harmful.
+With ten losses and no gains, an adjusted Wald rule accepts the regression
+\SparseCoarse\% of the time, compared with \SparseBound\% for the exact rule.
+We replay \NumPairs{} pairs of SWE-bench Verified submissions sharing a
+model identifier. On the \NumHarmful{} harmful pairs the exact rule detects
+\BoundExact\% and falsely accepts \BoundAccept\%, using \BoundHarm{} tasks
+on average. On the \NumNeutral{} neutral pairs it uses \NeutralTasks{}
+tasks and still defers \BoundNeutralHold\% at the 400-task cap.
+A separate rule for independent draws detects \IidDetect\% in scenarios
+based on the same harmful pairs. The archive records only one execution
+per system and task, so these scenarios cannot establish live performance.

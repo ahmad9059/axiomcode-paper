@@ -135,6 +135,7 @@ def exact_random(
     margin: float = 0.02,
     z: float = z_for(),
     fpc: bool = True,
+    fixed_bounds: dict | None = None,
 ) -> pd.DataFrame:
     """Exact single-audit probabilities for a uniform random sample of ``k`` tasks.
 
@@ -145,6 +146,7 @@ def exact_random(
     correction as a sensitivity check, without modelling execution noise.
     """
     from scipy.special import gammaln
+    from .boundary import score
 
     from .decision import decide_arrays, half_width
 
@@ -170,15 +172,22 @@ def exact_random(
             hw = half_width(gg, ll, n, population, z)
             covers = np.where(hw == 0, (gg - ll) * N == pair.net * k,
                               np.abs((gg - ll) / k - pair.net / N) <= hw)
-            for rule in ("point", "ci"):
-                dec = decide_arrays(gg - ll, n, hw, margin, rule)
+            for rule in (("boundary",) if fixed_bounds is not None else ("point", "ci")):
+                if rule == "boundary":
+                    if as_fraction(margin) != Fraction(1, 50):
+                        raise ValueError("boundary calibration requires the 2 pp margin")
+                    lo, hi = fixed_bounds[k]
+                    rank = score(gg, ll, k)
+                    dec = np.where(rank < lo, "reject", np.where(rank > hi, "accept", "inconclusive"))
+                else:
+                    dec = decide_arrays(gg - ll, n, hw, margin, rule)
                 rows.append({
                     "budget_unit": "tasks", "budget": float(k), "policy": "random",
                     "rule": rule, "pair_id": pair.pair_id,
                     "reject": float(p[dec == "reject"].sum()),
                     "accept": float(p[dec == "accept"].sum()),
                     "hold": float(p[dec == "inconclusive"].sum()),
-                    "covers": float(p[covers].sum()),
+                    "covers": None if rule == "boundary" else float(p[covers].sum()),
                     "delta_hat": float(pair.net / N),
                     "n_tasks": float(k),
                 })

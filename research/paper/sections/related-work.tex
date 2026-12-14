@@ -48,9 +48,12 @@ once a minimum detectable effect is reached, and \citet{waudbysmith2020cs}
 construct confidence sequences for sampling without replacement that stay valid
 under continuous monitoring. Risk-limiting election audits likewise test
 thresholds on finite lists of bounded values \citep{stark2020shangrla}.
-We compare normal thresholds with a
-scheduled test that exploits the three possible paired outcomes. It controls
-the two wrong decisions directly, without constructing a confidence sequence.
+Our contribution is a scheduled calibration for paired ternary outcomes.
+Like Fisher's exact test it counts samples under a fixed population, but
+the net margin leaves the total number of discordances unknown. We take
+the worst tail over that count at each of two adjacent nets. Unlike a
+one-sided risk limit for confirming an election outcome, the audit can
+stop in either direction, with a separate bound for each error.
 
 \paragraph{Benchmarks and practice.} SWE-bench \citep{jimenez2024swebench}
 follows the reproducible-repair tradition of Defects4J \citep{just2014defects4j}

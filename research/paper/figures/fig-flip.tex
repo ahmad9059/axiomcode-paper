@@ -1,0 +1,21 @@
+\begin{figure}[t]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=\columnwidth,height=4.3cm,
+      tick label style={font=\scriptsize},label style={font=\scriptsize},
+      legend style={font=\scriptsize,draw=none,at={(0.98,0.98)},anchor=north east},
+      xlabel={Tasks with different outcomes (\%)},ylabel={False acceptance (\%)},
+      xmin=1,xmax=21,xtick={2,4,6,10,20},ymin=0,ymax=9,ytick={0,2.5,5,7.5}]
+      \addplot+[mark=*,thick,orange!80!black] table[col sep=space,x=flip,y=wald] {figures/data/flip.csv};
+      \addplot+[mark=square*,thick,blue!70!black] table[col sep=space,x=flip,y=boundary] {figures/data/flip.csv};
+      \addplot[gray,dashed,domain=1:21] {2.5};
+      \legend{Adjusted Wald,Boundary,Error limit}
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Eight looks at a fixed two-point decline. Points give exact
+  probabilities for five suites; lines connect the evaluated cases.}
+  \Description{Wald exceeds the limit at two and four percent flips.
+  The boundary gate stays below it in all five cases.}
+  \label{fig:flip}
+\end{figure}

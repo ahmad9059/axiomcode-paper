@@ -1,4 +1,4 @@
-# Submission checklist, v1.2
+# Submission checklist, v1.3
 
 Use `build/main.pdf` for named review. For double-blind submission use
 `build/main-anon.pdf` and, where separate supplements are permitted,

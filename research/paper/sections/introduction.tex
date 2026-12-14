@@ -1,9 +1,15 @@
 \section{Introduction}
 \label{sec:intro}
 
-A coding agent is a model wrapped in a harness: the prompts, the tools that
-read and edit files, the policy that compacts context, the retry rules, and the
-checks that must pass before the agent claims success. Harness design can move
+A candidate coding agent loses ten tasks that its predecessor solved
+and gains none on a 500-task suite. A team that treats a two-point decline
+as harmful should reject it. Yet an audit that checks a paired Wald
+interval every 50 tasks up to 400 accepts this candidate with probability
+\SparseCoarse\%, even after adjusting for eight looks. Missing all ten
+losses makes the candidate look both safe and unusually predictable.
+
+An agent's harness determines its prompts, tools, retry rules and checks
+before it claims success. Harness design can move
 outcomes as much as model choice. \citet{li2026findingfit} evaluate
 \NumFindingFitConfigs{} model--harness configurations and find that the ranking
 of two frontier models reverses between scaffolds. Component studies report
@@ -41,14 +47,10 @@ cannot establish the effect of changing a single harness component. Nine
 policies order tasks using metadata and outcomes from disjoint systems. We
 score the resulting decisions under task caps, dollar caps and early stopping.
 
-\paragraph{Contributions.} First, we compute the probabilities of all three
-verdicts under uniform random sampling, including the joint effect of
-repeated looks. At 50 tasks a paired interval rejects \DetRandomFifty\% of
-harmful comparisons and holds \UsefulHoldRandomFifty\% of useful ones.
-Second, we test how well task rankings transfer. Sensitivity ranking raises
-pooled detection to \DetSensFifty\% but overstates the decline, and its
-advantage depends on which historical comparisons inform the ranking.
-Third, we show why a low average error need not protect a particular suite.
-We give an explicit counterexample to the normal stopping rule and a
-finite-population alternative with a bound on each wrong decision. We also
-price a workflow that completes the suite whenever the rule defers.
+\paragraph{Contributions.} We calibrate a stopping rule against the two
+net task counts on opposite sides of the harm threshold. This gives a
+per-suite error bound even when few tasks change. We then compute exact
+stopping probabilities and compare costs at matched detection. Finally,
+we examine what changes if tasks are drawn independently from a common
+distribution or selected by historical rankings. Only the first of these
+alternatives admits our second, multinomial calibration.

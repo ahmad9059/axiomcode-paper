@@ -3,8 +3,10 @@
 
 \paragraph{Choosing an audit.} With a hard 50-task cap, use a ranked subset
 to look for failures, not to estimate the suite effect. If a wrong release
-matters more than a delayed one, precommit to uniform sampling and the
-boundary gate. The eight-look design requires capacity for up to 400 tasks,
+matters more than a delayed one, first specify the target. Use the
+boundary gate with uniform sampling for fixed outcomes, or the multinomial
+gate for independent draws from a stable task and execution distribution.
+The finite-suite design requires capacity for up to 400 tasks,
 or \NumTasks{} if every hold must be resolved. The mean cost depends on how
 often the team encounters changes near the margin. A team making mostly
 small edits should not budget from the pooled mean alone.

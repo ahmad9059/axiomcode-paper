@@ -94,6 +94,8 @@ study:
 	$(PY) $(STUDY)/scripts/05_extended.py
 	$(PY) $(STUDY)/scripts/03_figures.py
 	$(PY) $(STUDY)/scripts/06_extended_tables.py
+	$(PY) $(STUDY)/scripts/08_gate.py
+	$(PY) $(STUDY)/scripts/09_iid.py
 	$(PY) $(STUDY)/scripts/04_numbers.py
 	$(PY) $(STUDY)/scripts/07_validate.py
 	@echo "==> tables and numbers regenerated"

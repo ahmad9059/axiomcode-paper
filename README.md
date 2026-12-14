@@ -4,7 +4,9 @@
 > Ahmad Hassan and Javeria Jabeen, MNS University of Agriculture, Multan,
 > Pakistan.
 
-`v1.2-artifact` adds finite-suite boundary calibration, temporal checks,
+`v1.3-artifact` adds matched fixed audits, class-specific budgets, a flip-rate
+sweep, reversed date ties and a separate iid calibration. `v1.2-artifact`
+introduced finite-suite boundary calibration, temporal checks,
 independent prices and a joint permutation analysis. `v1.0-artifact` and
 `v1.1-artifact` preserve earlier analyses. See `research/notes/pre-registration.md`
 for the amendment history.
@@ -61,7 +63,7 @@ make docker-study
 ```
 
 builds a Python 3.14 image from `requirements.lock`, runs the tests, and
-regenerates every table, figure source, and number inside it.
+regenerates the tables, figure data and numeric macros in the mounted folders.
 
 ## Layout
 
@@ -76,7 +78,7 @@ research/
     bibliography/references.bib
   study/
     src/harness_audit/        corpus, policies, gates, runner, analysis
-    scripts/                  fetch_raw.sh and pipeline stages 00..07
+    scripts/                  fetch_raw.sh and pipeline stages 00..09
     tests/                    unit tests, including the audit regressions
     requirements.lock         exact package versions
     Dockerfile

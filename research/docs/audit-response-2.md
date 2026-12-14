@@ -1,4 +1,4 @@
-# Response to the second external audit
+# Response to the second review
 
 The audit inspected tag `v1.0-artifact` (commit `9054153`). That tag is left in
 place. The corrected study is tagged `v1.1-artifact`. Every item below was

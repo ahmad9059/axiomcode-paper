@@ -1,15 +1,11 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-At 50 tasks, a random paired interval defers \HarmHoldRandomFifty\% of harmful
-comparisons. Removing the option to defer raises false acceptance from
-\FARandomFifty\% to \PointFARandomFifty\%. Selecting tasks by past changes
-can increase detection, but that advantage was absent when only earlier
-comparisons informed sensitivity ranking.
-
-The distinction between computing a rule's error exactly and controlling it
-matters. An approximate rule with low average error failed on a suite with
-only ten losses. Calibrating against both boundary net counts instead
-limits errors for every fixed suite under the specified random design.
-The next test is prospective: repeated executions of small edits to the same
-harness, with the margin and stopping schedule set before observing outcomes.
+At the same two-point decline, the number of tasks that change can decide
+whether an adjusted Wald audit meets its error budget. Calibrating over
+all feasible flip counts gives a guarantee for each fixed suite. It costs
+more than the eight-look Wald rule in this replay. Even with early stopping,
+teams that resolve every hold should budget for \NeutralComplete{} tasks
+on average for changes like the neutral pairs here. A prospective test
+needs small edits to the same harness, fresh paired runs and a sampling
+plan suited to the expected performance a team wants to measure.

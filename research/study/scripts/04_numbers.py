@@ -333,6 +333,37 @@ def main() -> int:
     })
 
     valid = seq[("random", "boundary")]
+    gate = json.loads((DATA / "gate.json").read_text())
+    iid = json.loads((DATA / "iid.json").read_text())
+    wald = seq[("random", "bonferroni50")]
+    delta = next(r for r in det_rows if r["a"] == "delta_corr" and r["budget"] == 200)
+    m.update({
+        "DeltaLow": signed(delta["ci_lo"]), "DeltaHigh": signed(delta["ci_hi"]),
+        "DeltaAdjusted": f"{delta['p_holm']:.2f}",
+        "BoundExact": f"{100*valid['detect']:.2f}",
+        "WaldExact": f"{100*wald['detect']:.2f}",
+        "WaldAccept": f"{100*wald['false_accept']:.2f}",
+        "WorstAccept": f"{100*gate['worst_accept']:.2f}",
+        "WorstReject": f"{100*gate['worst_reject']:.2f}",
+        "FixedMatch": gate["fixed"]["tasks"],
+        "FixedMatchDet": f"{100*gate['fixed']['detection']:.2f}",
+        "FixedMatchCost": money(gate["fixed"]["cost"]),
+        "ReverseHarm": gate["reverse"]["harmful"]["n"],
+        "ReverseDet": pct(gate["reverse"]["harmful"]["reject"]),
+        "ReverseAccept": f"{100*gate['reverse']['harmful']['accept']:.2f}",
+        "IidDetect": pct(iid["harmful"]["reject"]),
+        "IidHold": pct(iid["neutral"]["hold"]),
+        "IidTasks": money(iid["harmful"]["tasks"]),
+    })
+    for label in ("neutral", "harmful", "useful"):
+        part = gate["primary"][label]
+        for field, suffix in (("tasks", "Tasks"), ("completed_tasks", "Complete"),
+                              ("completed_cost", "Price")):
+            m[label.title()+suffix] = money(part[field])
+    lines = ["flip wald boundary"] + [
+        f"{r['flip_pct']} {100*r['wald']:.6f} {100*r['boundary']:.6f}"
+        for r in gate["flip_curve"]]
+    (PAPER / "figures/data/flip.csv").write_text("\n".join(lines)+"\n")
     sparse = facts["sparse_accept"]
     m.update({
         "PriceReporters": c["reporters"], "SameAgent": c["same_agent"],

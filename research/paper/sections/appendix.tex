@@ -8,28 +8,15 @@
 The anonymous supplement contains the derived corpora, replay code,
 tests and generated tables. Run \texttt{make docker-study} to reproduce them.
 \else
-The replication supplement corresponds to \texttt{v1.2-artifact}.
+The replication supplement corresponds to \texttt{v1.3-artifact}.
 Run \texttt{make docker-study} from its root. After environment setup,
 the analysis runs offline from the derived corpus.
 \fi
-The pipeline runs eight scripts in six steps:
-
-\begin{enumerate}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item \texttt{00\_build\_corpus.py} reads the archive at the pinned commit and
-  the official task lists, and writes both corpora with their selection flows.
-\item \texttt{01\_run.py} replays every policy, budget, gate, and repetition,
-  including the sequential audits, and records package versions.
-\item \texttt{02\_analyze.py} computes per-comparison verdict probabilities
-  (exact for random sampling), summaries by truth class, group-level contrasts,
-  and the projection.
-\item \texttt{05\_extended.py} runs the margin sweep, the group-disjoint
-  transfer check, per-group detection, and the hypothesis verdicts.
-\item Three writers produce the figure data (\texttt{03\_figures.py}), the
-  robustness tables (\texttt{06\_extended\_tables.py}), and the core tables and
-  every number quoted in the text (\texttt{04\_numbers.py}).
-\item \texttt{07\_validate.py} checks both grids, cost caps, census decisions,
-  probability totals and completion costs.
-\end{enumerate}
+The supplement maps scripts to outputs. In particular,
+\texttt{08\_gate.py} checks fixed budgets, flips and date ties;
+\texttt{09\_iid.py} computes the independent-draw scenarios.
+The validation stage checks both grids, cost caps, census decisions,
+probability totals and completion costs.
 
 Replay seeds depend on comparison, policy and repetition. No stage calls a
 language model. Tests independently sum the error tails for all 3,936
@@ -48,18 +35,6 @@ transfer restrictions, uncorrected variance, detection contrasts and joint
 repository shuffle. The amendment log records the sequence of decisions.
 
 \subsection{Supplementary tables}
-
-\begin{table}[H]
-  \centering
-  \footnotesize
-  \setlength{\tabcolsep}{3pt}
-  \input{tables/threeway}
-  \caption{Verdicts at 50 tasks, interval gate, in percent of harmful and of
-  useful comparisons. Rows sum to 100 within each class up to rounding.}
-  \Description{Table of reject, accept and hold rates for harmful and useful
-  comparisons at fifty tasks for nine policies.}
-  \label{tab:threeway}
-\end{table}
 
 \begin{table}[H]
   \centering

@@ -35,7 +35,10 @@ Hypotheses:
 - H4 declines just beyond the margin need most of the suite
 - H5 cheapest-first is worse than random sampling
 
-## Amendment 1 (after the first external review, commit 1f91f17)
+Review notes document feedback during drafting and AI-assisted revision.
+They do not establish independent human peer review.
+
+## Amendment 1 (after the first review, commit 1f91f17)
 
 - Harm label changed from "effect at least 2 pp and bootstrap interval
   excludes zero" to effect-based only. Reason: the filter removed small
@@ -46,7 +49,7 @@ Hypotheses:
   probabilities.
 - H3 reworded from "sub-margin declines" to "harmful changes".
 
-## Amendment 2 (after the second external review; released with Amendment 3 as v1.1-artifact)
+## Amendment 2 (after the second review; released with Amendment 3 as v1.1-artifact)
 
 - Interval replaced: the earlier implementation combined two Wilson intervals as
   if gains and losses were independent and under-covered (85% on a constructed
@@ -65,7 +68,7 @@ Hypotheses:
   budget.
 - Hypothesis verdicts computed from the data by the criteria below.
 
-## Amendment 3 (after the third external review)
+## Amendment 3 (after the third review)
 
 - Random sampling is computed exactly instead of averaged over 20 repetitions:
   multivariate hypergeometric sums at fixed budgets, and a forward recursion
@@ -120,3 +123,13 @@ exploratory, not preregistered.
   10 and 15 pp declines with no gains, about 20% flips or about 40% flips.
 - Preserve per-pair sequential probabilities and distinguish decisions at
   the final look from early stops. Remove obsolete legacy summary files.
+
+## Amendment 5 (post hoc, v1.3)
+
+After review we made the scheduled boundary gate the primary presentation.
+The original exploratory hypotheses are unchanged. We selected five flip
+rates at net -10, reversed all tied dates, decomposed completion costs by
+class and matched detection retrospectively on an 80-point single-look
+boundary grid. We added a separate iid multinomial gate and scenarios with
+the archived frequencies as inputs. These are model calculations, not new
+executions or validation against a deployment population.

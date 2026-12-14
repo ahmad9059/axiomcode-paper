@@ -1,7 +1,7 @@
 """Tests for the corpus, policies, gates, and aggregation code.
 
 Run with ``python -m pytest tests`` from ``research/study`` (PYTHONPATH=src).
-Several tests encode defects found in external review, so that they cannot
+Several tests encode defects found during review, so that they cannot
 silently return.
 """
 
@@ -26,6 +26,7 @@ from harness_audit.analysis import (
     sign_flip_p,
 )
 from harness_audit.boundary import critical_values, score
+from harness_audit.iid import iid_critical_values, iid_verdict
 from harness_audit.corpus import SystemRecord, build_pairs, outcome_frame
 from harness_audit.decision import (
     decide_arrays,
@@ -40,6 +41,27 @@ from harness_audit.runner import development_pairs
 
 ROOT = Path(__file__).resolve().parents[1]
 CORPUS = ROOT.parent / "data" / "corpus"
+
+
+def test_iid_conditional_tails():
+    for k, (lo, hi) in iid_critical_values([10, 30, 50]).items():
+        for j in range(k+1):
+            tails = [0, 0]
+            for g in range(j+1):
+                for x in range(k-j+1):
+                    r = score(g, j-g+x, k)
+                    w = (comb(j, g)*49**g*51**(j-g)
+                         * comb(k-j, x)*2**x*98**(k-j-x))
+                    if r < lo or r > hi:
+                        tails[int(r > hi)] += w
+            assert max(tails)*120 <= 100**k
+
+
+def test_iid_stopping_paths():
+    # Stop on either discordance, defer all ties to a second look.
+    bounds = {1: (-2000, 2000), 2: (-2000, 2000)}
+    assert iid_verdict(.3, .2, bounds) == pytest.approx(
+        dict(accept=.45, reject=.30, hold=.25, tasks=1.5))
 
 
 def _features(n: int = 120, seed: int = 0) -> TaskFeatures:

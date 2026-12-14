@@ -1,4 +1,4 @@
-# Response to the third external review
+# Response to the third review
 
 The review read the v1.1 draft. Each point was checked against the code and
 data before acting. Points that held were fixed in code, the results were

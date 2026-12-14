@@ -1,6 +1,51 @@
 \section{Results}
 \label{sec:results}
 
+\subsection{What the error bound buys}
+
+Hold the net change at $-10$ and increase the number of tasks that flip
+by adding matched gains and losses. With no gains, a prefix missing all
+ten losses produces a narrow interval centred at zero. The adjusted Wald
+rule falsely accepts with probability \SparseFine\% over 80 looks and
+\SparseCoarse\% over eight. At eight looks it also exceeds 2.5\% with
+five gains and fifteen losses (\cref{fig:flip}). The boundary gate stays
+below the limit. These are path probabilities for constructed populations.
+
+\input{figures/fig-flip}
+
+\paragraph{Same schedule, different rules.}
+On the \NumHarmful{} archived harmful comparisons, eight-look Wald detects
+\WaldExact\% and accepts \WaldAccept\%; the boundary gate detects
+\BoundExact\% and accepts \BoundAccept\% (\cref{tab:sequential}).
+Wald uses fewer tasks (\SeqFiftyRandomTasksAll{} versus \BoundTasks{}
+overall). The benefit of calibration is the bound for any suite.
+The largest individual boundary errors observed are \WorstAccept\% for
+accepting a harmful pair and \WorstReject\% for rejecting a non-harmful one.
+
+\paragraph{Matched detection.} Giving the full tail allocation to a single
+look detects \BoundFixedSmall\% at 200 tasks and \BoundFixedLarge\% at 400.
+On a five-task grid the first fixed boundary audit to reach the sequential
+rate uses \FixedMatch{} tasks (\FixedMatchDet\% detection, \$\FixedMatchCost{}).
+The sequential gate averages \BoundHarm{} tasks on harmful pairs, but can
+use 400. This retrospective match excludes the cost of resolving holds.
+
+\paragraph{Who pays for holds?} The \NumUseful{} useful comparisons need
+only \UsefulTasks{} tasks on average and defer \BoundUsefulHold\%.
+The \NumNeutral{} neutral ones need \NeutralTasks{} tasks and defer
+\BoundNeutralHold\%. Running the last 100 tasks on each hold raises the
+neutral mean to \NeutralComplete{} tasks (\$\NeutralPrice{}), compared
+with \HarmfulComplete{} (\$\HarmfulPrice{}) for harmful and
+\UsefulComplete{} (\$\UsefulPrice{}) for useful pairs.
+A census resolves holds correctly by definition. It cannot undo an early error.
+
+\paragraph{Independent draws.} We use each pair's empirical gain and loss
+frequencies as a hypothetical iid law and propagate the probabilities of
+all surviving paths with constant transition probabilities. The multinomial
+gate detects \IidDetect\% across harmful scenarios in \IidTasks{} tasks
+on average and holds \IidHold\% across neutral scenarios. Drawing with
+replacement removes the increasing precision near a census. The calibration
+also changes, so this gap does not estimate the effect of execution noise.
+
 \begin{table*}[t]
   \centering
   \small
@@ -44,9 +89,7 @@ those tasks rather than on the suite. At 50 tasks the median estimate is
 \RatioDeltaFifty$\times$ for DeltaSelect-style ranking, against
 \RatioRandomFifty$\times$ for random sampling. The interval inherits the bias: its
 coverage of the suite effect falls to \RankedCovMin--\RankedCovMax\% for the
-three ranked policies (\cref{fig:coverage}).
-
-\input{figures/fig-coverage}
+three ranked policies.
 
 Inflation also produces false alarms. Among the \NumBandInside{} comparisons
 whose decline is inside the margin, DeltaSelect-style ranking rejects
@@ -61,7 +104,10 @@ the \NumContrasts{} contrasts, only hardest-first at 50 tasks survives correctio
 (\DiffHardFifty\,pp), with only \CorrectHardFifty\% correct verdicts pooled across comparisons. On detection, averaged over the \DetContrastGroups{} groups with harmful
 comparisons, sensitivity ranking is within a few points of random sampling
 (\DetDiffSensFifty\,pp at 50 tasks, \DetDiffSensTwoHundred\,pp at 200). The
-pooled rates favour ranking because a few groups dominate: DeltaSelect-style
+DeltaSelect-style contrast at 200 tasks is \DetDiffDeltaTwoHundred\,pp
+(unadjusted bootstrap interval [\DeltaLow, \DeltaHigh], Holm $p=\DeltaAdjusted$).
+With only \DetContrastGroups{} groups this is descriptive. Effects vary:
+DeltaSelect-style
 ranking detects \GroupSonnetFourDelta\% of the harmful Claude~4 Sonnet
 comparisons at 50 tasks against \GroupSonnetFourRandom\% for random sampling,
 but \GroupThreeFiveDelta\% of the \GroupThreeFiveN{} in the largest group against
@@ -122,7 +168,7 @@ Across all harmful comparisons under random sampling, the point gate accepts
 \PointFARandomTwoHundred\% at 200, and \PointFARandomFourHundred\% at 400; the
 interval gate accepts at most \RandomFAMax\%.
 
-\subsection{Sequential audits}
+\subsection{More frequent Wald checks}
 
 Under random sampling the nominal rule checks the interval up to
 \NumLooks{} times. It rejects \SeqNomRandomDet\% of harmful changes but
@@ -134,30 +180,6 @@ and fixed rules both give about \SeqCorrect\% correct verdicts,
 but the sequential rule saves \MatchExactSavePct\% on average
 and only \MatchExactSaveHarmPct\% on harmful comparisons. These savings
 depend on the archive's mix of changes and exclude the cost of resolving holds.
-
-\paragraph{A counterexample.} Consider ten losses, no gains and 490 ties.
-This constructed comparison is harmful by definition. A prefix missing all
-ten losses has estimated effect zero and an unusually narrow Wald interval.
-The 80-look adjusted rule falsely accepts with probability \SparseFine\%.
-The eight-look version accepts \SparseCoarse\%, despite accepting only
-\SeqFiftyRandomFA\% on average among archived harmful comparisons. Both
-probabilities come from enumerating random paths, not simulated reruns.
-
-\paragraph{Boundary calibration.} On the same eight looks, the boundary gate
-accepts \SparseBound\% on the constructed case. Across archived harmful pairs
-it accepts \BoundAccept\% and rejects \BoundDet\%. It averages \BoundTasks{}
-tasks overall, but \BoundHarm{} on harmful pairs. For comparison, allocating
-the full tail budget to a single look at 200 or 400 tasks detects
-\BoundFixedSmall\% or \BoundFixedLarge\%. The sequential design uses roughly
-the smaller budget on average by allowing up to twice that budget per pair.
-
-\paragraph{Resolving holds.} The boundary gate defers \BoundNeutralHold\% of
-neutral comparisons but only \BoundUsefulHold\% of useful ones. If every
-hold at 400 tasks triggers a census, \CompletionHold\% of audits need the
-last 100 tasks. Reusing previous results raises mean cost from \$\BoundCost{}
-to \$\CompletionCost{} overall (\$\CompletionHarm{} on harmful pairs).
-Detection then reaches \CompletionDetect\% because every unresolved harmful
-pair is decided correctly at census. Early false acceptances remain.
 
 \begin{table}[t]
   \centering
@@ -222,13 +244,20 @@ can help on a new one.
 \subsection{Robustness}
 \label{sec:robust}
 
+\emph{Date ties.} All \SameDay{} same-day pairs are useful under identifier
+ordering, so dropping them leaves harmful detection unchanged. Reversing
+them gives \ReverseHarm{} harmful pairs. The boundary gate then detects
+\ReverseDet\% and falsely accepts \ReverseAccept\%.
+
 \emph{Training restrictions.} In a post hoc check we repeat the 50-task
 rankings with 100 tie-breaking seeds per pair. Requiring both development
 systems to predate the candidate leaves \PastPairs{} pairs with training data,
 \PastHarm{} harmful. Sensitivity ranking detects \PastSens\%, versus
 \PastRandom\% for random sampling on the same pairs and \PastDelta\% for
-correlation ranking. Excluding the entire target model string instead gives
+DeltaSelect-style ranking. Excluding the entire target model string instead gives
 \DisjointSens\%, \DisjointRandom\% and \DisjointDelta\%, respectively.
+Only DeltaSelect-style ranking beats random sampling in both checks
+among these two rankings.
 Removing the largest group from scoring alone leaves \OutsideHarm{} harmful
 pairs and reverses the pooled sensitivity advantage (\OutsideSens\% versus
 \OutsideRandom\%).

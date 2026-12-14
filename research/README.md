@@ -55,6 +55,8 @@ Two facts about the archive shape the loader:
 | replay | `01_run.py` | `data/results/runs_*.parquet`, `seq_*.parquet`, `group_harm.csv`, `run_meta.json` |
 | analysis | `02_analyze.py` | `data/results/facts.json`, per-comparison probabilities, summaries |
 | robustness | `05_extended.py` | margin sweep, group-disjoint transfer, per-group detection, hypothesis verdicts |
+| finite gate | `08_gate.py` | `gate.json`, `boundary_fixed.csv` (class costs, date reversal, flip rates, single-look grid) |
+| iid scenarios | `09_iid.py` | `iid.json`, `iid_pairs.csv` (hypothetical independent draws) |
 | figures | `03_figures.py` | `paper/figures/*.tex` and their CSV data |
 | tables | `06_extended_tables.py`, `04_numbers.py` | `paper/tables/*.tex`, `paper/preamble/numbers.tex` |
 | validate | `07_validate.py` | grid, cap, census and probability checks |

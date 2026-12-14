@@ -120,6 +120,19 @@ one to $-9$ gives the reverse argument. Summing the eight fixed-look bounds
 limits the probability of a wrong verdict to 2.5\% for either truth class.
 This bound concerns one fixed suite and schedule, not fresh executions.
 
+\paragraph{Expected performance under independent draws.}
+For a different target, let each paired outcome be an independent draw
+from the same distribution on gains, losses and ties. Harm now means
+$p_g-p_\ell\le-0.02$. By the same monotonicity argument, moving probability
+mass upward or downward to equality suffices for the respective tails.
+Every law at equality mixes $A=(0,.02,.98)$ and $B=(.49,.51,0)$ in
+gain, loss, tie order. Conditional on $j$ of $k$ draws coming from $B$,
+$g\sim\mathrm{Bin}(j,.49)$ and $\ell=j-g+X$ with independent
+$X\sim\mathrm{Bin}(k-j,.02)$. We sum these product probabilities and
+require each tail to meet the same allocation for every $j=0,\ldots,k$.
+Any mixture therefore meets it too. This conservative calibration needs
+no estimate of the flip rate. The schedule ends at 400 with no census.
+
 \paragraph{Inference.} Comparisons share systems and cluster into
 \NumGroupsAll{} model groups, of which \NumGroupsHarmful{} contain harmful
 comparisons. We compare each policy with random sampling on the probability of a
