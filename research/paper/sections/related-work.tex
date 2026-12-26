@@ -1,31 +1,29 @@
 \section{Related Work}
 \label{sec:related}
 
-\paragraph{Harness design.} \citet{yang2024sweagent} showed that the
-agent--computer interface changes resolve rate at fixed model capability.
-\citet{fan2026harnessdesign} vary planning, action space, and context management
-across 176 settings and find that context management pays off mainly by
-preventing overflow and that predefined tools help models with weak shell
-skills. \citet{lindenbauer2025complexity} find that observation masking halves
-cost relative to the raw agent while matching the solve rate of LLM
-summarisation. \citet{pan2026nlah} express harness policy as an executable
-document, and \citet{kc2026handoffdebt} measure the cost of resuming an
-interrupted task. We do not propose a harness; we study how to decide whether a
-change to one made it worse.
+\paragraph{Harness design.} \citet{yang2024sweagent} showed that a redesigned
+interface between agent and computer raises the resolve rate of an unchanged
+model. \citet{fan2026harnessdesign} cross planning, action space and context
+management in 176 settings. Managing context paid off chiefly when a run would
+otherwise outgrow its window, and ready-made tools chiefly helped models that
+handle a shell poorly. In \citet{lindenbauer2025complexity}, replacing old
+observations with placeholders cost about half as much as leaving the context
+alone and solved about as many tasks as LLM-written summaries.
+We do not propose a harness; we study how to decide whether a change to
+one made it worse.
 
 \paragraph{Subset selection for agent regression testing.} Two recent studies
-are the closest to ours. \citet{ayyad2026trajectory} evaluate 76
-subset-selection configurations for regression testing of software-engineering
-agents, including random sampling and selection by embedding or clustering of
-agent trajectories, across reruns, model changes, and framework changes; a 10\%
-trajectory-aware subset keeps the median estimation error below 5\%.
-\citet{asgari2026blackbox} compare 14 black-box strategies, which use neither
-the target agent nor past results, across ten agent benchmarks, and find that no
-single strategy is best at both success-rate estimation and early failure
-detection. Both papers judge a subset by how well it estimates a score or
-exposes failures. We judge the accept/reject/hold decision about a change:
-whether a harmful change is caught, whether a useful one is blocked, and whether
-the interval behind the verdict is calibrated.
+are the closest to ours. \citet{ayyad2026trajectory} test 76 ways of choosing a
+regression subset for software-engineering agents, from random sampling to
+clustering of past trajectories, across reruns, new models and new frameworks.
+With a tenth of the tasks, their trajectory-based choice estimates the resolve
+rate to within five points at the median. \citet{asgari2026blackbox} compare 14
+black-box strategies, which use neither the target agent nor past results,
+across ten agent benchmarks; the best strategy for estimating a success rate is
+not the best for exposing failures early. Both papers judge a subset by how well
+it estimates a score or exposes failures. We judge the accept/reject/hold
+decision about a change: whether a harmful change is caught, whether a useful
+one is blocked, and whether the interval behind the verdict is calibrated.
 
 \paragraph{Cheap evaluation of harness changes.} DeltaSelect
 \citep{conn2026deltaselect} ranks tasks by the fifth percentile of signed
@@ -35,39 +33,42 @@ It can select a negatively correlated task and cannot assess stability
 across trials. We call it the absolute-correlation proxy throughout.
 HarnessLens \citep{xu2026harnesslens} reports that a metric-only rule
 and an evidence gate disagree on 7 of 19 stored verification comparisons.
-\citet{lin2026ahe} pair each harness edit with a predicted effect that the next
-round checks, \citet{zhao2026beyondprompts} report the reliability of a selected
-harness next to its average lift, and \citet{li2026findingfit} show that model
-rankings do not transfer across harnesses.
+\citet{lin2026ahe} make each edit state its expected effect in advance and test
+that statement on the next round of results, \citet{zhao2026beyondprompts}
+report the reliability of a selected harness next to its average lift, and
+\citet{li2026findingfit} show that model rankings do not transfer across
+harnesses.
 
-\paragraph{Variance, sequential testing, and finite populations.}
-In 584 runs on one machine-learning task, \citet{arino2026identical} find that
-identical runs of an agent--model pairing vary more than the pairings differ
-from one another, so single-run outcomes such as those we replay carry noise
-that a replay cannot see. \citet{arviv2026stop} stop model evaluation
-once a minimum detectable effect is reached, and \citet{waudbysmith2020cs}
-construct confidence sequences for sampling without replacement that stay valid
-under continuous monitoring. Risk-limiting election audits likewise test
-thresholds on finite lists of bounded values \citep{stark2020shangrla}.
-Our contribution is a scheduled calibration for paired ternary outcomes.
-Like Fisher's exact test it counts samples under a fixed population, but
-the net margin leaves the total number of discordances unknown. We take
-the worst tail over that count at each of two adjacent nets. Unlike a
-one-sided risk limit for confirming an election outcome, the audit can
-stop in either direction, with a separate bound for each error.
+\paragraph{Run-to-run variation.} Repeated runs of one agent disagree.
+\citet{bjarnason2026randomness} collected 60,000 trajectories on SWE-bench
+Verified and saw the measured pass rate of an agent shift by 2.2 to 6.0 points
+with the choice of run. They put the cost of detecting a two-point change with 80\%
+power at about nine runs per agent. \citet{arino2026identical} ran each of six
+agent--model pairs 52 times on one machine-learning task; scores spread more
+within a pair than between the pair means. Our replay has one run
+per system. It inherits this noise and cannot measure it.
+
+\paragraph{Exact and sequential tests.} Exact unconditional tests of
+non-inferiority for matched pairs
+\citep{hsueh2001unconditional,sidik2003exact} face the unknown that we face: the
+margin fixes the net change but not how many outcomes flip. They take the worst
+case over that quantity and use monotonicity to search only the edge of the
+null. We carry the argument to a fixed suite, where the counts are
+hypergeometric, and to a schedule of looks that can stop in either direction
+with a separate bound for each error. Risk-limiting election audits also test
+thresholds on finite lists of bounded values \citep{stark2020shangrla}, but
+bound only the risk of confirming a wrong outcome. \citet{arviv2026stop} stop
+model evaluations with group-sequential rules for efficacy, equivalence,
+precision and futility. Confidence sequences for sampling without replacement
+\citep{waudbysmith2020cs,waudbysmith2024betting} allow a look after every task;
+we compare against them in \cref{sec:alternatives}.
 
 \paragraph{Benchmarks and practice.} SWE-bench \citep{jimenez2024swebench}
 follows the reproducible-repair tradition of Defects4J \citep{just2014defects4j}
 and GenProg \citep{le2012genprog}. The archived systems we replay include
 SWE-agent \citep{yang2024sweagent}, OpenHands \citep{wang2024openhands}, and
-Agentless \citep{xia2024agentless}. Treating a model-backed system as an artifact
-with its own regression surface is standard in production ML
-\citep{sculley2015hidden} and continuous delivery
-\citep{forsgren2018accelerate,beyer2016sre}.
-
-\paragraph{Statistics.} We adapt the Agresti--Min standard error for
-paired proportions \citep{agresti2005matched} with a finite-population
-correction, exact probabilities for random sampling without replacement,
-sign-flip randomisation tests at the level of model groups with Holm correction
-\citep{holm1979}, bootstrap intervals \citep{efron1993bootstrap}, and a
-normal-approximation power projection \citep{cohen1988statistical}.
+Agentless \citep{xia2024agentless}. \citet{sculley2015hidden} warn that in a
+machine-learning system a change to one input can shift everything downstream.
+Release pipelines answer such changes with tests: some Google teams ship any
+build whose tests all pass \citep{beyer2016sre}. A harness audit is that test
+for an agent, with outcomes too costly to collect in full.

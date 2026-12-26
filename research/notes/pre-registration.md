@@ -150,3 +150,24 @@ The comparator and sparse-prefix illustration are exploratory. We kept the
 original hypotheses and underlying calculations. Table 7 now describes H4
 as a projection, not observed power. The policy ID `delta_corr` still denotes
 the same absolute-correlation proxy, distinct from published DeltaSelect.
+
+## Amendment 8 (post hoc, v1.6)
+
+An AI-assisted pre-submission review asked whether the union bound over eight
+looks wastes error budget and how the gate compares with an anytime-valid test.
+We added (a) the exact probability of ever crossing each boundary for all 246
+suites per side, (b) schedule-wide tails, raised separately for each side and
+ordering until that probability reaches 2.5%, and (c) three betting tests for
+sampling without replacement at the same limit.
+
+This corrected an earlier reading. In v1.5 the exactly calibrated Wald rule
+deferred 84% of neutral pairs against 57% for the score R. Most of that gap
+came from the common 1/320 tail, which left Wald's acceptance budget unspent.
+At equal error the figures are 59% and 52%, and both rules average 192 tasks.
+The paper now credits the calibration rather than the score.
+
+The boundary gate keeps its 1/320 tails and all earlier estimates are
+unchanged. The betting rule quoted in the paper is the one of the three with
+the highest detection on these pairs, which favours it. The power figure and
+the margin and dollar-budget tables were dropped because the text gives their
+main values; the data files remain in the artifact.

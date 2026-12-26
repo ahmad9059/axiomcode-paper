@@ -8,20 +8,20 @@
 The anonymous supplement contains the derived corpora, replay code,
 tests and generated tables. Run \texttt{make docker-study} to reproduce them.
 \else
-The replication supplement corresponds to \texttt{v1.5-artifact}.
-Run \texttt{make docker-study} from its root. After environment setup,
+The replication supplement corresponds to \texttt{v1.6-artifact}. Run \texttt{make docker-study} from its root. After environment setup,
 the analysis runs offline from the derived corpus.
 \fi
 The file \texttt{calibration\_tails.csv} gives each cutoff, a maximizing
 population and the exact tail numerator and denominator for both orderings.
 The supplement also reports pair-level probabilities and class means before and
-after completion. \texttt{check\_costs.py} reproduces the price aggregates
+after completion, all three betting rules, the margin sweep and the
+full dollar-budget grid.
+\texttt{check\_costs.py} reproduces the price aggregates
 with the Python standard library.
 
-Replay seeds depend on comparison, policy and repetition. No stage calls a
-language model. Tests independently sum the error tails for all 3,936
-look and boundary composition combinations per ordering, check rank properties
-and compare the stopping recursion with simulation.
+No stage calls a language model. Tests independently sum the error tails for
+all 3,936 look and composition pairs per ordering and compare the stopping
+recursion with enumeration and simulation.
 
 \subsection{Analysis history}
 \label{sec:changes}
@@ -30,35 +30,23 @@ These are exploratory analyses. After initial results we removed the
 significance filter, changed interval and group tests, replaced majority
 votes with single-audit probabilities, corrected the Lite denominator,
 and separated development systems and price donors from targets. Later
-checks include the coarser schedule, boundary gate, census fallback,
+checks include the coarser schedule, boundary gate, completion,
 transfer restrictions, uncorrected variance, detection contrasts and joint
-repository shuffle. We added the exactly calibrated Wald comparison
-after review. The amendment log records the sequence of decisions.
+repository shuffle. We added the exactly calibrated Wald comparison,
+the schedule-wide calibration and the betting tests after AI-assisted reviews
+of earlier drafts, which are not external peer review. The amendment log has the sequence.
 
 \subsection{Supplementary tables}
 
 \begin{table}[H]
   \centering
   \footnotesize
-  \input{tables/usd-grid}
-  \caption{Harmful changes rejected (\%) under matched dollar budgets,
-  interval gate. Each policy buys the longest prefix of its ordering that fits
-  under the cap; no budget is exceeded.}
-  \Description{Table of detection rates under dollar budgets from ten to four
-  hundred dollars for nine policies.}
-  \label{tab:usd}
-\end{table}
-
-\begin{table}[H]
-  \centering
-  \footnotesize
-  \input{tables/margin}
-  \caption{Harmful changes rejected (\%) when harm is defined by different
-  margins. The second column is the number of harmful comparisons under each
-  margin.}
-  \Description{Table of detection for random and absolute-correlation selection at
-  four margins.}
-  \label{tab:margin}
+  \input{tables/cutoffs}
+  \caption{Cutoffs of the score $R$ for a 500-task suite, a two-point margin and
+  $k$ tasks run. Hold between the cutoffs and on ties. The boundary gate uses $1/320$ tails.}
+  \Description{Table of rejection and acceptance cutoffs at eight looks for the
+  boundary gate and the schedule-wide calibration.}
+  \label{tab:cutoffs}
 \end{table}
 
 \begin{table}[H]

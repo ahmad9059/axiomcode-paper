@@ -410,3 +410,35 @@ def test_archived_tallies_and_price_isolation(folder):
         d = y[p.cand_id] - y[p.base_id]
         assert ((d == 1).sum(), (d == -1).sum(), d.sum()) == (p.n_gain, p.n_loss, p.net)
         assert p.harmful == (50 * int(d.sum()) <= -len(y))
+
+
+def test_crossing_matches_enumeration_and_bounds_the_verdict():
+    from itertools import permutations
+
+    from harness_audit.boundary import crossing, score
+
+    cuts = {2: (-20000, 30000), 4: (-10000, 20000)}
+    suite = [1, 1, -1, 0, 0, 0]
+    orders = list(permutations(range(6)))
+    for side in (1, -1):
+        hits = 0
+        for order in orders:
+            d = [suite[i] for i in order]
+            hits += any((lambda r: r > cuts[k][1] if side > 0 else r < cuts[k][0])(
+                score(d[:k].count(1), d[:k].count(-1), k)) for k in cuts)
+        assert np.isclose(crossing(6, 2, 1, cuts, side), hits / len(orders), rtol=0, atol=1e-12)
+
+
+@pytest.mark.parametrize("gains,losses,side", [(0, 10, 1), (45, 55, 1), (245, 255, 1), (0, 9, -1), (45, 54, -1)])
+def test_betting_rules_respect_the_limit_on_boundary_suites(gains, losses, side):
+    import importlib.util
+
+    path = Path(__file__).resolve().parents[1] / "scripts/11_alternatives.py"
+    spec = importlib.util.spec_from_file_location("alternatives", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    d = np.array([1] * gains + [-1] * losses + [0] * (500 - gains - losses))
+    for name in module.STRATEGIES:
+        r = module.betting(d, np.random.default_rng(7), name)
+        wrong = r["accept"] if side > 0 else r["reject"]
+        assert wrong <= 0.025 + 3 * np.sqrt(0.025 * 0.975 / module.SIMS)

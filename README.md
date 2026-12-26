@@ -4,6 +4,11 @@
 > Ahmad Hassan and Javeria Jabeen, MNS University of Agriculture, Multan,
 > Pakistan.
 
+`v1.6-artifact` compares rules at equal error. With the whole 2.5% limit in use,
+the discordance score and an exactly calibrated Wald rule both average 192
+tasks and defer 52% and 59% of neutral pairs; a betting test costs about the
+same. This revises the larger gap reported in v1.5. It also corrects several
+citations, cites earlier exact tests for matched pairs and adds a data notice.
 `v1.5-artifact` compares two scores under identical exact calibration.
 On harmful pairs calibrated Wald detects 61.50% versus 60.62% for the
 discordance score, but on neutral pairs it defers 84% versus 57%.
@@ -70,20 +75,25 @@ make docker-study
 builds a Python 3.14 image from `requirements.lock`, runs the tests, and
 regenerates the tables, figure data and numeric macros in the mounted folders.
 
+## Licence and data
+
+The MIT licence covers the code. Outcome data derived from the SWE-bench
+archive keep their original terms; see `research/DATA_NOTICE.md`.
+
 ## Layout
 
 ```
 research/
   paper/                      manuscript (ACM sigconf)
     main.tex
-    preamble/{packages,macros,numbers}.tex
+    preamble/{packages,numbers}.tex
     sections/                 one file per section
     figures/                  pgfplots/TikZ sources and their CSV data
     tables/                   generated table fragments
     bibliography/references.bib
   study/
     src/harness_audit/        corpus, policies, gates, runner, analysis
-    scripts/                  fetch_raw.sh and pipeline stages 00..10
+    scripts/                  fetch_raw.sh and pipeline stages 00..11
     tests/                    unit tests, including the audit regressions
     requirements.lock         exact package versions
     Dockerfile

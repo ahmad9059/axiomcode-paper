@@ -86,6 +86,12 @@ def main():
     assert np.isclose(bound.completion_cost.mean(), facts["completion"]["cost"])
     assert (seq.completion_cost >= seq.cost_usd - 1e-9).all()
     assert (seq.completion_cost <= facts["corpus"]["full_suite_cost_usd"] + 1e-9).all()
+    alt = json.loads((RES / "alternatives.json").read_text())
+    for rule in ("score_r", "wald"):
+        for side in ("accept", "reject"):
+            assert alt[rule][side]["union_worst"] <= alt[rule][side]["worst"] <= 0.025
+    for rule in alt["rules"].values():
+        assert all(np.isclose(c["reject"] + c["accept"] + c["hold"], 1) for c in rule.values())
     print(f"boundary: {100*harm.reject.mean():.2f}% detect, {100*harm.accept.mean():.2f}% "
           f"false acceptance, {bound.n_tasks_x.mean():.2f} tasks; "
           f"with completion: {100*(1-harm.accept.mean()):.2f}% detect, "

@@ -98,3 +98,30 @@ def critical_values(population, looks, alpha=Fraction(1, 20), *, rank_grids=None
                                       attained=best/choose[population][k]))
         result[k] = tuple(cutoffs)
     return result
+
+
+def crossing(population, G, L, cutoffs, side, rank_grids=None):
+    """Probability that a random ordering ever crosses one boundary.
+
+    ``side`` is 1 for the acceptance cutoffs and -1 for the rejection cutoffs.
+    Ignoring stops on the other side can only raise the result, so it bounds
+    the wrong-verdict probability of the suite with G gains and L losses.
+    """
+    O = population - G - L
+    g, l = np.arange(G + 1)[:, None], np.arange(L + 1)[None, :]
+    live = np.zeros((G + 1, L + 1))
+    live[0, 0] = 1.0
+    total, last = 0.0, max(cutoffs)
+    for k in range(1, last + 1):
+        left = population - k + 1
+        step = live * np.clip(O - (k - 1 - g - l), 0, None) / left
+        step[1:] += (live * (G - g))[:-1] / left
+        step[:, 1:] += (live * (L - l))[:, :-1] / left
+        live = step
+        if k in cutoffs:
+            r = (score(g, l, k) if rank_grids is None else
+                 rank_grids[k][np.minimum(g, k), np.minimum(l, k)])
+            out = r > cutoffs[k][1] if side > 0 else r < cutoffs[k][0]
+            total += float(live[out].sum())
+            live = np.where(out, 0.0, live)
+    return total

@@ -9,19 +9,21 @@ interval every 50 tasks up to 400 accepts this candidate with probability
 losses makes the candidate look both safe and unusually predictable.
 
 An agent's harness determines its prompts, tools, retry rules and checks
-before it claims success. Harness design can move
-outcomes as much as model choice. \citet{li2026findingfit} evaluate
-\NumFindingFitConfigs{} model--harness configurations and find that the ranking
-of two frontier models reverses between scaffolds. Component studies report
-several points of solve rate from context management, planning, and the action
-space \citep{fan2026harnessdesign}, and automated harness search lifts pass@1 on
-Terminal-Bench 2 from 69.7\% to 77.0\% \citep{lin2026ahe}.
+before it claims success. Its design can matter as much as the choice of
+model. \citet{li2026findingfit} evaluate \NumFindingFitConfigs{}
+model--harness configurations and find that the ranking of two frontier models
+reverses between scaffolds. The effect of one component depends on the model:
+in \citet{fan2026harnessdesign}, adding a planning component moved
+SWE-bench Verified success by between $-2.6$ and $+11.6$ points across four
+models. Automated search over harness edits took one agent from 69.7\% to
+77.0\% on Terminal-Bench~2 \citep{lin2026ahe}.
 
 A team changing a prompt or retry rule needs to know whether the change
 hurt performance. On SWE-bench Verified \citep{swebenchdatasets},
 evaluating two systems on \NumTasks{} tasks costs about \$\FullSuiteCost{}
-at our reference prices. A sample is cheaper, but what does a passing
-sample tell the team? We study the decision to accept, reject or defer a
+at our reference prices. A sample is cheaper, and tooling already
+supports it: OpenHands can restrict a run to a seeded subset
+\citep{ayyad2026trajectory}. But what does a passing sample tell the team? We study the decision to accept, reject or defer a
 candidate when a decline of two percentage points counts as harmful.
 
 Prior work makes this cheaper in several ways. \citet{ayyad2026trajectory}
@@ -42,14 +44,15 @@ harmful changes occur, which varies between teams.
 
 \paragraph{Approach.} We replay \NumPairs{} comparisons between archived
 submissions with matching model identifiers. The recorded suite difference
-is the target. This design isolates task sampling from execution noise, but
-cannot establish the effect of changing a single harness component. Nine
+is the target. This design conditions on recorded outcomes. It measures the error from
+sampling tasks, not execution noise or the effect of a single harness
+component. Nine
 policies order tasks using metadata and outcomes from disjoint systems. We
 score the resulting decisions under task caps, dollar caps and early stopping.
 
 \paragraph{Contributions.} We calibrate a stopping rule against the two
 net task counts on opposite sides of the harm threshold. This gives a
-per-suite error bound even when few tasks change. With that bound held
-fixed, we show why one score accepts after a single gain while another
-defers. We compute exact stopping probabilities, compare costs at matched
-detection and test how well task rankings transfer to new comparisons.
+per-suite error bound even when few tasks change. With that bound held fixed, we compare two ways of scoring a sample and a betting test. At equal error
+both scores need the same number of tasks on average. We
+compute exact stopping probabilities and costs, and test how well task rankings
+transfer to new comparisons.

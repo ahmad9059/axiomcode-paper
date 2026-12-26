@@ -1,9 +1,10 @@
 \section{Corpus}
 \label{sec:corpus}
 
-\paragraph{Source.} The SWE-bench experiments archive records submissions and
-resolved tasks, with varying metadata. We use the Verified split
-\citep{swebenchdatasets}: \NumTasks{} tasks in \NumRepos{} repositories, with
+\paragraph{Source.} The SWE-bench experiments archive
+\citep{swebenchexperiments} records the tasks that each submission to the
+benchmark \citep{jimenez2024swebench} resolved, with varying metadata. We use
+the Verified split \citep{swebenchdatasets}: \NumTasks{} tasks in \NumRepos{} repositories, with
 Django holding \LargestRepoSharePct\% of them. The archive is pinned at commit
 \texttt{\ArchiveCommit}, and the official task list is checked against a
 recorded SHA-256 digest.
@@ -73,7 +74,7 @@ results.
 \paragraph{Cost.} Among \PriceReporters{} loaded systems with complete prices,
 we exclude the \ExcludedPrices{} that appear as a baseline or candidate
 in any Verified pair so that evaluated systems cannot influence task selection
-through their own costs. The remaining \NumSystemsWithCost{} come from one scaffold family.
+through their own costs. The remaining \NumSystemsWithCost{} are all mini-SWE-agent runs.
 Each task's reference price is its median across these runs.
 The median task costs \$\TaskCostMedian,
 the mean \$\TaskCostMean, and the most expensive \$\TaskCostMax. A full audit of

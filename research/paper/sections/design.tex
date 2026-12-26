@@ -95,8 +95,8 @@ $a=50(g-\ell)+k$, $b=50(g+\ell)+k$ and use the signed score
 \[
  R=\operatorname{sign}(a)\left\lfloor 1000a^2/b\right\rfloor .
 \]
-This scales distance from the margin by discordance, with integer ranks to
-keep ties intact. The gate accepts above an upper cutoff and rejects below a
+The factor 50 is $1/\delta$, not the look spacing. The score scales distance
+from the margin by discordance, with integer ranks to keep ties intact. The gate accepts above an upper cutoff and rejects below a
 lower one, holding on ties. Each tail gets $0.05/(2\cdot8)$ per look.
 
 To calibrate acceptance, enumerate all population gain and loss counts
@@ -120,7 +120,10 @@ populations by using the same permutation: raising a harmful population to
 net $-10$ can only enlarge each upper-tail event. Lowering a non-harmful
 one to $-9$ gives the reverse argument. Summing the eight fixed-look bounds
 limits the probability of a wrong verdict to 2.5\% for either truth class.
-This bound concerns one fixed suite and schedule, not fresh executions.
+This bound concerns one fixed suite and schedule, not fresh executions, and
+the cutoffs hold only for 500 tasks and a ten-task margin. We call the rule the
+\emph{boundary gate}. A team can \emph{complete} an audit that still holds at
+400 tasks by running the last 100.
 
 \paragraph{Sensitivity analysis: independent draws.}
 For a different target, let each paired outcome be an independent draw
@@ -140,8 +143,9 @@ no estimate of the flip rate. The schedule ends at 400 with no census.
 comparisons. We compare each policy with random sampling on the probability of a
 correct verdict, averaged within each model group so that a group counts once.
 Each contrast enumerates all sign flips of group differences, with Holm correction
-across \NumContrasts{} contrasts (eight policies at 50, 100, and 200 tasks), and
-we report unadjusted 95\% percentile intervals from 4,000 group resamples.
+\citep{holm1979} across \NumContrasts{} contrasts (eight policies at 50, 100, and 200 tasks), and
+we report unadjusted 95\% percentile bootstrap intervals
+\citep{efron1993bootstrap} from 4,000 group resamples.
 Resampling uses the computed group differences; it holds the development
 pools, rankings and replay seeds fixed. Enumeration gives a valid test
 under independent sign symmetry, which shared training data can violate.
@@ -164,8 +168,8 @@ during revision, including the harm label, the interval, and the policy tests;
 \cref{sec:changes} summarises the amendments. Verdicts in \cref{tab:hypotheses} are
 computed from the data by fixed criteria.
 
-\paragraph{Replication.} The Lite split gives a second corpus with \NumLiteTasks{}
-tasks. With the resolve rate computed against 300 tasks, \NumLiteNamed{} named
+\paragraph{Replication.} The Lite test split gives a second corpus with
+\NumLiteTasks{} tasks. With the resolve rate computed against 300 tasks, \NumLiteNamed{} named
 systems qualify and form \NumLitePairs{} comparisons, \NumLiteHarmful{} of them
 harmful, in \NumLiteGroups{} model groups. Harmful comparisons occur in only
 \NumLiteGroupsHarmful{} groups, so Lite supports descriptive checks but little

@@ -1,0 +1,15 @@
+\begin{tabular}{@{}l rr r rrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Harmful (\%)} & Neutral & \multicolumn{4}{c}{Mean tasks} \\
+\cmidrule(lr){2-3}\cmidrule(lr){5-8}
+Rule & Rej. & Acc. & held (\%) & harm. & useful & neut. & all \\
+\midrule
+Boundary gate ($R$, tails $1/320$) & 60.62 & 0.27 & 57 & 292 & 141 & 370 & 201 \\
+Exact Wald, tails $1/320$ & 61.50 & 0.09 & 84 & 287 & 170 & 390 & 223 \\
+$R$, schedule-wide tails & 62.08 & 0.48 & 52 & 283 & 131 & 361 & 192 \\
+Exact Wald, schedule-wide tails & 62.96 & 0.53 & 59 & 278 & 132 & 366 & 192 \\
+Betting, batches of 50 & 60.73 & 0.33 & 62 & 291 & 158 & 369 & 212 \\
+Betting, every task & 60.73 & 0.33 & 62 & 277 & 133 & 360 & 191 \\
+$R$, one look at 345 & 60.86 & 0.37 & 57 & 345 & 345 & 345 & 345 \\
+\bottomrule
+\end{tabular}

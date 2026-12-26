@@ -1,4 +1,4 @@
-\paragraph{Does the score matter?}
+\paragraph{Exact cutoffs for Wald.}
 To isolate the ordering from the calibration, we applied the same
 eight-look tail limits to the paired Wald statistic. Write $d=g-\ell$,
 $t=g+\ell$, $c=k/50$ and $m=k+2$. At fixed $k$ its ordering is that of
@@ -12,17 +12,28 @@ necessary, ties by losses. On the negative tail the derivative in $g$
 has the sign of $2(t+1)-(d+c)+2dc/m$, positive for $d+c<0$.
 Neither replacement can shrink the lower tail.
 
-The difference matters for sparse samples. At 200 tasks, Wald ranks
+The orderings differ on sparse samples. At 200 tasks, Wald ranks
 an all-tie prefix above one gain and no losses. On the ten-loss suite,
 the all-tie prefix has probability $\binom{300}{10}/\binom{500}{10}
->1/320$. Exact calibration must therefore withhold acceptance in both
-cases. In contrast, the all-tie and one-gain scores under $R$ are
+>1/320$. At a $1/320$ tail, exact calibration must
+therefore withhold acceptance in both cases. In contrast, the all-tie and one-gain scores under $R$ are
 200000 and 250000. Only the latter exceeds the cutoff of 222772.
 
-On harmful pairs, exactly calibrated Wald detects \ExactWaldDet\%,
-falsely accepts \ExactWaldFA\% and uses \ExactWaldHarm{} tasks
-(\ExactWaldCompleted{} with completion). It takes longer on non-harmful
-pairs: it uses \ExactWaldUseful{} tasks on useful pairs and
-defers \ExactWaldHold\% of neutral pairs. With completion, the mean
-over all neutral pairs is \ExactWaldNeutral{} tasks versus
-\NeutralComplete{} for $R$.
+\paragraph{Equal error, not equal tails.} Eight tails of $1/320$ sum to 2.5\%,
+but the looks overlap. Over all 246 suites at each boundary, the largest
+probability of ever crossing under $R$ is \CrossAccept\% for acceptance and
+\CrossReject\% for rejection. Under the Wald ordering acceptance reaches only
+\CrossWaldAccept\%, so equal tails do not compare the two at equal error. The
+coupling covers whole paths, and the worst suite again lies on the boundary.
+Each side's tail can therefore grow until its crossing probability reaches
+2.5\%. These \emph{schedule-wide} tails are $1/\TailAccept$ (accept) and
+$1/\TailReject$ (reject) for $R$, and $1/\TailWaldAccept$ and
+$1/\TailWaldReject$ for Wald. With them both orderings average \JointTasks{}
+tasks (\cref{tab:guarantee}). Wald detects \JointWaldDet\% against \JointDet\%,
+and $R$ holds \JointHold\% of neutral pairs against \JointWaldHold\%. With
+$1/320$ tails the neutral gap was \BoundNeutralHold\% against \ExactWaldHold\%,
+mostly because Wald left error budget unspent: its $1/\TailWaldAccept$ tail
+accepts both sparse prefixes above. The guarantee comes from the calibration.
+At equal error the score changes which pairs wait, not the average cost. We keep $1/320$ tails for the
+boundary gate because integer counts alone verify them. \Cref{tab:cutoffs}
+lists both sets of cutoffs for $R$.

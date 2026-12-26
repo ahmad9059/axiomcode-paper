@@ -33,6 +33,8 @@ analysis that turns their verdicts into error rates.
 
 ## Data provenance
 
+Terms for redistributed data are in `DATA_NOTICE.md`.
+
 | Input | Source | Pin |
 |---|---|---|
 | Submission archive | `github.com/SWE-bench/experiments` | commit `40f164d5b8f1d249bf95a6df8b74b577fd8e519d` |
@@ -64,6 +66,7 @@ Two facts about the archive shape the loader:
 | finite gate | `08_gate.py` | `gate.json`, `boundary_fixed.csv` (class costs, date reversal, flip rates, single-look grid) |
 | iid scenarios | `09_iid.py` | `iid.json`, `iid_pairs.csv` (hypothetical independent draws) |
 | ordering comparison | `10_calibration.py` | `calibration.json`, `calibration_pairs.csv`, `calibration_tails.csv` |
+| same limit, other rules | `11_alternatives.py` | `alternatives.json`, `alternatives_pairs.csv` (schedule-wide cutoffs, betting tests) |
 | figures | `03_figures.py` | `paper/figures/*.tex` and their CSV data |
 | tables | `06_extended_tables.py`, `04_numbers.py` | `paper/tables/*.tex`, `paper/preamble/numbers.tex` |
 | validate | `07_validate.py` | grid, cap, census and probability checks |

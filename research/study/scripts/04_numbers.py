@@ -56,8 +56,6 @@ def main() -> int:
     P = facts["tasks"]["point"]
     U = facts["usd"]
     seq = {(r["policy"], r["threshold"]): r for r in facts["sequential"]}
-    matched_all = {(r["policy"], r["threshold"]): r for r in facts["seq_matched"]}
-    matched = {p: r for (p, t), r in matched_all.items() if t == "bonferroni"}
     lite = facts["lite"]
     strata = pd.DataFrame(facts["strata_random"])
 
@@ -174,6 +172,8 @@ def main() -> int:
     m["NumGroupsAll"] = facts["contrasts_correct"][0]["n_groups"]
 
     # Sequential audits.
+    matched_all = {(r["policy"], r["threshold"]): r for r in facts["seq_matched"]}
+    matched = {p: r for (p, t), r in matched_all.items() if t == "bonferroni"}
     for p, key in (("random", "Random"), ("delta_corr", "Delta"), ("informative", "Sens")):
         for t, tkey in (("nominal", "Nom"), ("bonferroni", "Bonf")):
             r = seq[(p, t)]
@@ -343,6 +343,7 @@ def main() -> int:
         "SmallerDetection": f"{100*best.reject:.2f}",
         "LiteSensCovSmall": pct(lite["coverage"]["informative"]["50"]),
         "LiteSensCovLarge": pct(lite["coverage"]["informative"]["200"]),
+        **alternative_numbers(facts),
         "ExactWaldDet": f"{100*calibrated['harmful']['reject']:.2f}",
         "ExactWaldFA": f"{100*calibrated['harmful']['accept']:.2f}",
         "ExactWaldHold": pct(calibrated["neutral"]["hold"]),
@@ -432,7 +433,9 @@ def main() -> int:
 
     _policy_grid(facts)
     _strata_table(strata)
-    _sequential_table(facts, gate["fixed"], calibrated)
+    _sequential_table(facts)
+    _guarantee_table()
+    _cutoff_table(facts)
     _usd_table(facts)
     _threeway_table(facts)
     _lite_table(facts)
@@ -492,10 +495,67 @@ def _strata_table(strata: pd.DataFrame) -> None:
     (TABLES / "strata.tex").write_text("\n".join(lines) + "\n")
 
 
-def _sequential_table(facts: dict, fixed: dict, calibrated: dict) -> None:
+def alternative_numbers(facts: dict) -> dict:
+    alt = json.loads((DATA / "alternatives.json").read_text())
+    rules = alt["rules"]
+    out = {
+        "CrossAccept": f"{100*alt['score_r']['accept']['union_worst']:.2f}",
+        "CrossReject": f"{100*alt['score_r']['reject']['union_worst']:.2f}",
+        "CrossWaldAccept": f"{100*alt['wald']['accept']['union_worst']:.2f}",
+        "TailAccept": str(alt["score_r"]["accept"]["denominator"]),
+        "TailReject": str(alt["score_r"]["reject"]["denominator"]),
+        "TailWaldAccept": str(alt["wald"]["accept"]["denominator"]),
+        "TailWaldReject": str(alt["wald"]["reject"]["denominator"]),
+        "BetBatch": money(rules["bet_horizon"]["all"]["batch_tasks"]),
+    }
+    for name, rule in (("Joint", "joint_score_r"), ("JointWald", "joint_wald"), ("Bet", "bet_horizon")):
+        c = rules[rule]
+        out |= {f"{name}Det": f"{100*c['harmful']['reject']:.2f}",
+                f"{name}FA": f"{100*c['harmful']['accept']:.2f}",
+                f"{name}Hold": pct(c["neutral"]["hold"]),
+                f"{name}Tasks": money(c["all"]["n_tasks"])}
     seq = {(r["policy"], r["threshold"]): r for r in facts["sequential"]}
-    matched_all = {(r["policy"], r["threshold"]): r for r in facts["seq_matched"]}
-    matched = {p: r for (p, t), r in matched_all.items() if t == "bonferroni"}
+    for name, policy in (("Cheap", "cheapest"), ("Hard", "hardest"), ("Pricey", "priciest")):
+        out[f"SeqFifty{name}FA"] = f"{100*seq[policy, 'bonferroni50']['false_accept']:.1f}"
+    return out
+
+
+def _guarantee_table() -> None:
+    exact = json.loads((DATA / "calibration.json").read_text())
+    rules = json.loads((DATA / "alternatives.json").read_text())["rules"]
+    rows = [("Boundary gate ($R$, tails $1/320$)", exact["boundary"], "n_tasks"),
+            ("Exact Wald, tails $1/320$", exact["exact_wald"], "n_tasks"),
+            ("$R$, schedule-wide tails", rules["joint_score_r"], "n_tasks"),
+            ("Exact Wald, schedule-wide tails", rules["joint_wald"], "n_tasks"),
+            ("Betting, batches of 50", rules["bet_horizon"], "batch_tasks"),
+            ("Betting, every task", rules["bet_horizon"], "n_tasks"),
+            (f"$R$, one look at {rules['fixed']['all']['n_tasks']:.0f}", rules["fixed"], "n_tasks")]
+    lines = [r"\begin{tabular}{@{}l rr r rrrr@{}}", r"\toprule",
+             r" & \multicolumn{2}{c}{Harmful (\%)} & Neutral & \multicolumn{4}{c}{Mean tasks} \\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){5-8}",
+             r"Rule & Rej. & Acc. & held (\%) & harm. & useful & neut. & all \\", r"\midrule"]
+    for title, c, key in rows:
+        h = c["harmful"]
+        lines.append(f"{title} & {100*h['reject']:.2f} & {100*h['accept']:.2f} & {pct(c['neutral']['hold'])} & "
+                     + " & ".join(money(c[k][key]) for k in ("harmful", "useful", "neutral", "all")) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (TABLES / "guarantee.tex").write_text("\n".join(lines) + "\n")
+
+
+def _cutoff_table(facts: dict) -> None:
+    alt = json.loads((DATA / "alternatives.json").read_text())["score_r"]["cutoffs"]
+    lines = [r"\begin{tabular}{r rr rr}", r"\toprule",
+             r" & \multicolumn{2}{c}{Boundary gate} & \multicolumn{2}{c}{Schedule-wide} \\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+             r"$k$ & Reject below & Accept above & Reject below & Accept above \\", r"\midrule"]
+    for k, main in facts["boundary_cutoffs"].items():
+        lines.append(f"{k} & " + " & ".join(f"${int(c)}$" for c in (*main, *alt[k])) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (TABLES / "cutoffs.tex").write_text("\n".join(lines) + "\n")
+
+
+def _sequential_table(facts: dict) -> None:
+    seq = {(r["policy"], r["threshold"]): r for r in facts["sequential"]}
     lines = [
         r"\begin{tabular}{l rr rr rr}",
         r"\toprule",
@@ -515,39 +575,6 @@ def _sequential_table(facts: dict, fixed: dict, calibrated: dict) -> None:
                 f"{money(r['tasks_all'])} & {money(r['tasks_harmful'])} & "
                 f"{money(r['cost_all'])} & {money(r['cost_harmful'])} \\\\"
             )
-    lines.append(r"\multicolumn{7}{l}{\emph{Exact calibration, uniform random, post hoc}} \\")
-    for name, title in (("boundary200", "Fixed 200"), ("boundary400", "Fixed 400"),
-                        ("boundary", "Score $R$, 8 looks")):
-        if name == "boundary400":
-            k, price = fixed["tasks"], money(fixed["cost"])
-            lines.append(f"Fixed {k} & {100*fixed['detection']:.2f} & {100*fixed['fa']:.2f} & "
-                         f"{k} & {k} & {price} & {price} \\\\")
-        r = seq[("random", name)]
-        lines.append(
-            f"{title} & {100*r['detect']:.2f} & {r['false_accept'] * 100:.2f} & "
-            f"{money(r['tasks_all'])} & {money(r['tasks_harmful'])} & "
-            f"{money(r['cost_all'])} & {money(r['cost_harmful'])} \\\\"
-        )
-    a, h = calibrated["all"], calibrated["harmful"]
-    lines.append(f"Wald, 8 looks & {100*h['reject']:.2f} & {100*h['accept']:.2f} & "
-                 f"{a['n_tasks']:.0f} & {h['n_tasks']:.0f} & "
-                 f"{a['cost_usd']:.0f} & {h['cost_usd']:.0f} \\\\")
-    lines.append(r"\midrule")
-    lines.append(r"\multicolumn{7}{l}{\emph{Smallest fixed budget reaching the 80-look detection}} \\")
-    # Random sampling uses its exact curve on a 5-task grid; the other
-    # policies use the budget grid of the replay.
-    exact = facts["seq_matched_random_exact"]["bonferroni"]
-    for key in ("random", "stratified", "cost_weighted", "informative", "delta_corr"):
-        mt = matched[key]
-        budget, det, fa, cost = (mt["fixed_budget"], mt["fixed_detect"],
-                                 mt["fixed_false_accept"], mt["fixed_cost_all"])
-        if key == "random":
-            budget, det, fa, cost = (exact["fixed_budget"], exact["fixed_detect"],
-                                     exact["fixed_false_accept"], exact["fixed_cost"])
-        lines.append(
-            f"{NAMES[key]} ({budget}) & {pct(det)} & {fa * 100:.1f} & {budget} & {budget} & "
-            f"{money(cost)} & {money(cost)} \\\\"
-        )
     lines += [r"\bottomrule", r"\end{tabular}"]
     (TABLES / "sequential.tex").write_text("\n".join(lines) + "\n")
 

@@ -3,23 +3,22 @@
 
 \paragraph{Execution noise.} The main threat to external validity is that
 the archive records one run per system and task. We cannot separate task
-differences from run-to-run variation or environment failures. Repeated
-runs of the same agent can vary substantially \citep{arino2026identical}.
-A recorded regression may therefore disappear or reverse on rerun.
-A census resolves sampling uncertainty about the recorded suite only.
+differences from run-to-run variation or environment failures. On this
+benchmark, the choice of run alone moved an agent's pass rate by 2.2 to 6.0
+points \citep{bjarnason2026randomness}. Our two-point margin lies inside that
+range, so a label near the margin describes the recorded runs and may reverse
+on rerun. A census resolves sampling uncertainty about the recorded suite only.
 Neither dropping the finite-population correction nor resampling archived
 frequencies identifies execution variance. Estimating it requires fresh
 replicated runs, with shared environments and task selection accounted for.
 
 \paragraph{Historical comparisons.} The comparisons are different scaffolds,
-often from different teams, not successive commits to one harness, and a shared
-model string does not guarantee identical reasoning settings, attempt limits, or
-execution budgets. The decline bands in \cref{tab:strata} and the projection in
-\cref{fig:power} show how results depend on effect size; a corpus of genuine
+often from different teams, not successive commits to one harness. The decline bands in \cref{tab:strata} and the projection in
+\cref{sec:floor} show how results depend on effect size; a corpus of genuine
 small edits to one harness would be needed to measure that regime directly.
 
-\paragraph{Archive completeness.} We treat every unlisted task as evaluated and
-unresolved. The resolve-rate window does not detect partial evaluation: a
+\paragraph{Archive completeness.} Unlisted tasks count as unresolved, and the
+resolve-rate window does not detect partial evaluation: a
 submission that ran 100 tasks and solved 80 would pass it. Completeness cannot
 be verified from the archive for most systems.
 
@@ -37,22 +36,16 @@ the other groups enter only the correct-verdict contrasts. One group contributes
 independent with sign-symmetric differences under the null. Shared tasks,
 related models under different aliases and overlapping development pools
 may violate these assumptions. The tests enumerate signs exactly but the
-inference is exploratory. With \NumGroupsHarmful{} groups,
-the smallest attainable two-sided $p$ for a detection contrast is $2/2^{8}$,
-which no Holm-adjusted test across \NumContrasts{} contrasts can bring below
-0.05. Even the correct-verdict contrasts, over \NumGroupsAll{} groups, have
-limited power, so a null result in \cref{tab:contrasts} is weak evidence of
-equivalence.
+inference is exploratory. Limited power also makes a null result in
+\cref{tab:contrasts} weak evidence of equivalence.
 
 \paragraph{Labels and margin.} Harmful is defined by the recorded effect, which
 keeps declines near the margin in the harmful set but means some labelled
-changes are within the noise of a single run. The pattern is stable across
-margins from 1 to 5\,pp and on the stricter subset whose interval excludes zero.
+changes are within the noise of a single run.
 
 \paragraph{Costs and policies.} Per-task prices come from \NumSystemsWithCost{}
-runs of one scaffold family and serve as a common reference; real costs differ
-by harness and change over time. The absolute-correlation policy is a proxy, and the cost-weighted policy is a heuristic. Better selectors
-may exist; the results describe these nine.
+mini-SWE-agent runs and serve as a common reference; real costs differ
+by harness and change over time. The results describe these nine policies only.
 
 \paragraph{External validity.} One benchmark, one split for the main analysis,
 and one replication that shares systems with it. The method applies to any

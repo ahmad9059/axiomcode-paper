@@ -14,10 +14,13 @@
   urldate = {2026-12-14}
 }
 
-@misc{jimenez2024swebench,
+@inproceedings{jimenez2024swebench,
   author    = {Jimenez, Carlos E. and Yang, John and Wettig, Alexander and Yao, Shunyu and Pei, Kexin and Press, Ofir and Narasimhan, Karthik},
   title     = {{SWE-bench}: Can Language Models Resolve Real-World {GitHub} Issues?},
-  howpublished = {International Conference on Learning Representations (ICLR)},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  publisher = {OpenReview.net},
+  pages     = {54107--54157},
+  address   = {Vienna, Austria},
   year      = {2024},
   url       = {https://openreview.net/forum?id=VTF8yNQM66}
 }
@@ -28,46 +31,32 @@
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
   publisher = {Curran Associates},
   address   = {Red Hook, NY},
+  volume    = {37},
   pages     = {50528--50652},
   year      = {2024},
   doi       = {10.52202/079017-1601}
 }
 
-@inproceedings{yao2023react,
-  author    = {Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan},
-  title     = {{ReAct}: Synergizing Reasoning and Acting in Language Models},
+@article{xia2024agentless,
+  author  = {Xia, Chunqiu Steven and Deng, Yinlin and Dunn, Soren and Zhang, Lingming},
+  title   = {Demystifying {LLM}-Based Software Engineering Agents},
+  journal = {Proceedings of the ACM on Software Engineering},
+  volume  = {2},
+  number  = {FSE},
+  pages   = {801--824},
+  year    = {2025},
+  doi     = {10.1145/3715754}
+}
+
+@inproceedings{wang2024openhands,
+  author    = {Wang, Xingyao and Li, Boxuan and Song, Yufan and Xu, Frank F. and Tang, Xiangru and Zhuge, Mingchen and Pan, Jiayi and Song, Yueqi and Li, Bowen and Singh, Jaskirat and Tran, Hoang H. and Li, Fuqiang and Ma, Ren and Zheng, Mingzhang and Qian, Bill and Shao, Yanjun and Muennighoff, Niklas and Zhang, Yizhe and Hui, Binyuan and Lin, Junyang and Brennan, Robert and Peng, Hao and Ji, Heng and Neubig, Graham},
+  title     = {{OpenHands}: An Open Platform for {AI} Software Developers as Generalist Agents},
   booktitle = {International Conference on Learning Representations (ICLR)},
   publisher = {OpenReview.net},
-  year      = {2023},
-  url       = {https://arxiv.org/abs/2210.03629}
-}
-
-@misc{xia2024agentless,
-  author       = {Xia, Chunqiu Steven and Deng, Yinlin and Dunn, Soren and Zhang, Lingming},
-  title        = {Agentless: Demystifying {LLM}-based Software Engineering Agents},
-  year         = {2024},
-  eprint       = {2407.01489},
-  archivePrefix= {arXiv},
-  primaryClass = {cs.SE},
-  note         = {arXiv preprint}
-}
-
-@misc{wang2024openhands,
-  author    = {Wang, Xingyao and Li, Boxuan and Song, Yufan and others},
-  title     = {{OpenHands}: An Open Platform for {AI} Software Developers as Generalist Agents},
-  howpublished = {International Conference on Learning Representations (ICLR)},
+  pages     = {65882--65919},
+  address   = {Singapore},
   year      = {2025},
   url       = {https://openreview.net/forum?id=OJd3ayDDoF}
-}
-
-@misc{chen2021evaluating,
-  author       = {Chen, Mark and Tworek, Jerry and Jun, Heewoo and others},
-  title        = {Evaluating Large Language Models Trained on Code},
-  year         = {2021},
-  eprint       = {2107.03374},
-  archivePrefix= {arXiv},
-  primaryClass = {cs.LG},
-  note         = {arXiv preprint}
 }
 
 @inproceedings{stark2020shangrla,
@@ -106,7 +95,7 @@
 % --- Harness engineering: the work this paper builds on ---------------------
 
 @misc{fan2026harnessdesign,
-  author       = {Fan, Run-Ze and Zhang, Zihao and Ma, Simin and Hu, Yebowen and Wang, Shouju and Song, Kaiqiang and Liu, Fei and Zamani, Hamed and others},
+  author       = {Fan, Run-Ze and Zhang, Zihao and Ma, Simin and Hu, Yebowen and Wang, Shouju and Song, Kaiqiang and Liu, Fei and Zamani, Hamed and Wang, Xiaoyang},
   title        = {An Empirical Study of Harness Design for Coding Agents},
   year         = {2026},
   eprint       = {2609.20804},
@@ -116,7 +105,7 @@
 }
 
 @misc{lin2026ahe,
-  author       = {Lin, Jiahang and Liu, Shichun and Pan, Chengjun and Lin, Lizhi and Dou, Shihan and Xi, Zhiheng and Huang, Xuanjing and Yan, Hang and others},
+  author       = {Lin, Jiahang and Liu, Shichun and Pan, Chengjun and Lin, Lizhi and Dou, Shihan and Xi, Zhiheng and Huang, Xuanjing and Yan, Hang and Han, Zhenhua and Gui, Tao and Jiang, Yu-Gang},
   title        = {Agentic Harness Engineering: Observability-Driven Automatic Evolution of Coding-Agent Harnesses},
   year         = {2026},
   eprint       = {2604.25850},
@@ -157,7 +146,7 @@
 }
 
 @misc{li2026findingfit,
-  author       = {Li, Yixuan and Zhou, Yiyun and Teng, Yao Long and Yang, Fuchao and Deng, Yanchen and Lyu, Zhiyi and Dong, Xuyu and Chen, Feng and others},
+  author       = {Li, Yixuan and Zhou, Yiyun and Teng, Yao Long and Yang, Fuchao and Deng, Yanchen and Lyu, Zhiyi and Dong, Xuyu and Chen, Feng and An, Bo},
   title        = {Finding the Right Fit: Model-Harness Interactions across Agent Tasks},
   year         = {2026},
   eprint       = {2610.00917},
@@ -171,56 +160,6 @@
   title        = {The Complexity Trap: Simple Observation Masking Is as Efficient as {LLM} Summarization for Agent Context Management},
   year         = {2025},
   eprint       = {2508.21433},
-  archivePrefix= {arXiv},
-  primaryClass = {cs.SE},
-  note         = {arXiv preprint}
-}
-
-@misc{pan2026nlah,
-  author       = {Pan, Linyue and Zou, Lexiao and Guo, Shuo and Ni, Jingchen and Zheng, Hai-Tao},
-  title        = {Natural-Language Agent Harnesses},
-  year         = {2026},
-  eprint       = {2603.25723},
-  archivePrefix= {arXiv},
-  primaryClass = {cs.CL},
-  note         = {arXiv preprint}
-}
-
-@misc{kc2026handoffdebt,
-  author       = {KC, Dipesh and Budathoki, Anjila},
-  title        = {Handoff Debt: The Rediscovery Cost When Coding Agents Take Over Interrupted Tasks},
-  year         = {2026},
-  eprint       = {2606.02875},
-  archivePrefix= {arXiv},
-  primaryClass = {cs.AI},
-  note         = {arXiv preprint}
-}
-
-@misc{mazumder2026agentcheck,
-  author       = {Mazumder, Aritra and Lia, Nusrat jahan},
-  title        = {{AgentCheck}: A Reproduce-Intervene-Mitigate Workbench for {LLM} Agents over {MCP}},
-  year         = {2026},
-  eprint       = {2607.11098},
-  archivePrefix= {arXiv},
-  primaryClass = {cs.SE},
-  note         = {arXiv preprint}
-}
-
-@misc{mehta2026verification,
-  author       = {Mehta, Achint},
-  title        = {The Reach of a Verification Tool Decides Its Value: A Controlled Study of Verification Surface, Artifact Quality, and Cost in {AI} Coding Agents},
-  year         = {2026},
-  eprint       = {2608.28795},
-  archivePrefix= {arXiv},
-  primaryClass = {cs.SE},
-  note         = {arXiv preprint}
-}
-
-@misc{tiwari2026assay,
-  author       = {Tiwari, Om Shankar and Vass, Tangi and Singh, Gagan Deep},
-  title        = {Assay: Claims That Decay With the Code. Content-Addressed Evidence Graphs for Accountable {AI}-Assisted Software Delivery},
-  year         = {2026},
-  eprint       = {2609.36170},
   archivePrefix= {arXiv},
   primaryClass = {cs.SE},
   note         = {arXiv preprint}
@@ -264,16 +203,9 @@
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
   publisher = {Curran Associates},
   address   = {Red Hook, NY},
-  numpages  = {9},
+  volume    = {28},
+  pages     = {2503--2511},
   year      = {2015}
-}
-
-@book{forsgren2018accelerate,
-  author    = {Forsgren, Nicole and Humble, Jez and Kim, Gene},
-  title     = {Accelerate: The Science of Lean Software and {DevOps}: Building and Scaling High Performing Technology Organizations},
-  publisher = {IT Revolution Press},
-  address   = {Portland, OR},
-  year      = {2018}
 }
 
 @book{beyer2016sre,
@@ -314,7 +246,8 @@
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
   publisher = {Curran Associates},
   address   = {Red Hook, NY},
-  numpages  = {11},
+  volume    = {33},
+  pages     = {20204--20214},
   year      = {2020}
 }
 
@@ -343,4 +276,56 @@
   publisher = {Chapman \& Hall},
   address   = {New York},
   year      = {1993}
+}
+
+@article{hsueh2001unconditional,
+  author  = {Hsueh, Huey-Miin and Liu, Jen-Pei and Chen, James J.},
+  title   = {Unconditional Exact Tests for Equivalence or Noninferiority for Paired Binary Endpoints},
+  journal = {Biometrics},
+  volume  = {57},
+  number  = {2},
+  pages   = {478--483},
+  year    = {2001},
+  doi     = {10.1111/j.0006-341X.2001.00478.x}
+}
+
+@article{sidik2003exact,
+  author  = {Sidik, Kurex},
+  title   = {Exact Unconditional Tests for Testing Non-Inferiority in Matched-Pairs Design},
+  journal = {Statistics in Medicine},
+  volume  = {22},
+  number  = {2},
+  pages   = {265--278},
+  year    = {2003},
+  doi     = {10.1002/sim.1261}
+}
+
+@article{waudbysmith2024betting,
+  author  = {Waudby-Smith, Ian and Ramdas, Aaditya},
+  title   = {Estimating Means of Bounded Random Variables by Betting},
+  journal = {Journal of the Royal Statistical Society Series B: Statistical Methodology},
+  volume  = {86},
+  number  = {1},
+  pages   = {1--27},
+  year    = {2024},
+  doi     = {10.1093/jrsssb/qkad009}
+}
+
+@misc{bjarnason2026randomness,
+  author       = {Bjarnason, Bjarni Haukur and Silva, Andr{\'e} and Monperrus, Martin},
+  title        = {On Randomness in Agentic Evals},
+  year         = {2026},
+  eprint       = {2602.07150},
+  archivePrefix= {arXiv},
+  primaryClass = {cs.LG},
+  note         = {arXiv preprint}
+}
+
+@misc{swebenchexperiments,
+  author  = {{SWE-bench}},
+  title   = {Experiments: Predictions and Results of {SWE-bench} Submissions},
+  year    = {2026},
+  note    = {Commit 40f164d, 3 September 2026},
+  url     = {https://github.com/SWE-bench/experiments},
+  urldate = {2026-12-14}
 }

@@ -8,18 +8,19 @@ by adding matched gains and losses. With no gains, a prefix missing all
 ten losses produces a narrow interval centred at zero. The adjusted Wald
 rule falsely accepts with probability \SparseFine\% over 80 looks and
 \SparseCoarse\% over eight. At eight looks it also exceeds 2.5\% with
-five gains and fifteen losses (\cref{fig:flip}). The boundary gate stays
-below the limit. These are path probabilities for constructed populations.
+five gains and fifteen losses (\cref{fig:flip}). The boundary gate accepts \SparseBound\% with no gains and stays below the
+limit throughout. These are path probabilities for constructed populations.
 
 \input{figures/fig-flip}
 
 \paragraph{Same schedule, different rules.}
 On the \NumHarmful{} archived harmful comparisons, normal-cutoff Wald
 with eight looks detects
-\WaldExact\% and accepts \WaldAccept\%; the boundary gate detects
-\BoundExact\% and accepts \BoundAccept\% (\cref{tab:sequential}).
+\WaldExact\% and accepts \WaldAccept\%; the boundary gate detects \BoundExact\% and accepts \BoundAccept\%
+(\cref{tab:guarantee,tab:sequential}).
 Wald uses fewer tasks (\SeqFiftyRandomTasksAll{} versus \BoundTasks{}
-overall). The benefit of calibration is the bound for any suite.
+overall). The benefit of calibration is the bound for any
+500-task suite.
 The largest individual boundary errors observed are \WorstAccept\% for
 accepting a harmful pair and \WorstReject\% for rejecting a non-harmful one.
 The harmful set depends on how we order submissions from the same day.
@@ -38,21 +39,17 @@ on harmful pairs before completion, but can use 400 tasks.
 \paragraph{Who pays for holds?} With $R$, the \NumUseful{} useful comparisons need
 only \UsefulTasks{} tasks on average and defer \BoundUsefulHold\%.
 The \NumNeutral{} neutral ones need \NeutralTasks{} tasks and defer
-\BoundNeutralHold\%. Running the last 100 tasks on each hold raises the
-neutral mean to \NeutralComplete{} tasks (\$\NeutralPrice{}), compared
+\BoundNeutralHold\%. Completing every hold raises the neutral mean to \NeutralComplete{} tasks (\$\NeutralPrice{}), compared
 with \HarmfulComplete{} (\$\HarmfulPrice{}) for harmful and
 \UsefulComplete{} (\$\UsefulPrice{}) for useful pairs.
-A census resolves holds correctly by definition. It cannot undo an early error.
-
-\input{sections/calibration}
+Completion resolves holds correctly but cannot undo an early error.
 
 \paragraph{Sensitivity to independent draws.} We use each pair's empirical gain and loss
 frequencies as a hypothetical iid law and propagate the probabilities of
 all surviving paths with constant transition probabilities. The multinomial
 gate detects \IidDetect\% across harmful scenarios in \IidTasks{} tasks
-on average and holds \IidHold\% across neutral scenarios. Drawing with
-replacement removes the increasing precision near a census. The calibration
-also changes, so this gap does not estimate the effect of execution noise.
+on average and holds \IidHold\% across neutral scenarios. Both the sampling
+and the calibration change, so this gap does not estimate execution noise.
 
 \begin{table*}[t]
   \centering
@@ -69,6 +66,36 @@ also changes, so this gap does not estimate the effect of execution noise.
   several budgets.}
   \label{tab:policy-grid}
 \end{table*}
+
+\subsection{Other routes to the same limit}
+\label{sec:alternatives}
+
+\input{sections/calibration}
+
+\paragraph{Betting tests.} We also ran the without-replacement betting tests of
+\citet{waudbysmith2024betting}, one per error, stopping when either capital
+reaches 40. They keep the same 2.5\% limit without a schedule or enumeration.
+Of three betting rules, simulated with 4,000 shuffles per pair, the one that
+sizes its bets for the 400-task cap detected the most; choosing it on these
+pairs favours betting. Checked after every task it averages \BetTasks{} tasks.
+Tasks can also run in batches of 50 whose results are replayed in shuffled
+order. The verdicts are the same and the mean rises to \BetBatch{}, against
+\BoundTasks{} for the boundary gate. Under every rule in \cref{tab:guarantee},
+more than half of the neutral pairs stay unresolved.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3pt}
+  \input{tables/guarantee}
+  \caption{Rules that keep each error at or below 2.5\% on any fixed
+  500-task suite,
+  before completion. Betting rows average 4,000 simulated shuffles per pair; the
+  others are exact.}
+  \Description{Table comparing seven rules with the same error limit by
+  detection, false acceptance, neutral pairs held and mean tasks.}
+  \label{tab:guarantee}
+\end{table}
 
 \subsection{Random audits often defer}
 
@@ -96,8 +123,9 @@ those tasks rather than on the suite. At 50 tasks the median estimate is
 \RatioSensFifty$\times$ the true decline for sensitivity ranking and
 \RatioDeltaFifty$\times$ for the correlation proxy, against
 \RatioRandomFifty$\times$ for random sampling. The interval inherits the bias: its
-coverage of the suite effect falls to \RankedCovMin--\RankedCovMax\% for the
-three ranked policies.
+coverage of the suite effect falls to \RankedCovMin--\RankedCovMax\% for sensitivity, absolute-correlation and stratified sensitivity ranking.
+Hardest-first instead misses the decline (\RatioHardFifty$\times$), with
+\CovHardFifty\% coverage at 50 tasks.
 
 Inflation also produces false alarms. Among the \NumBandInside{} comparisons
 whose decline is inside the margin, the correlation proxy rejects
@@ -114,11 +142,7 @@ comparisons, sensitivity ranking is within a few points of random sampling
 (\DetDiffSensFifty\,pp at 50 tasks, \DetDiffSensTwoHundred\,pp at 200). The
 correlation proxy's contrast at 200 tasks is \DetDiffDeltaTwoHundred\,pp
 (unadjusted bootstrap interval [\DeltaLow, \DeltaHigh], Holm $p=\DeltaAdjusted$).
-With only \DetContrastGroups{} groups this is descriptive. Effects vary:
-the proxy detects \GroupSonnetFourDelta\% of the harmful Claude~4 Sonnet
-comparisons at 50 tasks against \GroupSonnetFourRandom\% for random sampling,
-but \GroupThreeFiveDelta\% of the \GroupThreeFiveN{} in the largest group against
-\GroupThreeFiveRandom\%.
+With only \DetContrastGroups{} groups this is descriptive.
 
 \begin{table}[t]
   \centering
@@ -177,37 +201,38 @@ Across all harmful comparisons under random sampling, the point gate accepts
 interval gate accepts at most \RandomFAMax\%.
 
 \subsection{More frequent Wald checks}
+\label{sec:looks}
 
-Under random sampling the nominal rule checks the interval up to
-\NumLooks{} times. It rejects \SeqNomRandomDet\% of harmful changes but
-accepts \SeqNomRandomFAOne\% (\cref{tab:sequential}). Bonferroni-adjusted
-normal thresholds reduce these rates to \SeqBonfRandomDet\% and
-\SeqBonfRandomFAOne\%. A fixed Wald audit needs \MatchExactBudget{} tasks on
-our five-task grid to match or exceed that detection rate. On harmful
-pairs the 80-look Wald rule saves only \MatchExactSaveHarmPct\% relative
-to fixed Wald, excluding the cost of resolving holds.
+With \NumLooks{} nominal looks, random sampling rejects \SeqNomRandomDet\% of
+harmful changes but accepts \SeqNomRandomFAOne\% (\cref{tab:sequential}).
+Bonferroni-adjusted normal thresholds reduce these rates to \SeqBonfRandomDet\%
+and \SeqBonfRandomFAOne\%. A fixed Wald audit needs \MatchExactBudget{} tasks to
+reach that detection rate, so on harmful pairs the 80-look rule saves only
+\MatchExactSaveHarmPct\%, before completion. \Cref{tab:sequential} omits four policies. With eight adjusted looks,
+cheapest-first, hardest-first and priciest-first falsely accept
+\SeqFiftyCheapFA\%, \SeqFiftyHardFA\% and \SeqFiftyPriceyFA\%, above the 2.5\%
+limit; stratified sensitivity ranking accepts none.
 
 \begin{table}[t]
   \centering
   \footnotesize
   \setlength{\tabcolsep}{3pt}
   \input{tables/sequential}
-  \caption{Audits before fallback. Rejection and acceptance are over harmful
-  pairs. Costs simulate paired execution. Uniform probabilities are exact;
-  others average \NumReps{} runs. Fixed rows in the exact block use $R$. The bottom block is each policy's smallest fixed
-  budget that reaches its 80-look detection, on a 5-task grid for random
-  sampling and on the replay's budget grid otherwise.}
+  \caption{Wald audits with normal cutoffs, before completion. Rejection and
+  acceptance are over harmful pairs. Costs simulate paired execution. Random
+  rows are exact; others average \NumReps{} runs. Four policies are omitted
+  (\cref{sec:looks}).}
   \Description{Table of sequential audit results under nominal and Bonferroni
-  thresholds, with the matching fixed-budget audit for each policy.}
+  thresholds for five selection policies.}
   \label{tab:sequential}
 \end{table}
 
 \subsection{Projected sample for small declines}
 \label{sec:floor}
 
-\Cref{fig:power} projects the sample the interval gate needs to reject a decline
+We project the sample the interval gate needs to reject a decline
 with 80\% power under random sampling, using each comparison's observed per-task
-variance and a normal approximation. Because the gate tests against the margin,
+variance and a normal approximation \citep{cohen1988statistical}. Because the gate tests against the margin,
 what matters is the distance $h$ beyond it. For standard deviation $s$
 and $q=1.96+0.842$, we report the median of
 $Nq^2s^2/[(N-1)h^2+q^2s^2]$ across comparisons, holding $s$ fixed as
@@ -223,17 +248,14 @@ Wald detection on a constructed 3\,pp decline is \ProjectedTypical\% for
 same net decline but raising the counts to 92 and 107 lowers detection to
 \ProjectedHigh\%. The number of opposing changes matters even near a census.
 
-\input{figures/fig-power}
-
 \subsection{Dollar budgets}
 
-Under a dollar cap, cheap tasks buy more observations
-(\cref{tab:usd} in the appendix). At \$10, sensitivity ranking rejects
+Under a dollar cap, cheap tasks buy more observations (full grid in the
+supplement). At \$10, sensitivity ranking rejects
 \UsdSensTen\% of harmful changes and random sampling \UsdRandomTen\%; at \$100,
 the correlation proxy reaches \UsdDeltaHundred\% and cheapest-first
 \UsdCheapHundred\%, against \UsdRandomHundred\% for random sampling. At this cap, cheapest-first buys \UsdTasksCheapHundred{} tasks on average,
-versus \UsdTasksRandomHundred{} under random ordering. At \$400 all policies
-buy the entire suite, so the last column checks census consistency.
+versus \UsdTasksRandomHundred{} under random ordering. At \$400 every policy buys the whole suite.
 
 \subsection{Transfer across model groups}
 
@@ -241,9 +263,8 @@ Ranking by sensitivity assumes that a task's tendency to flip carries over to
 new comparisons. Between halves of the corpus with no model group, and therefore
 no system, in common, the per-task sensitivity has a mean Spearman correlation of
 \TransferRho{} over 200 random splits (range \TransferMin--\TransferMax), and
-\TransferLargest{} between the largest group and the rest. This measures
-agreement on unsigned flips. Gains and losses count equally, so the
-correlation does not establish how many failures a prefix will expose.
+\TransferLargest{} between the largest group and the rest. Flips are unsigned, so this does not show how many failures a prefix will
+expose.
 
 \subsection{Robustness}
 \label{sec:robust}
@@ -261,16 +282,15 @@ pairs and reverses the pooled sensitivity advantage (\OutsideSens\% versus
 \OutsideRandom\%).
 
 \emph{Margin.} Repeating the analysis at margins of 1, 3, and 5\,pp changes
-which comparisons are harmful but not the pattern (\cref{tab:margin} in the
-appendix): across margins, random sampling rejects
+which comparisons are harmful but not the pattern: across margins, random sampling rejects
 \MarginRandomFiftyMin--\MarginRandomFiftyMax\% of harmful changes at 50 tasks
 and \MarginRandomTwoHundredMin--\MarginRandomTwoHundredMax\% at 200.
 
-\emph{Finite-population correction.} Omitting the correction as a width sensitivity check, random sampling rejects \NoFpcFifty\% of harmful changes at
-50 tasks, \NoFpcTwoHundred\% at 200, and \NoFpcFourHundred\% at 400 (against
-\DetRandomFifty, \DetRandomTwoHundred, and \DetRandomFourHundred\% with it), and
-has a peak false acceptance rate of about \NoFpcFAMax\%. The correction matters little for small audits
-and a great deal near the census.
+\emph{Finite-population correction.} Without the correction, random sampling
+rejects \NoFpcFifty\%, \NoFpcTwoHundred\% and \NoFpcFourHundred\% of harmful
+changes at 50, 200 and 400 tasks, against \DetRandomFifty, \DetRandomTwoHundred{}
+and \DetRandomFourHundred\% with it. Peak false acceptance is about
+\NoFpcFAMax\%. The correction matters mainly near the census.
 
 \emph{Stricter label.} On the \NumHarmfulStrict{} harmful comparisons whose
 bootstrap interval also excludes zero, the correlation proxy rejects
@@ -310,10 +330,9 @@ or a disadvantage for cheapest-first (H5).
 
 \emph{Repository-level declines.} In \MaskObserved{} of the \MaskNonNeg{}
 comparisons whose suite effect is non-negative, some repository with at least
-ten tasks declines by more than 2\,pp. We use one common permutation of task rows across all systems per draw,
-preserving shared outcomes and repository sizes. Over 10,000 draws the mean
-count is \MaskNullMean{} (central 95\% range \MaskNullLo--\MaskNullHi;
-one-sided plus-one $p=\MaskP$). The observed count lies inside this range;
-\MaskSmall{} flagged comparisons have no repository losing more than two
-net tasks among those considered. This exploratory check assumes task
-exchangeability across repositories and cannot diagnose a specific regression.
+ten tasks declines by more than 2\,pp. Permuting task rows jointly across
+systems, which preserves shared outcomes and repository sizes, gives a mean
+count of \MaskNullMean{} over 10,000 draws (central 95\% range
+\MaskNullLo--\MaskNullHi; one-sided plus-one $p=\MaskP$). In \MaskSmall{} flagged
+comparisons no such repository loses more than two net tasks. This exploratory
+check cannot diagnose a specific regression.

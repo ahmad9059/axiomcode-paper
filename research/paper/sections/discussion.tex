@@ -6,7 +6,7 @@ compute the full difference. Sampling can save work only before outcomes
 are collected. Consider a team comparing two builds with fixed seeds and
 isolated tasks whose outcomes do not depend on execution order. If the
 team needs a per-suite error ceiling for that particular run, it can
-shuffle the tasks, use the scheduled rule and block release on a hold.
+shuffle the tasks, use the boundary gate and block release on a hold.
 This requires capacity for 400 tasks, or \NumTasks{} to resolve every hold.
 It does not certify performance on fresh runs or on a critical repository,
 which needs its own check. With only 50 tasks, a ranked prefix is useful
@@ -16,8 +16,7 @@ for exploratory triage at most.
 difference, not of the resolve rate. With \FlipRatePct\% of tasks flipping, the
 paired difference has a standard deviation of about \PairedSd, so the standard
 error of a 50-task random audit is about \SeFiftyPp\ points, roughly
-\SeFiftyMarginRatio{} times the margin. Oversampling likely flips without weighting can change the target rather
-than reduce this error.
+\SeFiftyMarginRatio{} times the margin.
 
 \paragraph{Relation to prior work.} Small errors on a single system's
 score \citep{ayyad2026trajectory,asgari2026blackbox} need not preserve a
@@ -26,10 +25,8 @@ here concerns our correlation proxy and unweighted interval, not the
 calibrated estimates of \citet{conn2026deltaselect}. HarnessLens
 \citep{xu2026harnesslens} compares decisions on the same verification
 batches. We instead count wrong verdicts and holds against a fixed
-suite label as the budget changes. Our eight scheduled checks trade
-flexibility for direct enumeration. Comparing their cost with an
-anytime-valid confidence sequence \citep{waudbysmith2020cs} at the same
-error limit remains open.
+suite label as the budget changes. A betting test is the simpler route to the same limit when a suite or margin
+differs from ours, since it needs no new cutoffs (\cref{sec:alternatives}).
 
 \paragraph{Deployment costs.} Prices simulate model spend for both systems.
 A cached baseline halves this reference cost under equal per-system prices.

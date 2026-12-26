@@ -181,3 +181,27 @@ Group bootstrap intervals in the ranking analysis resample already computed
 model-group contrasts. They condition on rankings and replay seeds. The
 `delta_corr` identifier means absolute task/score correlation, not the
 fifth percentile of signed correlations over resampled trials.
+
+## Same limit, other rules
+
+`11_alternatives.py` uses `boundary.crossing`, a forward recursion that keeps
+only paths which have not yet crossed one boundary. Ignoring stops on the
+other side can only raise the result, so it bounds the wrong-verdict
+probability. Raising outcomes under a common permutation raises the score at
+every look, so the event "ever crosses" is also largest at net -10 (accept) or
+-9 (reject). For each ordering and side, a
+bisection over integer denominators finds the largest per-look tail whose worst
+crossing probability stays below 2.5%: 1/186 (accept) and 1/199 (reject) for
+the score R, 1/87 and 1/199 for the Wald ordering. At the common 1/320 tail the
+worst crossing probabilities are 1.58% and 1.62% for R but 0.63% and 1.62% for
+Wald, so equal tails do not compare the orderings at equal error. The recursion
+is floating point; the search keeps a margin of 1e-9.
+
+The betting tests follow Waudby-Smith and Ramdas (2024, section 5) with
+outcomes rescaled to [0, 1], truncation 3/4 and one capital process per error,
+each stopped at 40. `agrapa`, `plugin` and `horizon` are the approximate GRAPA
+bet, the predictable plug-in bet and the plug-in bet for a fixed horizon of
+400. Each pair uses 4,000 shuffles. `batch_tasks` rounds the stopping time up
+to a multiple of 50: a finished batch is replayed in shuffled order, which
+leaves the verdicts unchanged. Tests check the wrong-verdict rate on
+boundary suites and compare `crossing` with full enumeration on a small suite.

@@ -43,7 +43,7 @@ anon:
 review: anon
 	tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
 	  --exclude=__pycache__ --exclude=.pytest_cache \
-	  -czf $(OUTDIR)/anonymous-artifact.tar.gz Makefile research/README.md \
+	  -czf $(OUTDIR)/anonymous-artifact.tar.gz Makefile research/README.md research/DATA_NOTICE.md \
 	  research/docs/methodology.md research/notes/pre-registration.md \
 	  research/study research/data/corpus research/data/corpus_lite \
 	  research/data/results research/paper/{figures,tables,preamble/numbers.tex}
@@ -97,6 +97,7 @@ study:
 	$(PY) $(STUDY)/scripts/08_gate.py
 	$(PY) $(STUDY)/scripts/09_iid.py
 	$(PY) $(STUDY)/scripts/10_calibration.py
+	$(PY) $(STUDY)/scripts/11_alternatives.py
 	$(PY) $(STUDY)/scripts/04_numbers.py
 	$(PY) $(STUDY)/scripts/07_validate.py
 	@echo "==> tables and numbers regenerated"
