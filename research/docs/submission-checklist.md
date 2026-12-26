@@ -1,4 +1,4 @@
-# Submission go/no-go, v1.6
+# Submission go/no-go, v1.6.1
 
 Named review: `build/main.pdf`. Double-blind review: `build/main-anon.pdf` and
 `build/anonymous-artifact.tar.gz`. Build with `make release`, then `make review`.

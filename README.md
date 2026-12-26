@@ -4,6 +4,8 @@
 > Ahmad Hassan and Javeria Jabeen, MNS University of Agriculture, Multan,
 > Pakistan.
 
+`v1.6.1-artifact` corrects one sentence on run-to-run variation, two web
+references and minor wording; results are the same as in v1.6.
 `v1.6-artifact` compares rules at equal error. With the whole 2.5% limit in use,
 the discordance score and an exactly calibrated Wald rule both average 192
 tasks and defer 52% and 59% of neutral pairs; a betting test costs about the
